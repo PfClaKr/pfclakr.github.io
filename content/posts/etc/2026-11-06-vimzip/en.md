@@ -2,8 +2,11 @@
 title = "vimzip: a Vim dev environment you just unzip"
 description = "A single statically-linked tarball that turns any x86-64 Linux box into my full Vim setup — no root, no package manager, no glibc surprises. How it's built and why each piece is there."
 tags = ["vim", "linux", "tools"]
-updated = 2026-11-09
+updated = 2026-11-29
 +++
+
+> [!NOTE]
+> vimzip has changed a lot since this post. The [vimzip devlog](/posts/etc/vimzip-log/log-1-vscode-look/) follows the 217 commits from November 9 to 27, and the [keymap post](/posts/etc/vimzip-keymap/) has the current keys.
 
 I spend a lot of time on machines that aren't mine: a fresh VM, a 42 cluster box, a customer's server over SSH. Every time, the same friction — the system Vim is old, there's no `clangd`, I can't `apt install` anything, and `pip`/`npm` are a minefield behind a proxy. **vimzip** is my answer: one tarball you unzip in your home directory, and you have my entire editor.
 

@@ -1,153 +1,209 @@
 +++
 title = "Tous les raccourcis de vimzip, en images"
-description = "Tous les raccourcis de vimzip sur une page, groupés par tâche, avec des captures de la recherche, des splits, de la liste des symboles et du débogueur. Space est la touche leader ; les touches Ctrl+w marchent aussi dans le terminal."
+description = "Toutes les touches que vimzip ajoute à Vim, groupées par thème exactement comme sa page d'aide Space ?, avec des captures de la recherche, des panneaux, de la timeline et du débogueur. Space est la touche leader ; les touches de Vim marchent toujours."
 tags = ["vim", "linux", "tools", "cheatsheet"]
-updated = 2026-11-09
+updated = 2026-11-29
 +++
 
-Voici tous les raccourcis de [vimzip](/fr/posts/etc/vimzip/), mon environnement Vim qu'il suffit de décompresser, sur une seule page. Deux règles couvrent l'essentiel : **`Space` est la touche leader**, et **tout ce qui commence par `Ctrl+w` marche aussi depuis une fenêtre terminal**.
+Voici toutes les touches que [vimzip](/fr/posts/etc/vimzip/) ajoute à Vim, au 27 novembre. La liste reprend la
+première page de l'aide de vimzip, `Space ?` (ou `F1`), pour que les deux disent toujours la même chose.
+Quelques règles couvrent l'essentiel :
 
-![vim . — l'arbre à gauche, les onglets de buffers en haut, l'éditeur au centre](layout.png)
+- **`Space` est la touche leader**, et les touches sont groupées sous elle par thème : `f` chercher, `g` git,
+  `c` code, `t` terminal, `d` débogage. Maintenez `Space` un instant et un menu montre ce qui peut suivre.
+- **Toutes les listes prennent les mêmes touches** : `Enter` ouvre, `Ctrl+v` à côté, `Ctrl+x` en dessous,
+  `q` ferme.
+- **Les touches de Vim marchent toutes.** Elles sont sur la deuxième page de `Space ?`, et les commandes `:`
+  sur la troisième.
 
-## Fichiers et recherche
+Comment les touches en sont arrivées là : le [journal de vimzip](/fr/posts/etc/vimzip-log/log-1-vscode-look/).
+
+![vim . : l'arbre, l'éditeur avec une erreur et le blame de ligne, les marques git au bord droit](layout.png)
+
+## Rechercher
 
 | Touche | Action |
 |---|---|
-| `Ctrl+p` | chercher des fichiers par nom |
-| `Ctrl+Shift+f` / `Space f` | chercher du texte dans tout le projet (seulement pendant la saisie) |
-| `Space b` | chercher parmi les fichiers ouverts |
-| `Space p` / `:Project chemin` | ouvrir un autre projet (choisir un projet récent ou taper un chemin ; ses onglets reviennent) |
-| `Space t` | chercher des symboles (fonctions, structs) |
-| dans le sélecteur : `Enter` / `Ctrl+v` / `Ctrl+x` | ouvrir / split vertical / split horizontal |
-| `/mot` → `n` / `N` | chercher dans ce fichier → suivant / précédent |
-| `*` | chercher le mot sous le curseur |
-| `:%s/old/new/g` | remplacer dans ce fichier |
-| dans la recherche projet : `Alt+a` → `Enter` → `:cdo s/old/new/g` | remplacer dans tout le projet |
+| `Ctrl+p` / `Space ff` | fichier par son nom |
+| `Ctrl+Shift+f` / `Space fs` | texte dans le projet · avec une sélection : ce texte |
+| `Space fw` | mot sous le curseur |
+| `Space fb` / `Space fr` | fichiers ouverts / récents |
+| `Space ft` | fonction ou struct par son nom |
+| `Space fS` | symbole du serveur de langage |
+| `Space fc` / `Ctrl+Shift+h` | remplacer dans le projet · `Enter` remplace, `dd` saute une ligne |
+| `Space fp` | ouvrir un autre projet · `Ctrl+a` ajouter (depuis un arbre de dossiers) · `Ctrl+d` retirer · `Ctrl+e` modifier la liste |
 
-| Recherche de texte dans le projet | Recherche de fichiers |
+*Dans la fenêtre de recherche*
+
+| Touche | Action |
 |---|---|
-| ![recherche de texte en direct](search.png) | ![recherche floue par nom](files.png) |
+| `Enter` | ouvrir |
+| `Ctrl+v` / `Ctrl+x` | ouvrir à côté / en dessous |
+| `Ctrl+j` / `Ctrl+k` | résultat suivant / précédent |
+| `Tab` | marquer un résultat (plusieurs) |
+| `Ctrl+d` / `Ctrl+u` | aperçu une demi-page plus bas / haut |
+| `Ctrl+f` / `Ctrl+b` | aperçu une page plus bas / haut |
+| `Shift+Down` / `Shift+Up` | aperçu d'une ligne |
+| `Ctrl+/` | masquer / afficher l'aperçu |
+| `Alt+a` → `Enter` | tous les résultats dans une liste · puis `:cdo s/a/b/g` remplace tout |
+| `Esc` | annuler |
 
-## Onglets (fichiers ouverts)
+| Recherche dans le projet (`Space fs`) | Fichiers par nom (`Ctrl+p`) |
+|---|---|
+| ![recherche de fork dans le projet, avec l'aperçu](search.png) | ![recherche floue de fichiers](files.png) |
+
+## Onglets et enregistrement
 
 | Touche | Action |
 |---|---|
 | `Tab` / `Shift+Tab` | onglet suivant / précédent |
-| `:q` / `Space q` | fermer l'onglet courant (`:q` sur le dernier onglet quitte Vim) |
-| `:q!` | fermer l'onglet sans enregistrer |
-| `:qa` | quitter Vim |
-| `Ctrl+s` | enregistrer (la sauvegarde auto est active aussi) |
+| clic sur un onglet | y aller |
+| `Space q` | fermer l'onglet |
+| `Ctrl+s` | enregistrer (sauvegarde auto active aussi) · un nouveau fichier : demande où |
 
-## Splits de fenêtres
+## Panneaux
 
 | Touche | Action |
 |---|---|
-| `Space v` / `Space s` | split vertical / horizontal |
-| `Ctrl+h` `Ctrl+j` `Ctrl+k` `Ctrl+l` | aller à la fenêtre gauche / bas / haut / droite |
-| `Ctrl+w h` `j` `k` `l` | se déplacer entre fenêtres (marche aussi dans le terminal) |
-| `Ctrl+w =` | égaliser les tailles |
-| `Ctrl+w _` / `Ctrl+w \|` | maximiser la hauteur / largeur |
-| `Ctrl+w +` `-` `<` `>` | ajuster hauteur / largeur (ou tirer la bordure à la souris) |
-| `Ctrl+w x` | échanger avec la fenêtre voisine |
-| `Ctrl+w H` `J` `K` `L` | déplacer la fenêtre tout à gauche / en bas / en haut / à droite |
-| `Ctrl+w q` | fermer la fenêtre |
+| `Space e` / `F2` | arbre de fichiers (ouvrir, y aller, fermer) |
+| `Ctrl+Shift+e` | arbre de fichiers (touche VS Code) |
+| `Space o` / `F3` | plan (fonctions) |
+| `Space tt` / `F4` | terminal en bas |
+| `Space a` / `Ctrl+Alt+i` | agent IA à droite |
+| `Ctrl+w =` | panneaux à leur taille par défaut |
+| glisser un bord | redimensionner (la taille est gardée) |
+
+*Dans toutes les listes : recherche, arbre, problèmes*
+
+| Touche | Action |
+|---|---|
+| `Enter` / `Ctrl+v` / `Ctrl+x` | ouvrir / à côté / en dessous |
+| `q` | fermer une liste ou un panneau |
+| `Esc` | fermer une recherche ou une popup |
+
+## Dans l'arbre de fichiers
+
+| Touche | Action |
+|---|---|
+| `Enter` / clic | ouvrir un fichier, ouvrir / fermer un dossier |
+| `Ctrl+v` / `Ctrl+x` | ouvrir à côté / en dessous (ou `s` `i`) |
+| `go` | ouvrir en restant dans l'arbre |
+| `O` / `X` | ouvrir / fermer tous les dossiers en dessous |
+| `x` | fermer le dossier où l'on est |
+| `p` / `P` | vers le dossier parent / la racine |
+| `m` | ajouter, renommer, déplacer, copier, supprimer |
+| `I` / `R` | fichiers cachés / rafraîchir |
+| `C` / `u` | dossier comme racine / remonter d'un cran |
+| `cd` / `CD` | cd dans le dossier / racine au dossier courant |
+| `A` | pleine largeur / retour |
+| `?` | l'aide de l'arbre |
 
 ## Terminal
 
 | Touche | Action |
 |---|---|
-| `F4` | ouvrir / masquer le panneau terminal du bas (continue de tourner masqué) |
-| `Space -` / `Space \` | nouveau terminal sous / à droite de la fenêtre courante |
-| dans un terminal : `Ctrl+w n` / `Ctrl+w \` | un terminal de plus en bas / à droite |
-| dans un terminal : `Ctrl+w N` → `i` | mode défilement/copie → revenir à la saisie (molette aussi) |
-| dans un terminal : `Ctrl+w :` | lancer une commande Vim |
-| `exit` | fermer le terminal |
+| `Space ts` / `Space tv` | nouveau terminal en dessous / à côté |
+| `Ctrl+w s` / `Ctrl+w v` | (dans un terminal) un de plus |
+| `Ctrl+v` | (dans un terminal) coller |
+| `Ctrl+s` | (dans un terminal) enregistrer les fichiers |
+| `Ctrl+w N` → `y` → `i` | copier : sélectionner, `y`, revenir à la saisie |
 
-![splits.png — éditeur, terminal et arbre côte à côte](splits.png)
+![le plan (F3) à droite et un terminal (F4) en bas](panels.png)
 
-## Navigation dans le code
-
-| Touche | Action |
-|---|---|
-| `F12` / `gd` | aller à la définition (y compris des fonctions d'en-têtes système comme `malloc` ; choisir par numéro s'il y en a plusieurs) |
-| `Ctrl+t` / `Ctrl+o` | revenir là où on était |
-| `gr` / `K` | trouver les références / voir la doc (si clangd est présent) |
-| `]e` / `[e` | erreur suivante / précédente |
-| `Space e` | détail de l'erreur sur cette ligne |
-| `%` | aller à la parenthèse correspondante |
-| `F3` | liste des fonctions (`Enter` pour y aller) |
-
-![panels.png — le plan des symboles à droite et un terminal en bas](panels.png)
-
-## Arbre de fichiers (`Ctrl+Shift+e` / `F2`)
-
-`Ctrl+Shift+e` se comporte comme VS Code : ouvre l'arbre s'il est fermé, y saute si on est ailleurs, le ferme si on y est déjà. L'arbre se déplie aussi pour montrer le fichier qu'on édite, et les fichiers et dossiers ignorés par git sont grisés.
+## Code
 
 | Touche | Action |
 |---|---|
-| `Enter` / `s` / `i` | ouvrir / split vertical / split horizontal |
-| `m` | menu ajouter / renommer / supprimer |
-| `I` / `R` | afficher les fichiers cachés / rafraîchir |
-| `C` / `u` | prendre le dossier choisi comme racine / remonter d'un dossier |
-| `M` `A` `U` `D` `R` `C` `~` | statut git : modifié / indexé / nouveau / supprimé / renommé / conflit / modifié à l'intérieur |
+| `F12` | aller à la définition (comme `gd`) |
+| `Ctrl+clic` / `gx` | ouvrir un lien ou fichier:ligne · sur un nom : sa définition |
+| `Space ce` | l'erreur de cette ligne en entier |
+| `Space cr` | renommer partout (F2 de VS Code) |
+| `Space cf` | formater le fichier · (et à l'enregistrement : `.clang-format`...) |
+| `Space ca` / `Ctrl+.` | correction rapide à cet endroit |
+| `Space cd` / `Alt+F12` | aperçu de la définition |
+| souris sur le code | son problème ou sa documentation |
+| `Space cp` | problèmes (ou clic sur `E` `W`) |
+| `Space cb` / `Ctrl+Shift+b` | construire le projet |
+| `Space cl` | serveurs de langage on / off |
+| `Space cv` / `Ctrl+Shift+v` | aperçu Markdown à côté |
+| clic au bord droit | aller à ce changement |
+| `o` | image ou PDF : visionneuse du système |
+| `n` / `p` / `t` | PDF : page suivante / précédente, texte |
 
-## Édition
-
-| Touche | Action |
-|---|---|
-| `u` / `Ctrl+r` | annuler / refaire (conservé après redémarrage) |
-| `gcc` / sélection puis `gc` | basculer le commentaire sur une ligne / sélection |
-| `yy` / `dd` / `p` | copier / couper / coller une ligne |
-| `y` / sélection puis `Ctrl+c` | copier (atteint le presse-papiers local par-dessus SSH sur les terminaux OSC 52) |
-| `>>` / `<<` | indenter / désindenter |
-| `=` | formater la sélection (`gg=G` pour tout le fichier) |
-| `Ctrl+n` / `Ctrl+p` | complétion : fichiers ouverts, mots du projet, noms de fonctions, en-têtes inclus (pas de popup auto) |
-
-## Agent IA
+## Git
 
 | Touche | Action |
 |---|---|
-| `Ctrl+Alt+i` / `Space a` | ouvrir / masquer un agent IA à droite (continue de tourner masqué) |
-
-Il lance le premier trouvé parmi `claude`, `codex`, `gemini`, `aider`, `opencode`. Pour choisir :
-
-```sh
-export VIMZIP_AI=codex    # arguments possibles aussi : VIMZIP_AI="aider --model sonnet"
-```
-
-## Git (comme GitLens)
-
-Laissez le curseur sur une ligne et son dernier commit (auteur, date, message) s'affiche en grisé après la fin de la ligne.
-
-| Touche | Action |
-|---|---|
-| `Space gb` | activer / désactiver l'info de commit en fin de ligne |
-| `Space gc` | détails du commit de cette ligne (popup) |
-| `Space gh` | historique du fichier courant (sur une sélection : historique de ces lignes) |
-| `Space gl` | graphe complet des commits (`Enter` pour voir, `q` pour fermer) |
+| `Space gs` | fenêtre de statut |
+| `Space gc` | commit de cette ligne |
+| `Space gb` | blame de ligne on / off |
 | `Space gB` | blame de tout le fichier |
-| `Space gs` | fenêtre de statut (`s` indexer, `u` désindexer, `=` diff, `cc` commit) |
-| `]c` / `[c` | hunk de modification suivant / précédent |
-| `Space hp` / `Space hs` / `Space hu` | prévisualiser / indexer / annuler un hunk |
-| `:Gdiffsplit` | comparer les modifications |
+| `Space gh` | historique de ce fichier · avec une sélection : de ces lignes |
+| `Space gl` | graphe de tous les commits |
+| `Space gt` | timeline sous l'arbre |
+| `Space gd` | comparer avec le dernier commit |
+| `Space gp` | aperçu de ce changement |
+| `Space ga` / `Space gu` | indexer / annuler ce changement |
+| `Space go` | changer de branche (ou clic dessus) |
+| `Space gP` / `Space gF` | push / pull |
+| `Space mc` / `mi` / `mb` | conflit : actuel / entrant / les deux |
+| `]x` / `[x` | conflit suivant / précédent |
 
-## Débogage (nécessite gdb)
+## Plusieurs endroits à la fois
 
 | Touche | Action |
 |---|---|
-| `F5` | démarrer (saisir `./a.out args`) / continuer |
-| `F9` | basculer un point d'arrêt |
-| `F10` / `F11` / `Shift+F11` | pas au-dessus / dans / hors de la fonction |
+| `Ctrl+n` | ce mot (sélection), encore : le suivant |
+| `Ctrl+p` / `Ctrl+a` | un de moins / tous dans le fichier |
+| `c` / `i` / `a` | tout retaper / taper avant / après |
+| `d` / `Esc` | les supprimer / arrêter |
 
-![debug.png — source, gdb, variables et sortie du programme](debug.png)
+## Dans la fenêtre de statut git (Space gs)
+
+| Touche | Action |
+|---|---|
+| `s` / `u` / `-` | indexer / désindexer / basculer |
+| `=` | montrer le diff sur place |
+| `dv` | diff côte à côte |
+| `X` | abandonner le changement |
+| `cc` / `ca` | commit / modifier le dernier commit |
+| `Enter` | ouvrir le fichier |
+| `q` | fermer |
+
+## Dans l'historique, le blame, la timeline
+
+| Touche | Action |
+|---|---|
+| `Enter` / `o` | montrer ce commit |
+| `q` | fermer (timeline : retour au fichier) |
+
+![la timeline (Space gt) sous l'arbre, avec le blame de ligne dans l'éditeur](timeline.png)
+
+## Débogage (gdb)
+
+| Touche | Action |
+|---|---|
+| `Space dd` / `F5` | démarrer / continuer |
+| `Space db` / `F9` | point d'arrêt (aussi avant le départ) |
+| `Space dn` / `F10` | ligne suivante |
+| `Space di` / `F11` | entrer dans la fonction |
+| `Space do` / `Shift+F11` | sortir de la fonction |
+| `K` | (en débogage) valeur sous le curseur |
+| clic sur `Step`, `Next`… | les boutons au-dessus du source |
+
+![arrêt sur un point d'arrêt : le source et ses boutons à gauche, gdb à droite](debug.png)
+
+## Plus
+
+| Touche | Action |
+|---|---|
+| `Space ?` / `F1` | cette aide |
+| `Space` puis attendre | un menu des touches qui suivent |
+
+![Space ? : toutes les touches sur trois pages, avec recherche à la frappe](keys.png)
 
 ## Notes
 
-- `Ctrl+Shift+f`, `Ctrl+Shift+e` et `Ctrl+Alt+i` échouent si le terminal les avale ou ne les distingue pas. Utilisez alors `Space f`, `F2`, `Space a`.
-- Si le serveur a `clangd`, l'aller-à-la-définition et les diagnostics l'utilisent.
-- Pour un projet CMake, générez `compile_commands.json` pour que le linting et `gd` utilisent les mêmes chemins d'include que le build :
-
-  ```sh
-  cmake -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-  ```
-- Mettez vos réglages personnels dans `~/.config/vimzip/vimrc` ; il est lu en dernier.
+- Les touches `Ctrl+Shift+…` et `Ctrl+Alt+…` ne marchent que si le terminal les laisse passer. Chacune a une
+  alternative en `Space` notée à côté.
+- Les réglages vont dans `~/.config/vimzip/vimrc`, lu en dernier. `install.sh` y écrit vos premières réponses.
