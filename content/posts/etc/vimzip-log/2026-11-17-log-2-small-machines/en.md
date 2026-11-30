@@ -1,13 +1,14 @@
 +++
-title = "vimzip devlog 2: small machines and big files (Nov 13–17)"
-description = "Reading a container's CPU quota and memory limit to decide how much to do in the background, cleaning the cache on its own, and the freezes behind a 6 MB line of JSON, a big commit and a held arrow key."
+title = "vimzip devlog 2: small machines and big files"
+description = "Reading a container's CPU quota and memory limit to decide how much to do in the background, a cache that cleans itself, and what keeps a 6 MB line of JSON, a big commit or a held arrow key from freezing the editor."
 tags = ["vim", "linux", "tools"]
 date = 2026-11-17T10:00:00
 +++
 
 The point of [vimzip](/posts/etc/vimzip/) is to run on machines that aren't mine, and those are often
-small: a CI runner, a container with half a CPU, a VM with 1 GB of RAM. After [part 1](/posts/etc/vimzip-log/log-1-vscode-look/)
-added a lot of things running in the background, this stretch made vimzip notice how much room it has.
+small: a CI runner, a container with half a CPU, a VM with 1 GB of RAM. vimzip does a lot in the
+background, so it needs to know how much room it has. This part covers that, and the safeguards for big
+files and big projects.
 
 ## How many CPUs is "this machine"?
 
@@ -39,29 +40,29 @@ under 1 GB free the language servers start off. `:VimzipInfo` shows what it foun
 ## A cache that cleans itself
 
 Undo history, sessions, tags and word lists all live in `~/.cache/vimzip`, and on a machine you use
-for months that folder only grows. From November 16 vimzip cleans it at most once a day. Tags and word
-lists, which can be rebuilt, go after 90 unused days. Undo history and sessions go after a year, or a
-month once their file or folder no longer exists. Paths too long for a file name are stored under a
-hash, and those can't be traced back to their file, so they only age out.
+for months that folder would only grow. vimzip cleans it at most once a day. Tags and word lists, which
+can be rebuilt, go after 90 unused days. Undo history and sessions go after a year, or a month once their
+file or folder no longer exists. Paths too long for a file name are stored under a hash, and those can't
+be traced back to their file, so they only age out.
 
-## Freezes, one by one
+## Big files, big projects
 
-The rest of these days went into freezes that only show up on real projects:
+Some things are only slow on real projects, so vimzip watches for them:
 
-- **A 6 MB line.** Minified or generated files (one line of JSON, a bundled `.js`) made every key take
-  seconds, because word wrap and the bracket match walk the whole line on every redraw. Both are now
-  off in such files.
-- **Many symbols.** The outline asks ctags for the file's symbols, and a file with thousands of them
-  took seconds each time. It now shows at most 1,000, and none for files over 3 MB, which ctags alone
-  takes seconds to read.
+- **A 6 MB line.** In minified or generated files (one line of JSON, a bundled `.js`), word wrap and the
+  bracket match would walk the whole line on every redraw, and every key would take seconds. vimzip turns
+  both off in such files.
+- **Many symbols.** The outline asks ctags for the file's symbols, and a file with thousands of them takes
+  seconds each time. The outline shows at most 1,000, and none for files over 3 MB, which ctags alone takes
+  seconds to read.
 - **Reopening a big session.** gitgutter diffs every listed buffer when it starts, including a restored
-  session's files that aren't loaded yet. Those read as empty, so each diff was the whole file: 30 big
-  files froze vim for 4 seconds. Now only the visible ones are diffed, the rest when they're shown.
-- **A big commit.** The commit popup (`Space gc`) ran `git show --stat`, which diffs every file: 12 seconds
-  for a commit that imported 190,000 files. It now lists only the first files.
-- **A held arrow key.** Beside the file tree, scrolling one line redrew the whole window, five times the
-  output of a plain scroll, and the terminal lagged behind while a key was held. vimzip now asks whether
-  the terminal supports left/right margins, so it can scroll only the editor's columns.
+  session's files that aren't loaded yet. Those read as empty, so each diff would be the whole file, and
+  30 big files would hold vim for 4 seconds. vimzip diffs only the visible ones, and the rest when they're
+  shown.
+- **A big commit.** `git show --stat` diffs every file, which takes 12 seconds on a commit that imports
+  190,000 files. The commit popup (`Space gc`) lists only the first files.
+- **A held arrow key.** Beside the file tree, Vim scrolls one line by redrawing the whole window, five
+  times the output of a plain scroll, and the terminal falls behind while a key is held. vimzip asks
+  whether the terminal supports left/right margins, so it can scroll only the editor's columns.
 
-That last one comes back in a much bigger form in [part 5](/posts/etc/vimzip-log/log-5-pixels-keys-scroll/).
 Next: [part 3](/posts/etc/vimzip-log/log-3-lsp-images/), language servers and pictures.

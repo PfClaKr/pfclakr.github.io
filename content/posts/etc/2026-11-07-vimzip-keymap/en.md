@@ -13,7 +13,7 @@ vimzip's own help, `Space ?` (or `F1`), so the two always say the same thing. A 
 - **Every list takes the same keys**: `Enter` opens, `Ctrl+v` opens beside, `Ctrl+x` below, `q` closes.
 - **Vim's own keys all work.** They're on the second page of `Space ?`, and the `:` commands on the third.
 
-How the keys got this way is in the [vimzip devlog](/posts/etc/vimzip-log/log-1-vscode-look/).
+The [vimzip devlog](/posts/etc/vimzip-log/log-1-vscode-look/) covers the features behind these keys.
 
 ![vim .: the tree, the editor with a lint error and the line blame, git marks at the right edge](layout.png)
 

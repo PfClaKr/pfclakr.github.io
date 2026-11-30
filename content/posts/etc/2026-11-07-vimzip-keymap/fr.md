@@ -16,7 +16,7 @@ Quelques règles couvrent l'essentiel :
 - **Les touches de Vim marchent toutes.** Elles sont sur la deuxième page de `Space ?`, et les commandes `:`
   sur la troisième.
 
-Comment les touches en sont arrivées là : le [journal de vimzip](/fr/posts/etc/vimzip-log/log-1-vscode-look/).
+Le [journal de vimzip](/fr/posts/etc/vimzip-log/log-1-vscode-look/) présente les fonctions derrière ces touches.
 
 ![vim . : l'arbre, l'éditeur avec une erreur et le blame de ligne, les marques git au bord droit](layout.png)
 

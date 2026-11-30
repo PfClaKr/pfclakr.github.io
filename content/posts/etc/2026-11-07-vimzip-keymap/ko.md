@@ -13,7 +13,7 @@ updated = 2026-11-29
 - **모든 목록이 같은 키를 받습니다.** `Enter`는 열기, `Ctrl+v`는 옆에, `Ctrl+x`는 아래에, `q`는 닫기.
 - **vim 자체의 키는 모두 동작합니다.** `Space ?`의 두 번째 페이지에 있고, `:` 명령은 세 번째 페이지에 있습니다.
 
-키가 어떻게 지금 모양이 됐는지는 [vimzip 개발 일지](/ko/posts/etc/vimzip-log/log-1-vscode-look/)에 있습니다.
+이 키 뒤의 기능들은 [vimzip 개발 일지](/ko/posts/etc/vimzip-log/log-1-vscode-look/)에서 설명합니다.
 
 ![vim .: 트리, 에러와 줄 blame이 보이는 편집기, 오른쪽 끝의 git 표시](layout.png)
 

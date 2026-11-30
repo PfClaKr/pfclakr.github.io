@@ -1,37 +1,34 @@
 +++
-title = "Journal de vimzip 4 : une journée de fonctions VS Code (23 novembre)"
-description = "Les couleurs Dark+ de VS Code, les chemins d'include CMake sans toucher au projet, renommer, formater, les corrections rapides, un panneau de problèmes, l'édition multi-curseur, le sticky scroll, les parenthèses colorées, un aperçu Markdown et un démarrage plus rapide, tout le 23 novembre."
+title = "Journal de vimzip 4 : les fonctions d'édition de VS Code"
+description = "Les couleurs Dark+ de VS Code, les chemins d'include CMake sans toucher au projet, renommer, formater, les corrections rapides, un panneau de problèmes, l'édition multi-curseur, le sticky scroll, les parenthèses colorées, un aperçu Markdown et un démarrage rapide."
 tags = ["vim", "tools"]
 date = 2026-11-23T10:00:00
 +++
 
-Le 23 novembre est la journée la plus chargée de l'histoire de [vimzip](/fr/posts/etc/vimzip/). Elle a
-commencé par les corrections qui ont clos la [partie 3](/fr/posts/etc/vimzip-log/log-3-lsp-images/) et
-s'est terminée avec l'essentiel de ce qui manque aux gens qui passent de VS Code à Vim.
+Cette partie porte sur l'éditeur lui-même : ce qui manque le plus aux gens qui passent de VS Code à Vim,
+et comment [vimzip](/fr/posts/etc/vimzip/) le fournit.
 
 ![main.c : couleurs Dark+, parenthèses colorées selon la profondeur, guides d'indentation, la première ligne de la fonction gardée en haut, et le blame de la ligne](code.png)
 
 ## Du code qui ressemble à VS Code
 
-vimzip livre maintenant son propre thème de couleurs, `colors/vimzip.vim`, calqué sur le Dark+ de VS
-Code : fonctions, variables, types et constantes ont chacun leur couleur, pas seulement les mots-clés et
-les chaînes. Mettre `colorscheme habamax` (ou un autre) dans son vimrc rend l'aspect de Vim, et les thèmes
-de la barre d'état restent indépendants.
+vimzip livre son propre thème de couleurs, `colors/vimzip.vim`, calqué sur le Dark+ de VS Code :
+fonctions, variables, types et constantes ont chacun leur couleur, pas seulement les mots-clés et les
+chaînes. Mettre `colorscheme habamax` (ou un autre) dans son vimrc rend l'aspect de Vim, et les thèmes de
+la barre d'état restent indépendants.
 
 ## CMake sans toucher au projet
 
 En C et C++, clangd doit connaître les chemins d'include et les defines, en général grâce à un
-`compile_commands.json` dans le projet. Beaucoup de projets n'en ont pas. vimzip configure maintenant
-lui-même les projets CMake, en arrière-plan, la première fois qu'un fichier C/C++ s'ouvre, puis après
-l'enregistrement d'un `CMakeLists.txt`. La construction va dans le cache de vimzip, donc le dossier du
-projet reste tel quel. Si CMake échoue (un paquet manquant), ou si le projet n'utilise pas CMake du tout,
-vimzip se rabat sur les dossiers du projet qui contiennent des en-têtes, comme le chemin d'include par
-défaut de VS Code. Le `compile_commands.json` propre au projet passe toujours en premier.
-`cmake-language-server` est arrivé le même jour, pour éditer le `CMakeLists.txt` lui-même.
+`compile_commands.json` dans le projet. Beaucoup de projets n'en ont pas. vimzip configure lui-même les
+projets CMake, en arrière-plan, la première fois qu'un fichier C/C++ s'ouvre, puis après l'enregistrement
+d'un `CMakeLists.txt`. La construction va dans le cache de vimzip, donc le dossier du projet reste tel
+quel. Si CMake échoue (un paquet manquant), ou si le projet n'utilise pas CMake du tout, vimzip se rabat
+sur les dossiers du projet qui contiennent des en-têtes, comme le chemin d'include par défaut de VS Code.
+Le `compile_commands.json` propre au projet passe toujours en premier, et `cmake-language-server` aide à
+éditer le `CMakeLists.txt` lui-même.
 
 ## Éditer comme dans VS Code
-
-Deux pull requests ont apporté l'essentiel de l'éditeur de VS Code en un après-midi :
 
 | VS Code | vimzip |
 |---|---|
@@ -45,9 +42,9 @@ Deux pull requests ont apporté l'essentiel de l'éditeur de VS Code en un aprè
 | Boutons de conflit de fusion | `Space mc` / `mi` / `mb` prennent l'actuel, l'entrant ou les deux, `]x` / `[x` passent d'un conflit à l'autre |
 | Choix de branche, push, pull | `Space go` (ou un clic sur la branche), `Space gP`, `Space gF` |
 
-Le second lot concerne la lecture plutôt que la frappe : parenthèses et guillemets qui se ferment seuls,
-le mot sous le curseur marqué là où il apparaît ailleurs, guides d'indentation, une popup avec le problème
-ou la documentation sous la souris, l'aperçu d'une définition (`Alt+F12`), les symboles du projet selon le
+Il y a aussi ce qui aide à lire plutôt qu'à taper : parenthèses et guillemets qui se ferment seuls, le mot
+sous le curseur marqué là où il apparaît ailleurs, guides d'indentation, une popup avec le problème ou la
+documentation sous la souris, l'aperçu d'une définition (`Alt+F12`), les symboles du projet selon le
 serveur de langage (`Space fS`), le sticky scroll, les parenthèses colorées selon la profondeur et un
 aperçu Markdown.
 
@@ -59,22 +56,22 @@ première ligne affichée.
 
 ![Space cv : le README à côté de son aperçu Markdown, image comprise](md.png)
 
-## Les bugs qui sont venus avec
+## Les petites choses
 
-Ajouter autant en une journée dans un seul vimrc de plusieurs milliers de lignes avait un coût prévisible :
-des noms se sont télescopés. La fonction derrière `Ctrl+s` avait pris le nom de celle qui enregistre les
-sessions, et les sessions ont cessé, sans bruit, d'être enregistrées à la fermeture. Un groupe d'autocmd des
-nouvelles aides au défilement portait le nom de celui de la visionneuse d'images, et son `autocmd!` vidait
-le groupe de la visionneuse : les images ne s'ouvraient plus. Les deux ont été trouvés et corrigés avant la
-fin de la journée.
+- Sans serveur de langage, `gd`, la recherche de symboles et les mots du projet marchent dans les projets
+  Ruby, PHP, Kotlin, C# et d'autres, grâce à ctags.
+- Un fichier sans saut de ligne final est enregistré sans.
+- `Tab` et `>>` indentent comme le fait déjà le fichier, espaces ou tabulations.
+- `Ctrl+a` sur `007` donne `008`, et non l'octal `010`.
+- `:e` sur un dossier l'ouvre dans l'arbre.
 
-## Et un démarrage plus rapide
+## Un démarrage rapide
 
-Les derniers commits du jour portaient sur le temps de démarrage. `vim .` est passé de 142 à 103 ms : la
-barre d'état n'est dessinée qu'une fois pendant le démarrage, la branche est lue directement dans `.git/HEAD` au lieu de demander à git, le débogueur et la
-configuration des serveurs de langage se chargent à la première utilisation, et l'arbre ne force plus de
-redessin complet. Ouvrir un seul fichier est passé de 126 à 89 ms en repoussant sa première vérification
-et la recherche CMake juste après le premier écran.
+Tout cela se charge sans rendre Vim lent à ouvrir. `vim .` démarre en environ 0,1 s : la barre d'état
+n'est dessinée qu'une fois pendant le démarrage, la branche est lue directement dans `.git/HEAD` au lieu
+de demander à git, le débogueur et la configuration des serveurs de langage se chargent à la première
+utilisation, et l'arbre ne force pas de redessin complet. Ouvrir un seul fichier est encore un peu plus
+rapide, parce que sa première vérification et la recherche CMake attendent juste après le premier écran.
 
 Ensuite : [partie 5](/fr/posts/etc/vimzip-log/log-5-pixels-keys-scroll/), de vrais pixels, des touches
 qu'on retrouve et un défilement fluide.
