@@ -257,20 +257,21 @@ main.ld-main {
 .prompt a.path { color: inherit; }
 .prompt a.path:hover { color: var(--accent); text-decoration: none; }
 /* Folder tree (`tree -d`), rendered with real box-drawing characters. */
-.dir-tree { margin: 22px 0 4px; max-width: 420px; font: 13.5px/1.5 var(--mono); } /* keeps the counts near their names; same width as the filter */
+.dir-tree { margin: 22px 0 4px; font: 13.5px/1.5 var(--mono); } /* full width: the counts line up with the post list's right edge */
 .dir-tree ul { list-style: none; margin: 0; padding: 0; }
 .dir-tree li { display: flex; align-items: baseline; white-space: pre; min-width: 0; }
 .dir-tree .branch { color: var(--fg-faint); }
 .dir-tree a { color: var(--fg-strong); font-weight: 600; }
 .dir-tree a:hover { color: var(--accent); text-decoration: none; }
 .dir-tree .dir-title { margin-left: 10px; color: var(--fg-muted); font: 13.5px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.page-header .dir-tree .count { margin-left: auto; padding-left: 16px; color: var(--fg-faint); font: 12.5px var(--mono); vertical-align: baseline; }
+.dir-tree .leader { flex: 1 1 24px; min-width: 24px; margin: 0 10px; border-bottom: 1px dotted var(--border); transform: translateY(-.3em); }
+.page-header .dir-tree .count { color: var(--fg-faint); font: 12.5px var(--mono); vertical-align: baseline; }
 .post-dir {
   font: 500 12.5px var(--mono); color: var(--green); margin-right: .6em;
 }
 .post-dir:hover { color: var(--accent); text-decoration: none; }
 .post-filter {
-  position: relative; display: flex; align-items: center; margin-top: 20px; max-width: 420px;
+  position: relative; display: flex; align-items: center; margin-top: 20px;
 }
 .post-filter .icon { position: absolute; left: 12px; color: var(--fg-faint); pointer-events: none; }
 .post-filter input {
@@ -373,7 +374,19 @@ main.ld-main {
 }
 .post-nav a:hover { text-decoration: none; border-color: var(--accent); background: var(--bg-soft); }
 .post-nav .label { font-size: 12.5px; font-weight: 500; color: var(--fg-faint); }
-.post-nav .older { grid-column: 2; text-align: right; }
+.post-nav .newer { grid-column: 2; text-align: right; }
+/* `tree` of the post's folder, so the rest of a series is one click away. */
+.post-tree { margin: 28px 0 0; font: 13.5px/1.6 var(--mono); }
+.post-tree .prompt { margin: 0 0 8px; }
+.post-tree ul { list-style: none; margin: 0; padding: 0; }
+.post-tree li { display: flex; align-items: baseline; white-space: pre; min-width: 0; }
+.post-tree .branch { flex: none; color: var(--fg-faint); }
+.post-tree a, .post-tree .current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font); }
+.post-tree a { color: var(--fg-muted); }
+.post-tree a:hover { color: var(--accent); text-decoration: none; }
+.post-tree .dir a { color: var(--fg-strong); font-weight: 600; font-family: var(--mono); }
+.post-tree .current { color: var(--accent); font-weight: 600; }
+.post-tree .current::before { content: "▸ "; }
 .comments { margin-top: 56px; }
 .comments h2 { font-size: 1.25rem; }
 
@@ -575,14 +588,13 @@ html.search-open { overflow: hidden; }
   }
   .prose .code-wrap, .prose > pre.code, .prose pre.mermaid { border-radius: 0; border-left: 0; border-right: 0; }
   .code-bar { padding-left: var(--gutter); padding-right: calc(var(--gutter) - 8px); }
-  .post-filter, .dir-tree { max-width: none; }
   .to-top { width: 40px; height: 40px; }
   .prose pre.code { font-size: 12.5px; padding: 14px var(--gutter); }
   .prose table { font-size: 14px; }
   .prose th, .prose td { padding: 7px 10px; }
   .prose blockquote { padding: 2px 14px; }
   .post-nav { grid-template-columns: 1fr; }
-  .post-nav .older { grid-column: auto; }
+  .post-nav .newer { grid-column: auto; }
   /* Background: faint under the header, almost solid under the text. */
   .fx-veil { background: linear-gradient(180deg, rgb(var(--veil) / .62) 0, rgb(var(--veil) / .95) 180px, rgb(var(--veil) / .96) calc(100% - 120px), rgb(var(--veil) / .7) 100%); }
   .landing .fx-veil { background: linear-gradient(180deg, rgb(var(--veil) / .6), rgb(var(--veil) / .45) 30%, rgb(var(--veil) / .55) 70%, rgb(var(--veil) / .8)); }
@@ -607,5 +619,5 @@ html.search-open { overflow: hidden; }
 }
 
 @media print {
-  .site-header, .site-footer, .comments, .post-nav, .toc, .copy-btn, .to-top, .post-filter, .search-dialog, .fx-screen, .fx-veil { display: none !important; }
+  .site-header, .site-footer, .comments, .post-nav, .post-tree, .toc, .copy-btn, .to-top, .post-filter, .search-dialog, .fx-screen, .fx-veil { display: none !important; }
 }

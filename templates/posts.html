@@ -11,7 +11,7 @@
     <ul>
       {%- for r in tree %}
       <li><span class="branch" aria-hidden="true">{{ r.prefix }}</span><a href="{{ r.url }}">{{ r.name }}/</a>
-        {%- if r.title %}<span class="dir-title">{{ r.title }}</span>{% endif %}<span class="count">{{ r.count }}</span></li>
+        {%- if r.title %}<span class="dir-title">{{ r.title }}</span>{% endif %}<span class="leader" aria-hidden="true"></span><span class="count">{{ r.count }}</span></li>
       {%- endfor %}
     </ul>
   </nav>
