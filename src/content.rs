@@ -221,7 +221,12 @@ fn load_doc(
         date,
         time,
         updated,
-        rendered: markdown::render_lang(&body, asset_base, lang),
+        rendered: markdown::render_with_assets(
+            &body,
+            asset_base,
+            asset_base.and_then(|_| path.parent()),
+            lang,
+        ),
         meta,
         source: path.to_path_buf(),
     })

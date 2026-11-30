@@ -1,12 +1,14 @@
 // Site-wide ASCII background: three cursor-driven simulations (ripple / life /
-// field) computed in a tiny WebAssembly module, rendered into a fixed <pre>
-// behind every page. The footer switch picks one or turns it off; the choice
+// field) computed in a tiny WebAssembly module, drawn row by row into a fixed
+// <canvas> behind every page. (A canvas rather than a <pre>: it never becomes
+// the page's "largest contentful paint", and resizing it moves no text.) The footer switch picks one or turns it off; the choice
 // is remembered in localStorage (read early by an inline script in <head>).
 (function () {
   "use strict";
   var root = document.documentElement;
   var pre = document.getElementById("fx-screen");
-  if (!pre) return;
+  if (!pre || !pre.getContext) return;
+  var ctx = pre.getContext("2d");
   var stat = document.getElementById("fx-stat");
   var btns = document.querySelectorAll(".fx-switch button");
   var rootStyle = root.style;
@@ -83,7 +85,7 @@
     // glyphs on portrait phones (≈2px wide), so instead "cover" the screen:
     // keep the cell aspect within a sane range, enforce a minimum glyph
     // width, and centre the (possibly larger) grid, cropping the overflow.
-    var cellW = 1, cellH = 1, lastW = 0, lastH = 0;
+    var cellW = 1, cellH = 1, lastW = 0, lastH = 0, gridW = 0, gridH = 0, fontCss = "", ink = "#888";
     var MIN_ASPECT = 1.0, MAX_ASPECT = 2.0, MIN_CELL_W = 4.5;
     function sizePre() {
       var w = window.innerWidth, h = window.innerHeight;
@@ -99,12 +101,18 @@
       if (cellH / cellW < MIN_ASPECT) cellH = cellW * MIN_ASPECT;
       if (cellW < MIN_CELL_W) { var k = MIN_CELL_W / cellW; cellW *= k; cellH *= k; }
       var W = GW * cellW, H = GH * cellH;
+      // Backing store at most 2× the CSS size: it's faint background text.
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
       pre.style.width = W + "px";
       pre.style.height = H + "px";
-      pre.style.left = ((w - W) / 2) + "px";
-      pre.style.top = ((h - H) / 2) + "px";
-      pre.style.fontSize = (cellW / ratio) + "px";
-      pre.style.lineHeight = cellH + "px";
+      pre.style.transform = "translate(" + ((w - W) / 2) + "px," + ((h - H) / 2) + "px)";
+      pre.width = Math.round(W * dpr);
+      pre.height = Math.round(H * dpr);
+      ctx.setTransform(pre.width / W, 0, 0, pre.height / H, 0, 0);
+      gridW = W; gridH = H;
+      fontCss = (cellW / ratio) + "px " + getComputedStyle(pre).fontFamily;
+      pre.classList.add("ready");
+      if (cur) draw();
     }
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { lastW = 0; sizePre(); });
     sizePre();
@@ -173,12 +181,21 @@
       var s = sims[cur];
       var c = root.dataset.theme === "dark" ? s : s.light;
       rootStyle.setProperty("--fx-phosphor", c.phosphor);
+      ink = c.phosphor;
       rootStyle.setProperty("--fx-accent", c.accent);
       rootStyle.setProperty("--fx-opacity", c.opacity);
     }
     document.addEventListener("themechange", paint);
 
-    function draw() { sims[cur].frame(); clickEdge = 0; pre.textContent = dec.decode(out); }
+    function draw() {
+      sims[cur].frame(); clickEdge = 0;
+      var rows = dec.decode(out).split("\n");
+      ctx.clearRect(0, 0, gridW, gridH);
+      ctx.font = fontCss;
+      ctx.fillStyle = ink;
+      ctx.textBaseline = "middle";
+      for (var i = 0; i < GH; i++) ctx.fillText(rows[i], 0, (i + 0.5) * cellH);
+    }
 
     var running = false, frames = 0, acc = 0, last = 0, prev = 0;
     function loop(t) {

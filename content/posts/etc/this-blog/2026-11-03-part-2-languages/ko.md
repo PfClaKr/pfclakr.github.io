@@ -89,10 +89,15 @@ document.documentElement.dataset.theme = t;
 ## 글자를 움직이지 않는 폰트
 
 본문은 [Pretendard](https://github.com/orioncactus/pretendard), 코드는
-[JetBrains Mono](https://www.jetbrains.com/lp/mono/)이고, 둘 다 사이트에서 직접 내보냅니다. Pretendard는 공식 subset을
-그대로 씁니다. 굵기마다 약 267 KB이고 사이트에 쓰인 한글을 모두 담고 있으며, 모든 페이지가 같은 파일입니다. 페이지마다
-잘라 낸 폰트가 더 작긴 하지만, 그러면 새 페이지마다 새로 받아야 하고 받는 순간 글자가 밀립니다. 파일 하나를 같이
-쓰면 첫 페이지 뒤로는 캐시에 있습니다. 두 폰트 모두 `<head>`에서 미리 불러와 첫 화면 전에 도착합니다. 폴더 트리의
+[JetBrains Mono](https://www.jetbrains.com/lp/mono/)이고, 둘 다 사이트에서 직접 내보냅니다. Pretendard의 공식
+파일은 굵기마다 약 267 KB라서, 스타일시트가 쓰는 굵기 네 개를 받으면 휴대폰이 글자를 보여 주기 전에 1 MB가 됩니다.
+그래서 파일 하나를 씁니다. Pretendard 가변 폰트를 `tools/subset-font.py`(fontTools)로 글, 템플릿, 화면 문자열에 나오는
+글자와 굵기 400–800만 남게 자른 것입니다. 모든 굵기를 담고도 약 160 KB이고, 모든 페이지가 같은 파일이라 첫 페이지
+뒤로는 캐시에 있습니다. 페이지마다 자르면 더 작겠지만, 그러면 새 페이지마다 새로 받아야 합니다. 배포 워크플로가 빌드
+전에 이 스크립트를 돌려서 새 글의 한글은 항상 파일에 들어갑니다. 글을 쓰는 동안 아직 파일에 없는 글자는 공식 굵기별
+파일이 대신 그리는데, 한글로만 제한한 `unicode-range` 덕분에 그 밖의 경우에는 받지 않습니다. 사이트 폰트와 JetBrains
+Mono는 `<head>`에서 미리 불러오고, CSS 전부(폰트 정의, 스타일, 코드 색)는 빌드 때 파일 하나로 합쳐서 페이지가 기다리는
+스타일시트가 하나뿐입니다. 폴더 트리의
 선 문자는 JetBrains Mono에서 오기 때문에 가지가 이름과 줄을 맞춥니다.
 
 다음: [3편, 배경과 작업 흐름](/ko/posts/etc/this-blog/part-3-background/).

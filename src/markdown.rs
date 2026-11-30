@@ -56,6 +56,18 @@ pub fn render(markdown: &str, asset_base: Option<&str>) -> Rendered {
 /// Renders markdown. `asset_base` (e.g. `/posts/hello/`) is prepended to relative image URLs;
 /// admonitions get their default titles in `lang`.
 pub fn render_lang(markdown: &str, asset_base: Option<&str>, lang: &str) -> Rendered {
+    render_with_assets(markdown, asset_base, None, lang)
+}
+
+/// Like [`render_lang`]; `asset_dir` is the post's folder on disk, used to give
+/// local images their `width` and `height` so they don't shift the page when
+/// they load.
+pub fn render_with_assets(
+    markdown: &str,
+    asset_base: Option<&str>,
+    asset_dir: Option<&std::path::Path>,
+    lang: &str,
+) -> Rendered {
     let markdown = expand_admonitions(markdown, lang);
     let markdown = markdown.as_str();
     let mut opts = Options::empty();
@@ -182,6 +194,11 @@ pub fn render_lang(markdown: &str, asset_base: Option<&str>, lang: &str) -> Rend
                     }
                 }
                 let src = resolve_asset(&dest_url, asset_base);
+                let size_attr = asset_dir
+                    .filter(|_| is_relative_url(&dest_url))
+                    .and_then(|dir| image_size(&dir.join(dest_url.trim_start_matches("./"))))
+                    .map(|(w, h)| format!(" width=\"{w}\" height=\"{h}\""))
+                    .unwrap_or_default();
                 let title_attr = if title.is_empty() {
                     String::new()
                 } else {
@@ -189,10 +206,11 @@ pub fn render_lang(markdown: &str, asset_base: Option<&str>, lang: &str) -> Rend
                 };
                 events.push(Event::Html(
                     format!(
-                        "<img src=\"{}\" alt=\"{}\"{} loading=\"lazy\" decoding=\"async\">",
+                        "<img src=\"{}\" alt=\"{}\"{}{} loading=\"lazy\" decoding=\"async\">",
                         escape_html(&src),
                         escape_html(&alt),
-                        title_attr
+                        title_attr,
+                        size_attr
                     )
                     .into(),
                 ));
@@ -413,14 +431,62 @@ pub fn syntax_css() -> anyhow::Result<String> {
     ))
 }
 
+fn is_relative_url(u: &str) -> bool {
+    !(u.starts_with('/') || u.starts_with('#') || u.contains("://") || u.starts_with("data:"))
+}
+
 fn resolve_asset(url: &CowStr, asset_base: Option<&str>) -> String {
     let u = url.as_ref();
-    let is_relative =
-        !(u.starts_with('/') || u.starts_with('#') || u.contains("://") || u.starts_with("data:"));
     match asset_base {
-        Some(base) if is_relative => format!("{}{}", base, u.trim_start_matches("./")),
+        Some(base) if is_relative_url(u) => format!("{}{}", base, u.trim_start_matches("./")),
         _ => u.to_string(),
     }
+}
+
+/// Pixel size of a PNG, GIF, WebP or JPEG file, read from its header.
+fn image_size(path: &std::path::Path) -> Option<(u32, u32)> {
+    let b = std::fs::read(path).ok()?;
+    image_size_of(&b)
+}
+
+fn image_size_of(b: &[u8]) -> Option<(u32, u32)> {
+    let be16 = |i: usize| Some(u16::from_be_bytes(b.get(i..i + 2)?.try_into().ok()?) as u32);
+    let le16 = |i: usize| Some(u16::from_le_bytes(b.get(i..i + 2)?.try_into().ok()?) as u32);
+    let le24 = |i: usize| Some(b.get(i)?.to_owned() as u32 | (*b.get(i + 1)? as u32) << 8 | (*b.get(i + 2)? as u32) << 16);
+    if b.starts_with(b"\x89PNG\r\n\x1a\n") {
+        let w = u32::from_be_bytes(b.get(16..20)?.try_into().ok()?);
+        let h = u32::from_be_bytes(b.get(20..24)?.try_into().ok()?);
+        return Some((w, h));
+    }
+    if b.starts_with(b"GIF8") {
+        return Some((le16(6)?, le16(8)?));
+    }
+    if b.starts_with(b"RIFF") && b.get(8..12) == Some(b"WEBP") {
+        return match b.get(12..16)? {
+            b"VP8 " => Some((le16(26)? & 0x3fff, le16(28)? & 0x3fff)),
+            b"VP8L" => {
+                let (b0, b1, b2, b3) = (*b.get(21)? as u32, *b.get(22)? as u32, *b.get(23)? as u32, *b.get(24)? as u32);
+                Some((1 + (((b1 & 0x3f) << 8) | b0), 1 + (((b3 & 0xf) << 10) | (b2 << 2) | ((b1 & 0xc0) >> 6))))
+            }
+            b"VP8X" => Some((1 + le24(24)?, 1 + le24(27)?)),
+            _ => None,
+        };
+    }
+    if b.starts_with(&[0xff, 0xd8]) {
+        let mut i = 2;
+        while i + 9 < b.len() {
+            if b[i] != 0xff {
+                return None;
+            }
+            let marker = b[i + 1];
+            let len = be16(i + 2)? as usize;
+            if (0xc0..=0xcf).contains(&marker) && ![0xc4, 0xc8, 0xcc].contains(&marker) {
+                return Some((be16(i + 7)?, be16(i + 5)?));
+            }
+            i += 2 + len;
+        }
+    }
+    None
 }
 
 fn heading_level(level: HeadingLevel) -> u8 {
@@ -523,6 +589,21 @@ mod tests {
         assert_eq!(slugify("Hello, World!"), "hello-world");
         assert_eq!(slugify("러스트 소유권 이해하기"), "러스트-소유권-이해하기");
         assert_eq!(slugify("Élégant  café"), "élégant-café");
+    }
+
+    #[test]
+    fn reads_image_sizes() {
+        let mut png = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR".to_vec();
+        png.extend_from_slice(&640u32.to_be_bytes());
+        png.extend_from_slice(&480u32.to_be_bytes());
+        assert_eq!(image_size_of(&png), Some((640, 480)));
+        // VP8L: 1200 × 630 (stored as size − 1 in 14-bit fields)
+        let (w, h) = (1199u32, 629u32);
+        let bits = w | (h << 14);
+        let mut webp = b"RIFF\0\0\0\0WEBPVP8L\0\0\0\0\x2f".to_vec();
+        webp.extend_from_slice(&bits.to_le_bytes());
+        assert_eq!(image_size_of(&webp), Some((1200, 630)));
+        assert_eq!(image_size_of(b"nope"), None);
     }
 
     #[test]

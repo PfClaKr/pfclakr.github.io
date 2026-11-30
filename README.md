@@ -11,7 +11,7 @@ Rust로 직접 만든 다국어(🇬🇧 English · 🇫🇷 Français · 🇰�
 - **SEO**: canonical, `hreflang` + `x-default`, Open Graph / Twitter Card, JSON-LD (`BlogPosting`, `BreadcrumbList`, `Person`), 다국어 `sitemap.xml`, `robots.txt`, 언어별 Atom 피드
 - **다크 모드**, 모바일 대응, 코드 복사 버튼, 이전/다음 글 내비게이션
 - **검색**: 빌드 때 언어별 인덱스(`/search.json`, `/fr/search.json`, `/ko/search.json`) 생성, 헤더 버튼이나 `/`, `Ctrl/⌘+K`로 전체 글 검색 (외부 서비스 없음)
-- **폰트**: [Pretendard](https://github.com/orioncactus/pretendard)와 [JetBrains Mono](https://www.jetbrains.com/lp/mono/) 자체 호스팅 (`static/fonts`, SIL OFL 1.1). Pretendard는 공식 subset 파일(굵기별 약 267KB, 사이트에 쓰인 모든 한글 포함)을 그대로 써서 모든 페이지가 같은 파일을 캐시로 공유하므로, 페이지를 옮겨도 글자가 다시 배치되지 않음
+- **폰트**: [Pretendard](https://github.com/orioncactus/pretendard)와 [JetBrains Mono](https://www.jetbrains.com/lp/mono/) 자체 호스팅 (`static/fonts`, SIL OFL 1.1). Pretendard는 가변 폰트를 사이트에 쓰인 글자와 굵기 400–800만 남겨 파일 하나(약 160KB)로 씁니다(`tools/subset-font.py`, 배포 때 자동 실행). 아직 잘라 넣지 않은 새 한글은 공식 subset 파일이 그 글자만 대신 그립니다
 
 ## 빠른 시작
 
@@ -20,6 +20,7 @@ cargo run --release -- serve        # http://127.0.0.1:1111 (저장하면 자동
 cargo run --release -- build        # public/ 에 사이트 생성
 cargo run --release -- new unix/bash/my-post ko   # 새 글 초안 (폴더 경로 포함)
 cargo test
+python3 tools/subset-font.py        # 새 글을 쓴 뒤 사이트 폰트 다시 자르기 (pip install fonttools brotli)
 ```
 
 `serve`는 `content/`, `templates/`, `static/`, `i18n/`, `config.toml` 변경을 감지해서 다시 빌드합니다.

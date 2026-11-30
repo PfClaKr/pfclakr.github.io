@@ -18,7 +18,7 @@ vim .
 
 No root, no system packages touched. It symlinks `~/.local/bin/vim`, sets `EDITOR=vim`, and that's it. To uninstall, delete the folder.
 
-![vim . opens the tree, the last file, and the editor](layout.png)
+![vim . opens the tree, the last file, and the editor](layout.webp)
 
 ([source](https://github.com/PfClaKr/vimzip))
 

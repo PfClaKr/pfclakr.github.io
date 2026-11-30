@@ -20,13 +20,13 @@ Sans aucun, vimzip se rabat sur les tags.
 un, `:Lsp rust off` le fait directement, et le choix est gardé dans `~/.config/vimzip/lsp.json`. Les
 serveurs s'arrêtent quand on change de projet, pour ne pas s'accumuler.
 
-![:Lsp : pyright et tsserver trouvés, les autres avec leur commande d'installation](lsp.png)
+![:Lsp : pyright et tsserver trouvés, les autres avec leur commande d'installation](lsp.webp)
 
 Avec un serveur actif, on obtient ses erreurs à l'enregistrement, `gd`, `gr`, `K` et la complétion. Ici,
 pyright repère un seul `Sample` passé là où une `list[Sample]` est attendue, et `Space ce` montre le message
 en entier :
 
-![l'erreur complète de pyright, sous la ligne concernée](pyerr.png)
+![l'erreur complète de pyright, sous la ligne concernée](pyerr.webp)
 
 ## Des images et des PDF dans un terminal
 
@@ -39,7 +39,7 @@ par cellule. Vim transforme ces suites en couleurs et redessine l'image quand la
 Un PDF s'ouvre en texte (via `pdftotext` s'il est installé), qu'on peut lire, chercher et copier. `o`
 confie le fichier à la visionneuse du système.
 
-![og.png dessinée en demi-blocs : deux pixels par cellule, le repli qui marche partout](image.png)
+![og.png dessinée en demi-blocs : deux pixels par cellule, le repli qui marche partout](image.webp)
 
 Chaque couleur demande un groupe de surlignage, et Vim n'en a qu'environ 20 000 (au-delà, il échoue avec
 `E849`) : quelques images très colorées en pleine couleur les épuiseraient. Les couleurs sont donc

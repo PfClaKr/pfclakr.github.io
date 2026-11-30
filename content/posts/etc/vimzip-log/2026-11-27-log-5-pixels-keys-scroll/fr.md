@@ -48,7 +48,7 @@ pour une touche leader.
 
 | Le premier démarrage | `Space`, puis attendre |
 |---|---|
-| ![la popup d'accueil au premier démarrage](welcome.png) | ![le menu Space listant les groupes de touches](menu.png) |
+| ![la popup d'accueil au premier démarrage](welcome.webp) | ![le menu Space listant les groupes de touches](menu.webp) |
 
 ## Un installateur qui pose des questions
 

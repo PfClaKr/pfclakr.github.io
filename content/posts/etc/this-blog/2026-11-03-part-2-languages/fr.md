@@ -98,12 +98,19 @@ Sans choix enregistré, il suit le système. Les couleurs du code de la partie 1
 ## Des polices qui ne font pas bouger le texte
 
 Le texte est en [Pretendard](https://github.com/orioncactus/pretendard) et le code en
-[JetBrains Mono](https://www.jetbrains.com/lp/mono/), tous deux servis par le site. Pretendard est utilisée
-dans son sous-ensemble officiel, environ 267 Ko par graisse, qui couvre le hangeul employé sur le site, le
-même fichier sur toutes les pages. Une police découpée page par page serait plus petite, mais chaque
-nouvelle page demanderait un nouveau téléchargement et le texte bougerait à son arrivée ; un fichier
-partagé est en cache après la première page. Les deux polices sont préchargées dans `<head>` pour arriver
-avant le premier affichage. Les caractères de dessin des arbres de dossiers viennent de JetBrains Mono,
+[JetBrains Mono](https://www.jetbrains.com/lp/mono/), tous deux servis par le site. Les fichiers officiels de
+Pretendard pèsent environ 267 Ko par graisse, et les quatre graisses de la feuille de style feraient un
+mégaoctet avant qu'un téléphone n'affiche le moindre texte. Le site utilise donc un seul fichier : la
+version variable de Pretendard, découpée par `tools/subset-font.py` (fontTools) aux caractères présents
+dans les articles, les templates et les textes de l'interface, et aux graisses 400 à 800. Cela fait
+environ 160 Ko pour toutes les graisses, le même fichier sur toutes les pages, en cache après la première.
+Une police découpée page par page serait encore plus petite, mais chaque nouvelle page demanderait un
+nouveau téléchargement. Le workflow de déploiement lance le script avant chaque construction, donc le
+hangeul d'un nouvel article est toujours dans le fichier ; pendant l'écriture, un caractère qui n'y est pas
+encore est dessiné par les fichiers officiels par graisse, qu'un `unicode-range` limité au hangeul empêche
+de charger le reste du temps. La police du site et JetBrains Mono sont préchargées dans `<head>`, et tout le
+CSS (polices, styles, couleurs du code) est fusionné en un fichier à la construction : la page n'attend
+qu'une feuille de style. Les caractères de dessin des arbres de dossiers viennent de JetBrains Mono,
 donc les branches s'alignent avec les noms.
 
 Ensuite : [partie 3, le fond animé et la façon de travailler](/fr/posts/etc/this-blog/part-3-background/).

@@ -8,7 +8,7 @@ date = 2026-11-12T10:00:00
 [vimzip](/posts/etc/vimzip/) aims to look like the editor most people already know, and to make its keys
 easy to find. This part covers the screen and the keys.
 
-![the status bar, git marks at the right edge, a lint error and the line blame](layout.png)
+![the status bar, git marks at the right edge, a lint error and the line blame](layout.webp)
 
 ## A status bar Vim can't draw
 
@@ -39,7 +39,7 @@ tree. `Enter` on one opens what that commit changed as a side-by-side diff, and 
 
 | The timeline under the tree | `Enter`: what that commit changed |
 |---|---|
-| ![the timeline panel listing the commits of parse.c](timeline.png) | ![a side-by-side diff of one commit](timeline-diff.png) |
+| ![the timeline panel listing the commits of parse.c](timeline.webp) | ![a side-by-side diff of one commit](timeline-diff.webp) |
 
 ## Smaller things
 
@@ -58,7 +58,7 @@ The keys vimzip adds are grouped under `Space` by topic: **`f` find, `g` git, `c
 keys, each grouped by topic, and it also lists the `:` commands of Vim and the plugins. The help and the
 README are in English; the README stays short and leaves the details to the help page.
 
-![Space ?: the keys vimzip adds, by topic](keys.png)
+![Space ?: the keys vimzip adds, by topic](keys.webp)
 
 The current version of every key is in the [keymap post](/posts/etc/vimzip-keymap/). Next:
 [part 2](/posts/etc/vimzip-log/log-2-small-machines/), small machines and big files.

@@ -15,7 +15,7 @@ updated = 2026-11-29
 
 이 키 뒤의 기능들은 [vimzip 개발 일지](/ko/posts/etc/vimzip-log/log-1-vscode-look/)에서 설명합니다.
 
-![vim .: 트리, 에러와 줄 blame이 보이는 편집기, 오른쪽 끝의 git 표시](layout.png)
+![vim .: 트리, 에러와 줄 blame이 보이는 편집기, 오른쪽 끝의 git 표시](layout.webp)
 
 ## 찾기
 
@@ -47,7 +47,7 @@ updated = 2026-11-29
 
 | 프로젝트 검색 (`Space fs`) | 이름으로 파일 찾기 (`Ctrl+p`) |
 |---|---|
-| ![미리보기와 함께 프로젝트에서 fork 검색](search.png) | ![퍼지 파일 검색](files.png) |
+| ![미리보기와 함께 프로젝트에서 fork 검색](search.webp) | ![퍼지 파일 검색](files.webp) |
 
 ## 탭과 저장
 
@@ -105,7 +105,7 @@ updated = 2026-11-29
 | `Ctrl+s` | (터미널에서) 파일 저장 |
 | `Ctrl+w N` → `y` → `i` | 복사: 선택, `y`, 다시 입력 |
 
-![오른쪽 아웃라인(F3)과 아래 터미널(F4)](panels.png)
+![오른쪽 아웃라인(F3)과 아래 터미널(F4)](panels.webp)
 
 ## 코드
 
@@ -174,7 +174,7 @@ updated = 2026-11-29
 | `Enter` / `o` | 그 커밋 보기 |
 | `q` | 닫기 (타임라인: 파일로 돌아감) |
 
-![트리 아래 타임라인(Space gt)과 편집기의 줄 blame](timeline.png)
+![트리 아래 타임라인(Space gt)과 편집기의 줄 blame](timeline.webp)
 
 ## 디버그 (gdb)
 
@@ -188,7 +188,7 @@ updated = 2026-11-29
 | `K` | (디버깅 중) 커서 아래 값 |
 | `Step`, `Next`… 클릭 | 소스 위의 버튼들 |
 
-![중단점에서 멈춘 모습: 왼쪽은 버튼이 붙은 소스, 오른쪽은 gdb](debug.png)
+![중단점에서 멈춘 모습: 왼쪽은 버튼이 붙은 소스, 오른쪽은 gdb](debug.webp)
 
 ## 더 보기
 
@@ -197,7 +197,7 @@ updated = 2026-11-29
 | `Space ?` / `F1` | 이 도움말 |
 | `Space` 후 잠깐 | 뒤에 올 키 메뉴 |
 
-![Space ?: 세 페이지에 걸친 모든 키, 입력하는 대로 검색](keys.png)
+![Space ?: 세 페이지에 걸친 모든 키, 입력하는 대로 검색](keys.webp)
 
 ## 참고
 

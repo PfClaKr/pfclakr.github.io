@@ -35,7 +35,7 @@ completion word list is built the first time it's used, clangd runs without its 
 under 1 GB free the language servers start off. `:VimzipInfo` shows what it found and chose, and
 `g:vimzip_lite = 1` (or `0`) overrides it.
 
-![:VimzipInfo on a 4-CPU machine: full mode, rg threads, language servers, cache size](info.png)
+![:VimzipInfo on a 4-CPU machine: full mode, rg threads, language servers, cache size](info.webp)
 
 ## A cache that cleans itself
 

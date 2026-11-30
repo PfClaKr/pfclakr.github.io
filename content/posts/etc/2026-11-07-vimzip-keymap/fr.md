@@ -18,7 +18,7 @@ Quelques règles couvrent l'essentiel :
 
 Le [journal de vimzip](/fr/posts/etc/vimzip-log/log-1-vscode-look/) présente les fonctions derrière ces touches.
 
-![vim . : l'arbre, l'éditeur avec une erreur et le blame de ligne, les marques git au bord droit](layout.png)
+![vim . : l'arbre, l'éditeur avec une erreur et le blame de ligne, les marques git au bord droit](layout.webp)
 
 ## Rechercher
 
@@ -50,7 +50,7 @@ Le [journal de vimzip](/fr/posts/etc/vimzip-log/log-1-vscode-look/) présente le
 
 | Recherche dans le projet (`Space fs`) | Fichiers par nom (`Ctrl+p`) |
 |---|---|
-| ![recherche de fork dans le projet, avec l'aperçu](search.png) | ![recherche floue de fichiers](files.png) |
+| ![recherche de fork dans le projet, avec l'aperçu](search.webp) | ![recherche floue de fichiers](files.webp) |
 
 ## Onglets et enregistrement
 
@@ -108,7 +108,7 @@ Le [journal de vimzip](/fr/posts/etc/vimzip-log/log-1-vscode-look/) présente le
 | `Ctrl+s` | (dans un terminal) enregistrer les fichiers |
 | `Ctrl+w N` → `y` → `i` | copier : sélectionner, `y`, revenir à la saisie |
 
-![le plan (F3) à droite et un terminal (F4) en bas](panels.png)
+![le plan (F3) à droite et un terminal (F4) en bas](panels.webp)
 
 ## Code
 
@@ -177,7 +177,7 @@ Le [journal de vimzip](/fr/posts/etc/vimzip-log/log-1-vscode-look/) présente le
 | `Enter` / `o` | montrer ce commit |
 | `q` | fermer (timeline : retour au fichier) |
 
-![la timeline (Space gt) sous l'arbre, avec le blame de ligne dans l'éditeur](timeline.png)
+![la timeline (Space gt) sous l'arbre, avec le blame de ligne dans l'éditeur](timeline.webp)
 
 ## Débogage (gdb)
 
@@ -191,7 +191,7 @@ Le [journal de vimzip](/fr/posts/etc/vimzip-log/log-1-vscode-look/) présente le
 | `K` | (en débogage) valeur sous le curseur |
 | clic sur `Step`, `Next`… | les boutons au-dessus du source |
 
-![arrêt sur un point d'arrêt : le source et ses boutons à gauche, gdb à droite](debug.png)
+![arrêt sur un point d'arrêt : le source et ses boutons à gauche, gdb à droite](debug.webp)
 
 ## Plus
 
@@ -200,7 +200,7 @@ Le [journal de vimzip](/fr/posts/etc/vimzip-log/log-1-vscode-look/) présente le
 | `Space ?` / `F1` | cette aide |
 | `Space` puis attendre | un menu des touches qui suivent |
 
-![Space ? : toutes les touches sur trois pages, avec recherche à la frappe](keys.png)
+![Space ? : toutes les touches sur trois pages, avec recherche à la frappe](keys.webp)
 
 ## Notes
 

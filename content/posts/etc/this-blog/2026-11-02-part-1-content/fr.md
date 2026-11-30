@@ -100,7 +100,9 @@ français garde ses accents. Les titres répétés reçoivent `-1`, `-2`. Chaque
 
 **Les images** à chemin relatif sont réécrites vers le dossier de ressources de l'article et reçoivent
 `loading="lazy"` : une image reste à côté du texte qui l'utilise et ne se télécharge qu'au moment où on y
-arrive.
+arrive. Le générateur lit aussi l'en-tête du fichier (PNG, WebP, JPEG ou GIF) et écrit sa `width` et sa
+`height`, pour que le navigateur réserve la place et que le texte ne saute pas à son arrivée. Les
+captures d'écran sont en WebP sans perte, environ un tiers de la taille du même PNG.
 
 **Les encadrés** s'écrivent à la manière de GitHub ou de Docusaurus :
 
@@ -118,7 +120,7 @@ un bloc de code, et ils peuvent s'imbriquer. Les deux formes donnent la même bo
 affiche « Attention », « Warning » ou « 주의 » selon la langue de l'article.
 
 **Les blocs Mermaid** restent en texte dans un `<pre class="mermaid">`, et la page ne charge `mermaid.js`
-que si elle en contient un. Sur un téléphone, un organigramme de gauche à droite est souvent trop large
+que si elle en contient un, et seulement quand un diagramme approche de l'écran. Sur un téléphone, un organigramme de gauche à droite est souvent trop large
 pour la colonne : le script le dessine aussi de haut en bas et garde le plus étroit. Il redessine quand le
 thème change.
 

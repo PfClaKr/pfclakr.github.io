@@ -36,7 +36,7 @@ ligne démarre éteint (`Space gb` l'allume), les fichiers sont vérifiés à l'
 langage démarrent éteints. `:VimzipInfo` montre ce qu'il a trouvé et choisi, et `g:vimzip_lite = 1` (ou `0`)
 force le choix.
 
-![:VimzipInfo sur une machine à 4 CPU : mode complet, threads de rg, serveurs de langage, taille du cache](info.png)
+![:VimzipInfo sur une machine à 4 CPU : mode complet, threads de rg, serveurs de langage, taille du cache](info.webp)
 
 ## Un cache qui se nettoie seul
 

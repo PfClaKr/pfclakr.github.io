@@ -8,7 +8,7 @@ date = 2026-11-23T10:00:00
 Cette partie porte sur l'éditeur lui-même : ce qui manque le plus aux gens qui passent de VS Code à Vim,
 et comment [vimzip](/fr/posts/etc/vimzip/) le fournit.
 
-![main.c : couleurs Dark+, parenthèses colorées selon la profondeur, guides d'indentation, la première ligne de la fonction gardée en haut, et le blame de la ligne](code.png)
+![main.c : couleurs Dark+, parenthèses colorées selon la profondeur, guides d'indentation, la première ligne de la fonction gardée en haut, et le blame de la ligne](code.webp)
 
 ## Du code qui ressemble à VS Code
 
@@ -54,7 +54,7 @@ un `leadmultispace` composé de `│` suivi d'autant d'espaces que la largeur d'
 en haut de la fenêtre qui contient les lignes ouvrant la fonction, la classe ou le bloc où se trouve la
 première ligne affichée.
 
-![Space cv : le README à côté de son aperçu Markdown, image comprise](md.png)
+![Space cv : le README à côté de son aperçu Markdown, image comprise](md.webp)
 
 ## Les petites choses
 

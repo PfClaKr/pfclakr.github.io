@@ -24,13 +24,13 @@
   --header-h: 60px;
   /* Pretendard is self-hosted (static/fonts/pretendard, SIL OFL 1.1) so every
      device renders the same Korean/Latin glyphs. */
-  --font: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+  --font: "Pretendard Site", "Pretendard Fallback", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
           "Segoe UI", "Noto Sans KR", "Malgun Gothic", Roboto, "Helvetica Neue", Arial, sans-serif;
   /* Hangul has no glyphs in the mono fonts; fall back to Pretendard for it. */
   /* JetBrains Mono is self-hosted (Latin only) so phones without a mono font
      still get one; Hangul falls through to Pretendard. */
   --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
-          "D2Coding", Pretendard, monospace;
+          "D2Coding", "Pretendard Site", "Pretendard Fallback", monospace;
   color-scheme: light;
 }
 [data-theme="dark"] {
@@ -91,12 +91,14 @@ main.container { flex: 1; padding-top: 48px; padding-bottom: 72px; }
 :root { --fx-phosphor: #5f8378; --fx-accent: #b7935a; --fx-opacity: 0.55; --veil: 247 246 242; }
 [data-theme="dark"] { --veil: 10 11 14; }
 .fx-screen {
-  position: fixed; inset: 0; margin: 0; z-index: 0; pointer-events: none;
-  color: var(--fx-phosphor); opacity: var(--fx-opacity);
-  white-space: pre; overflow: hidden; user-select: none; -webkit-user-select: none;
-  font-family: var(--mono); letter-spacing: 0;
-  transition: color .5s ease, opacity .5s ease;
+  position: fixed; left: 0; top: 0; margin: 0; z-index: 0; pointer-events: none;
+  opacity: var(--fx-opacity); font-family: var(--mono);
+  transition: opacity .5s ease;
+  /* Hidden until the script has sized and placed it, so placing it is not a
+     layout shift. */
+  visibility: hidden;
 }
+.fx-screen.ready { visibility: visible; }
 /* Reading pages: the text column sits on an almost solid veil; the ASCII
    shows in the margins and, faintly, under the header. */
 .fx-veil {

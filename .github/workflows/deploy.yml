@@ -28,6 +28,17 @@ jobs:
       - name: Test
         run: cargo test --release --locked
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Pretendard cut to the characters the posts use, so a new post's
+      # Hangul is always in the site font.
+      - name: Cut the site font
+        run: |
+          pip install --quiet fonttools brotli
+          python3 tools/subset-font.py
+
       - name: Build site
         run: cargo run --release --locked -- build
 

@@ -33,7 +33,12 @@ static mut OUT: [u8; OW * GH] = [0; OW * GH];
 
 La page charge le module la première fois qu'un fond est choisi, enveloppe `OUT` dans un `Uint8Array` sur
 la mémoire du module, puis à chaque image appelle un `step_*` avec la cellule du pointeur, décode les
-octets et les place dans un `<pre>` derrière le contenu. Le résultat pèse 4,6 Ko.
+octets et les dessine ligne par ligne sur un `<canvas>` derrière le contenu. Le module pèse 4,6 Ko.
+
+Un canvas plutôt qu'un `<pre>` de texte, pour deux raisons. Un bloc de texte de la taille de l'écran
+compterait comme le « plus grand élément affiché » de la page, qui semblerait lente tant que le fond n'est
+pas dessiné ; un canvas ne compte jamais. Et le canvas reste caché jusqu'à ce que le script l'ait
+dimensionné et placé, si bien que le placer ne compte pas comme un décalage de mise en page.
 
 ## Trois simulations
 

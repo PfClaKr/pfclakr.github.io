@@ -19,12 +19,12 @@ gopls, Dart와 Flutter는 Dart SDK, tsserver, lua-language-server, bash-language
 `:Lsp rust off`처럼 바로 바꿀 수도 있고, 선택은 `~/.config/vimzip/lsp.json`에 저장됩니다. 프로젝트를 바꾸면
 서버도 멈춰서 쌓이지 않습니다.
 
-![:Lsp: pyright와 tsserver는 찾았고, 나머지는 설치 명령과 함께](lsp.png)
+![:Lsp: pyright와 tsserver는 찾았고, 나머지는 설치 명령과 함께](lsp.webp)
 
 서버가 돌면 저장할 때 에러, `gd`, `gr`, `K`, 자동완성을 그 서버에서 받습니다. 여기서는 `list[Sample]`이
 와야 할 자리에 `Sample` 하나를 넘긴 것을 pyright가 잡았고, `Space ce`가 메시지 전체를 보여 줍니다.
 
-![해당 줄 아래 펼친 pyright 에러 전체](pyerr.png)
+![해당 줄 아래 펼친 pyright 에러 전체](pyerr.webp)
 
 ## 터미널 안의 그림과 PDF
 
@@ -35,7 +35,7 @@ vim에서 `logo.png`를 열면 보통 바이너리가 한 화면 쏟아집니다
 하이라이트로 바꾸고, 창 크기가 바뀌면 그림을 다시 그립니다. PDF는 텍스트로 열려서(`pdftotext`가 있으면 그걸로)
 읽고 찾고 복사할 수 있습니다. `o`는 시스템 뷰어로 엽니다.
 
-![반 블록으로 그린 og.png: 셀 하나에 픽셀 둘, 어디서나 되는 기본 방식](image.png)
+![반 블록으로 그린 og.png: 셀 하나에 픽셀 둘, 어디서나 되는 기본 방식](image.webp)
 
 색마다 하이라이트 그룹이 하나씩 필요한데 vim에는 약 2만 개까지만 들어가서(넘으면 `E849`로 실패), 색이 화려한 그림
 몇 장을 풀 컬러로 열면 그룹이 바닥납니다. 그래서 색은 채널마다 16단계로 줄이고, 셀의 위 절반과 아래 절반에 텍스트

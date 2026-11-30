@@ -18,7 +18,7 @@ vim .
 
 root도, 건드린 시스템 패키지도 없습니다. `~/.local/bin/vim` 심볼릭 링크를 걸고 `EDITOR=vim`을 설정하는 게 전부입니다. 지우려면 폴더만 삭제하면 됩니다.
 
-![vim . 은 트리와 마지막 파일, 편집기를 함께 엽니다](layout.png)
+![vim . 은 트리와 마지막 파일, 편집기를 함께 엽니다](layout.webp)
 
 ([소스](https://github.com/PfClaKr/vimzip))
 

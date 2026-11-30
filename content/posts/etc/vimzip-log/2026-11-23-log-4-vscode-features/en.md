@@ -8,7 +8,7 @@ date = 2026-11-23T10:00:00
 This part is about the editor itself: the things people miss most when they move from VS Code to Vim, and
 how [vimzip](/posts/etc/vimzip/) provides them.
 
-![main.c: Dark+ colors, brackets colored by depth, indent guides, the function's first line kept on top, and the line blame](code.png)
+![main.c: Dark+ colors, brackets colored by depth, indent guides, the function's first line kept on top, and the line blame](code.webp)
 
 ## Code that looks like VS Code
 
@@ -51,7 +51,7 @@ Some of these are less code than you'd think. The indent guides are Vim's own `l
 Vim draws them with the text. Sticky scroll is a popup over the top of the window holding the lines that
 open the function, class or block the window's top line is in.
 
-![Space cv: the README beside its Markdown preview, picture included](md.png)
+![Space cv: the README beside its Markdown preview, picture included](md.webp)
 
 ## Smaller things
 
