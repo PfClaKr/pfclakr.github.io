@@ -32,7 +32,7 @@
     {%- if has_tree %}
     <nav class="post-tree" aria-label="{{ t.folders }}">
       <details>
-        <summary><span class="sig" aria-hidden="true">$</span>tree</summary>
+        <summary><span class="cmd" aria-hidden="true"><span class="sig">$</span>tree</span><span class="sr-only">{{ t.folders }}</span></summary>
         <ul>
           <li class="dir root"><a href="{{ tree_root_url }}">{% if tree_root %}{{ tree_root }}/{% else %}posts/{% endif %}</a></li>
           {%- for r in post_tree %}
@@ -47,7 +47,7 @@
     {%- if toc %}
     <nav class="toc" aria-label="{{ t.toc }}">
       <details>
-        <summary>{{ t.toc }}</summary>
+        <summary><span class="cmd" aria-hidden="true"><span class="sig">$</span>grep '^##'</span><span class="sr-only">{{ t.toc }}</span></summary>
         <ol>
           {%- for h in toc %}
           <li class="toc-l{{ h.level }}"><a href="#{{ h.id }}">{{ h.title }}</a></li>
