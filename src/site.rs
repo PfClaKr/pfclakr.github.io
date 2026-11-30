@@ -437,8 +437,10 @@ impl Site {
     }
 
     /// `tree` of folder `base`: sub-folders first, then the posts in each
-    /// folder, oldest first, so a series reads top to bottom.
-    fn post_tree(&self, lang: &str, base: &str, current: &str) -> Vec<PostTreeRow> {
+    /// folder, oldest first, so a series reads top to bottom. Only the folders
+    /// on the way to `open` (the current post's folder) are expanded; the
+    /// others show as a single row linking to their listing.
+    fn post_tree(&self, lang: &str, base: &str, open: &str, current: &str) -> Vec<PostTreeRow> {
         fn parent(path: &str) -> &str {
             path.rsplit_once('/').map(|(p, _)| p).unwrap_or("")
         }
@@ -481,8 +483,11 @@ impl Site {
                     is_dir: true,
                     current: false,
                 });
-                let indent = prefix.replace("├── ", "│   ").replace("└── ", "    ");
-                push_kids(&mut stack, &item, &indent);
+                let on_path = open == item || open.starts_with(&format!("{item}/"));
+                if on_path {
+                    let indent = prefix.replace("├── ", "│   ").replace("└── ", "    ");
+                    push_kids(&mut stack, &item, &indent);
+                }
             } else if let Some(d) = posts.iter().find(|d| d.key == item && d.dir == dir) {
                 let siblings: Vec<&str> = posts
                     .iter()
@@ -745,28 +750,50 @@ impl Site {
         Ok(())
     }
 
-    /// Posts used to live at `/posts/<slug>/`; keep those links working.
+    /// Old addresses keep working when posts and folders move deeper: every
+    /// address made by leaving out some of a page's folders (`/posts/<slug>/`,
+    /// `/posts/42/libft/` for `/posts/42/common-core/libft/`) gets a small page
+    /// that redirects to the real one, unless a real page lives there.
     fn write_redirects(&self) -> Result<()> {
+        let mut targets: Vec<(String, String, String, String)> = Vec::new(); // (lang, dir, last, new url)
         for g in &self.content.posts {
             for doc in g.docs.values() {
-                if doc.dir.is_empty() {
-                    continue;
-                }
-                let old = encode_path(&format!("{}/posts/{}/", self.cfg.prefix(&doc.lang), doc.slug));
+                targets.push((doc.lang.clone(), doc.dir.clone(), doc.slug.clone(), self.post_url(doc)));
+            }
+        }
+        for lang in &self.cfg.languages {
+            for dir in self.content.dirs.keys() {
+                let (parent, last) = dir.rsplit_once('/').unwrap_or(("", dir.as_str()));
+                targets.push((lang.clone(), parent.to_string(), last.to_string(), self.dir_url(lang, dir)));
+            }
+        }
+        for (lang, dir, last, new) in targets {
+            let segs: Vec<&str> = dir.split('/').filter(|s| !s.is_empty()).collect();
+            if segs.len() > 8 {
+                continue;
+            }
+            // Every proper subsequence of the folders, in order.
+            for mask in 0..(1u32 << segs.len()) - 1 {
+                let kept: Vec<&str> = segs
+                    .iter()
+                    .enumerate()
+                    .filter(|(i, _)| mask & (1 << i) != 0)
+                    .map(|(_, s)| *s)
+                    .collect();
+                let mut path = kept.join("/");
+                path = Group::path_of(&path, &last);
+                let old = encode_path(&format!("{}/posts/{}/", self.cfg.prefix(&lang), path));
                 let rel = format!("{}index.html", decode_path(&old).trim_start_matches('/'));
                 if self.written.borrow().contains(&rel) {
                     continue;
                 }
-                let new = self.post_url(doc);
                 let abs = escape_html(&self.abs(&new));
                 let html = format!(
                     "<!doctype html>\n<html lang=\"{lang}\"><head><meta charset=\"utf-8\">\
-                     <title>{title}</title><link rel=\"canonical\" href=\"{abs}\">\
+                     <title>{href}</title><link rel=\"canonical\" href=\"{abs}\">\
                      <meta name=\"robots\" content=\"noindex\">\
                      <meta http-equiv=\"refresh\" content=\"0; url={href}\"></head>\
-                     <body><a href=\"{href}\">{title}</a></body></html>\n",
-                    lang = doc.lang,
-                    title = escape_html(&doc.meta.title),
+                     <body><a href=\"{href}\">{href}</a></body></html>\n",
                     href = escape_html(&new),
                 );
                 self.write_file(&rel, &html)?;
@@ -929,13 +956,18 @@ impl Site {
             ctx.insert("older", &own.get(pos + 1).map(|d| self.post_view(d, lang)));
         }
 
-        let top_dir = top(&group.dir);
-        ctx.insert("tree_root", &top_dir);
+        // The tree starts one folder above the post's own (but no higher than
+        // its top folder), so deep folders stay readable in the sidebar.
+        let tree_base = match group.dir.rsplit_once('/') {
+            Some((parent, _)) => parent.to_string(),
+            None => group.dir.clone(),
+        };
+        ctx.insert("tree_root", &tree_base);
         ctx.insert(
             "tree_root_url",
-            &if top_dir.is_empty() { self.posts_url(lang) } else { self.dir_url(lang, &top_dir) },
+            &if tree_base.is_empty() { self.posts_url(lang) } else { self.dir_url(lang, &tree_base) },
         );
-        ctx.insert("post_tree", &self.post_tree(lang, &top_dir, &doc.key));
+        ctx.insert("post_tree", &self.post_tree(lang, &tree_base, &group.dir, &doc.key));
 
         let lastmod = doc.updated.or(doc.date);
         self.render_to("post.html", &ctx, &url)?;
