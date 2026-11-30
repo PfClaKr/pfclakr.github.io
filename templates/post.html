@@ -47,7 +47,7 @@
     {%- if toc %}
     <nav class="toc" aria-label="{{ t.toc }}">
       <details>
-        <summary><span class="cmd" aria-hidden="true"><span class="sig">$</span>grep '^##'</span><span class="sr-only">{{ t.toc }}</span></summary>
+        <summary><span class="cmd"><span class="sig" aria-hidden="true">$</span><span aria-hidden="true">grep </span>{{ t.toc | lower }}</span></summary>
         <ol>
           {%- for h in toc %}
           <li class="toc-l{{ h.level }}"><a href="#{{ h.id }}">{{ h.title }}</a></li>
