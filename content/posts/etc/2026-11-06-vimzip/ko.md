@@ -2,8 +2,11 @@
 title = "vimzip: 압축만 풀면 쓰는 vim 개발 환경"
 description = "정적 링크된 tarball 하나로 어떤 x86-64 리눅스든 내 vim 환경으로 바꾼다 — root도, 패키지 매니저도, glibc 버전 걱정도 없이. 어떻게 만들었고 각 조각이 왜 거기 있는지."
 tags = ["vim", "linux", "tools"]
-updated = 2026-11-09
+updated = 2026-11-29
 +++
+
+> [!NOTE]
+> 이 글 이후 vimzip은 많이 바뀌었습니다. 지금의 기능은 [vimzip 개발 일지](/ko/posts/etc/vimzip-log/log-1-vscode-look/)에서, 지금의 단축키는 [단축키 글](/ko/posts/etc/vimzip-keymap/)에서 볼 수 있습니다.
 
 제 것이 아닌 머신에서 보내는 시간이 많습니다. 갓 만든 VM, 42 클러스터의 한 자리, SSH로 들어간 고객 서버. 매번 같은 마찰이 있습니다. 시스템 vim은 낡았고, `clangd`도 없고, `apt install`은 못 하고, `pip`/`npm`은 프록시 뒤에서 지뢰밭입니다. **vimzip**은 그에 대한 제 답입니다. 홈 디렉터리에 tarball 하나 풀면 제 편집기 전체가 생깁니다.
 

@@ -2,8 +2,11 @@
 title = "vimzip : un environnement Vim qu'il suffit de décompresser"
 description = "Une seule archive liée statiquement qui transforme n'importe quelle machine Linux x86-64 en mon environnement Vim complet — sans root, sans gestionnaire de paquets, sans surprise de glibc. Comment c'est construit et pourquoi chaque pièce est là."
 tags = ["vim", "linux", "tools"]
-updated = 2026-11-09
+updated = 2026-11-29
 +++
+
+> [!NOTE]
+> vimzip a beaucoup changé depuis cet article. Le [journal de vimzip](/fr/posts/etc/vimzip-log/log-1-vscode-look/) présente ce qu'il fait aujourd'hui, et [l'article sur les raccourcis](/fr/posts/etc/vimzip-keymap/) donne les touches actuelles.
 
 Je passe beaucoup de temps sur des machines qui ne sont pas les miennes : une VM fraîche, un poste du cluster 42, le serveur d'un client en SSH. À chaque fois, la même friction — le Vim système est vieux, il n'y a pas de `clangd`, je ne peux rien `apt install`, et `pip`/`npm` sont un champ de mines derrière un proxy. **vimzip** est ma réponse : une archive qu'on décompresse dans son dossier personnel, et on a tout mon éditeur.
 
