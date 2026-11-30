@@ -328,6 +328,26 @@ main.ld-main {
   border: 1px solid var(--border-strong); color: var(--fg-muted); line-height: 1.7;
 }
 .translations a:hover { color: var(--accent); border-color: currentColor; text-decoration: none; }
+/* `tree` of the post's folder: a box above the text like the TOC, or a
+   sidebar on the left on wide screens, mirroring the TOC on the right. */
+.post-tree { margin: 0 0 12px; font-size: 14px; }
+.post-tree details { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-soft); }
+.post-tree summary {
+  display: flex; align-items: center; cursor: pointer; list-style: none;
+  padding: 10px 16px; font: 500 13px var(--mono); color: var(--fg-muted);
+}
+.post-tree summary::-webkit-details-marker { display: none; }
+.post-tree summary::after { content: "+"; margin-left: auto; color: var(--fg-faint); font: 400 16px/1 var(--font); }
+.post-tree details[open] summary::after { content: "−"; }
+.post-tree summary .sig { color: var(--accent); margin-right: .6ch; }
+.post-tree ul { list-style: none; margin: 0; padding: 0 16px 12px; font: 13px/1.65 var(--mono); }
+.post-tree li { display: flex; align-items: baseline; white-space: pre; min-width: 0; }
+.post-tree .branch { flex: none; color: var(--fg-faint); }
+.post-tree a, .post-tree .current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font); }
+.post-tree a { color: var(--fg-muted); }
+.post-tree a:hover { color: var(--accent); text-decoration: none; }
+.post-tree .dir a { color: var(--fg-strong); font-weight: 600; font-family: var(--mono); }
+.post-tree .current { color: var(--accent); font-weight: 600; }
 .toc { margin: 0 0 36px; font-size: 14px; }
 .toc details { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-soft); }
 .toc summary {
@@ -364,6 +384,19 @@ main.ld-main {
   .post-layout.has-toc .toc .toc-l3 a { padding-left: 26px; }
   .post-layout.has-toc .toc .toc-l3 { padding-left: 0; }
   .post-layout.has-toc .toc a.active { border-left-color: var(--accent); }
+  .post-layout.has-tree { position: relative; }
+  .post-layout.has-tree .post-tree { position: absolute; right: calc(100% + 32px); top: 0; height: 100%; width: 200px; margin: 0; }
+  .post-layout.has-tree .post-tree details {
+    position: sticky; top: calc(var(--header-h) + 24px);
+    max-height: calc(100vh - var(--header-h) - 48px); overflow-y: auto; scrollbar-width: thin;
+    border: 0; border-right: 1px solid var(--border); border-radius: var(--radius) 0 0 var(--radius);
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    padding: 10px 10px 10px 0;
+  }
+  .post-layout.has-tree .post-tree summary { pointer-events: none; padding: 0 0 8px; font-size: 12.5px; color: var(--fg-faint); }
+  .post-layout.has-tree .post-tree summary::after { content: none; }
+  .post-layout.has-tree .post-tree ul { padding: 0 4px 0 0; font-size: 12.5px; }
 }
 
 .post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 56px 0 0; padding-top: 28px; border-top: 1px solid var(--border); }
@@ -375,18 +408,6 @@ main.ld-main {
 .post-nav a:hover { text-decoration: none; border-color: var(--accent); background: var(--bg-soft); }
 .post-nav .label { font-size: 12.5px; font-weight: 500; color: var(--fg-faint); }
 .post-nav .newer { grid-column: 2; text-align: right; }
-/* `tree` of the post's folder, so the rest of a series is one click away. */
-.post-tree { margin: 28px 0 0; font: 13.5px/1.6 var(--mono); }
-.post-tree .prompt { margin: 0 0 8px; }
-.post-tree ul { list-style: none; margin: 0; padding: 0; }
-.post-tree li { display: flex; align-items: baseline; white-space: pre; min-width: 0; }
-.post-tree .branch { flex: none; color: var(--fg-faint); }
-.post-tree a, .post-tree .current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font); }
-.post-tree a { color: var(--fg-muted); }
-.post-tree a:hover { color: var(--accent); text-decoration: none; }
-.post-tree .dir a { color: var(--fg-strong); font-weight: 600; font-family: var(--mono); }
-.post-tree .current { color: var(--accent); font-weight: 600; }
-.post-tree .current::before { content: "▸ "; }
 .comments { margin-top: 56px; }
 .comments h2 { font-size: 1.25rem; }
 

@@ -27,7 +27,23 @@
     {%- endif %}
   </header>
 
-  <div class="post-layout{% if toc %} has-toc{% endif %}">
+  {%- set has_tree = post_tree | length > 1 %}
+  <div class="post-layout{% if toc %} has-toc{% endif %}{% if has_tree %} has-tree{% endif %}">
+    {%- if has_tree %}
+    <nav class="post-tree" aria-label="{{ t.folders }}">
+      <details>
+        <summary><span class="sig" aria-hidden="true">$</span>tree</summary>
+        <ul>
+          <li class="dir root"><a href="{{ tree_root_url }}">{% if tree_root %}{{ tree_root }}/{% else %}posts/{% endif %}</a></li>
+          {%- for r in post_tree %}
+          <li{% if r.is_dir %} class="dir"{% endif %}><span class="branch" aria-hidden="true">{{ r.prefix }}</span>
+            {%- if r.current %}<span class="current" aria-current="page" title="{{ r.full }}">{{ r.name }}</span>
+            {%- else %}<a href="{{ r.url }}" title="{{ r.full }}">{{ r.name }}</a>{% endif %}</li>
+          {%- endfor %}
+        </ul>
+      </details>
+    </nav>
+    {%- endif %}
     {%- if toc %}
     <nav class="toc" aria-label="{{ t.toc }}">
       <details>
@@ -49,19 +65,6 @@
   <nav class="post-nav" aria-label="Posts">
     {%- if older %}<a class="older" href="{{ older.url }}" rel="prev"><span class="label">← {{ t.older_post }}</span>{{ older.title }}</a>{% endif %}
     {%- if newer %}<a class="newer" href="{{ newer.url }}" rel="next"><span class="label">{{ t.newer_post }} →</span>{{ newer.title }}</a>{% endif %}
-  </nav>
-  {%- endif %}
-
-  {%- if post_tree | length > 1 %}
-  <nav class="post-tree" aria-label="{{ t.folders }}">
-    <p class="prompt"><span class="sig" aria-hidden="true">$</span>tree <a href="{{ tree_root_url }}" class="path">./posts{% if tree_root %}/{{ tree_root }}{% endif %}</a></p>
-    <ul>
-      {%- for r in post_tree %}
-      <li{% if r.is_dir %} class="dir"{% endif %}><span class="branch" aria-hidden="true">{{ r.prefix }}</span>
-        {%- if r.current %}<span class="current" aria-current="page">{{ r.name }}</span>
-        {%- else %}<a href="{{ r.url }}">{{ r.name }}</a>{% endif %}</li>
-      {%- endfor %}
-    </ul>
   </nav>
   {%- endif %}
 

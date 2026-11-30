@@ -137,8 +137,11 @@ struct TreeRow {
 #[derive(Serialize)]
 struct PostTreeRow {
     prefix: String,
-    /// Folder name, or the post's title.
+    /// Folder name, or the post's title without the prefix it shares with
+    /// its siblings ("vimzip devlog 1: …" → "1: …").
     name: String,
+    /// Full title, for the tooltip.
+    full: String,
     url: String,
     is_dir: bool,
     /// The post being read.
@@ -469,9 +472,11 @@ impl Site {
         push_kids(&mut stack, base, "");
         while let Some((item, is_dir, prefix, dir)) = stack.pop() {
             if is_dir {
+                let name = format!("{}/", item.rsplit('/').next().unwrap_or(&item));
                 rows.push(PostTreeRow {
                     prefix: prefix.clone(),
-                    name: format!("{}/", item.rsplit('/').next().unwrap_or(&item)),
+                    full: name.clone(),
+                    name,
                     url: self.dir_url(lang, &item),
                     is_dir: true,
                     current: false,
@@ -479,9 +484,15 @@ impl Site {
                 let indent = prefix.replace("├── ", "│   ").replace("└── ", "    ");
                 push_kids(&mut stack, &item, &indent);
             } else if let Some(d) = posts.iter().find(|d| d.key == item && d.dir == dir) {
+                let siblings: Vec<&str> = posts
+                    .iter()
+                    .filter(|p| p.dir == dir)
+                    .map(|p| p.meta.title.as_str())
+                    .collect();
                 rows.push(PostTreeRow {
                     prefix,
-                    name: d.meta.title.clone(),
+                    name: strip_shared_prefix(&d.meta.title, &siblings).to_string(),
+                    full: d.meta.title.clone(),
                     url: self.post_url(d),
                     is_dir: false,
                     current: d.key == current && d.dir == dir,
@@ -1228,6 +1239,34 @@ impl Site {
 }
 
 /// Serializes JSON-LD so it is safe inside a `<script>` element.
+/// `title` without the words every title in `all` starts with, so a series
+/// reads "1: …", "2: …" in a narrow tree. Only whole words are cut, and only
+/// when at least two titles share them.
+fn strip_shared_prefix<'a>(title: &'a str, all: &[&str]) -> &'a str {
+    if all.len() < 2 {
+        return title;
+    }
+    let mut common = all[0].len();
+    for t in &all[1..] {
+        common = common.min(
+            all[0]
+                .char_indices()
+                .zip(t.chars())
+                .find(|((_, a), b)| a != b)
+                .map(|((i, _), _)| i)
+                .unwrap_or(all[0].len().min(t.len())),
+        );
+    }
+    // Cut back to the end of the last whole word.
+    let cut = all[0][..common].rfind(' ').map(|i| i + 1).unwrap_or(0);
+    let rest = &title[cut..];
+    if cut < 4 || rest.trim().is_empty() {
+        title
+    } else {
+        rest
+    }
+}
+
 fn ld(v: serde_json::Value) -> String {
     v.to_string().replace("</", "<\\/")
 }
@@ -1269,6 +1308,15 @@ fn decode_path(p: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn strips_series_prefix() {
+        let all = ["vimzip devlog 1: look", "vimzip devlog 2: machines"];
+        assert_eq!(strip_shared_prefix(all[0], &all), "1: look");
+        let mixed = ["vimzip: overview", "vimzip keymap"];
+        assert_eq!(strip_shared_prefix(mixed[1], &mixed), "vimzip keymap");
+        assert_eq!(strip_shared_prefix("alone", &["alone"]), "alone");
+    }
 
     #[test]
     fn path_encoding_roundtrip() {

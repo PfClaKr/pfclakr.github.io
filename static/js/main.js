@@ -229,16 +229,23 @@
     document.querySelectorAll(".search-toggle").forEach(function (b) { b.hidden = true; });
   }
 
-  // ── TOC: expanded as a sidebar on wide screens, collapsed inline otherwise ──
-  var tocBox = document.querySelector(".toc details");
-  if (tocBox) {
-    var wide = matchMedia("(min-width: 1280px)");
-    var syncToc = function () { tocBox.open = wide.matches; };
-    syncToc();
-    if (wide.addEventListener) wide.addEventListener("change", syncToc);
-    tocBox.addEventListener("click", function (e) {
-      if (!wide.matches && e.target.closest("a")) tocBox.open = false;
-    });
+  // ── TOC and folder tree: expanded as sidebars on wide screens, collapsed inline otherwise ──
+  var wide = matchMedia("(min-width: 1280px)");
+  document.querySelectorAll(".toc details, .post-tree details").forEach(function (box) {
+    var sync = function () { box.open = wide.matches; };
+    sync();
+    if (wide.addEventListener) wide.addEventListener("change", sync);
+    if (box.closest(".toc")) {
+      box.addEventListener("click", function (e) {
+        if (!wide.matches && e.target.closest("a")) box.open = false;
+      });
+    }
+  });
+  // Keep the current post in view in a long sidebar tree.
+  var curItem = document.querySelector(".post-tree .current");
+  if (curItem && wide.matches) {
+    var treeBox = curItem.closest("details");
+    treeBox.scrollTop = Math.max(0, curItem.offsetTop - treeBox.clientHeight / 2);
   }
 
   // ── Header: hide while scrolling down on small screens; reading progress ──
