@@ -37,7 +37,7 @@ content/
   posts/                  폴더 구조 = 사이트의 글 경로 (/posts/<폴더…>/<slug>/)
     42/
       _dir.toml               폴더 표시 이름 (선택)
-      2021-12-03-libft/
+      common-core/2021-12-03-libft/
         en.md  fr.md  ko.md   같은 폴더 = 서로의 번역본
         diagram.png           글에 쓰는 이미지 (상대 경로로 참조)
     unix/bash/2026-11-05-sed/
@@ -121,7 +121,7 @@ URL 규칙 (기본 언어 = `en`, 루트에 배치):
 | 글 | `/posts/<폴더>/<slug>/` | `/fr/posts/<폴더>/<slug>/` | `/ko/posts/<폴더>/<slug>/` |
 | 태그 | `/tags/<tag>/` | `/fr/tags/<tag>/` | `/ko/tags/<tag>/` |
 
-폴더 안의 글은 예전 형식인 `/posts/<slug>/`로 들어와도 새 주소로 넘어가는 리다이렉트 페이지가 함께 생성됩니다.
+글이나 폴더를 더 깊은 폴더로 옮겨도 예전 주소는 계속 동작합니다. 중간 폴더 일부를 뺀 주소(`/posts/<slug>/`, `/posts/42/libft/` → `/posts/42/common-core/libft/`)마다 새 주소로 넘어가는 리다이렉트 페이지가 생성됩니다(그 자리에 진짜 페이지가 없을 때만).
 
 번역되지 않은 글은 `show_untranslated = true`일 때 다른 언어 목록에도 **원문 언어 배지**와 함께 표시됩니다.
 
