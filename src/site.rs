@@ -133,6 +133,18 @@ struct TreeRow {
     count: usize,
 }
 
+/// A row of the `tree` shown under a post: folders and the posts in them.
+#[derive(Serialize)]
+struct PostTreeRow {
+    prefix: String,
+    /// Folder name, or the post's title.
+    name: String,
+    url: String,
+    is_dir: bool,
+    /// The post being read.
+    current: bool,
+}
+
 #[derive(Serialize, Clone)]
 struct PostView {
     key: String,
@@ -416,6 +428,64 @@ impl Site {
             for (i, c) in kids.into_iter().enumerate().rev() {
                 let branch = if i + 1 == k { "└── " } else { "├── " };
                 stack.push((c.clone(), format!("{indent}{branch}")));
+            }
+        }
+        rows
+    }
+
+    /// `tree` of folder `base`: sub-folders first, then the posts in each
+    /// folder, oldest first, so a series reads top to bottom.
+    fn post_tree(&self, lang: &str, base: &str, current: &str) -> Vec<PostTreeRow> {
+        fn parent(path: &str) -> &str {
+            path.rsplit_once('/').map(|(p, _)| p).unwrap_or("")
+        }
+        let posts = self.listing_in(lang, base);
+        // (path, is_dir) children of a folder.
+        let children = |of: &str| -> Vec<(String, bool)> {
+            let mut dirs: Vec<&String> = self
+                .content
+                .dirs
+                .keys()
+                .filter(|d| parent(d) == of)
+                .collect();
+            dirs.sort_by_key(|d| (self.content.dirs[*d].weight, (*d).clone()));
+            let mut own: Vec<&&Doc> = posts.iter().filter(|d| d.dir == of).collect();
+            own.sort_by_key(|d| (d.date, d.time, d.key.clone()));
+            dirs.into_iter()
+                .map(|d| (d.clone(), true))
+                .chain(own.into_iter().map(|d| (d.key.clone(), false)))
+                .collect()
+        };
+        let mut rows = Vec::new();
+        let mut stack: Vec<(String, bool, String, String)> = Vec::new(); // (path|key, is_dir, prefix, dir)
+        let push_kids = |stack: &mut Vec<(String, bool, String, String)>, of: &str, indent: &str| {
+            let kids = children(of);
+            let k = kids.len();
+            for (i, (c, is_dir)) in kids.into_iter().enumerate().rev() {
+                let branch = if i + 1 == k { "└── " } else { "├── " };
+                stack.push((c, is_dir, format!("{indent}{branch}"), of.to_string()));
+            }
+        };
+        push_kids(&mut stack, base, "");
+        while let Some((item, is_dir, prefix, dir)) = stack.pop() {
+            if is_dir {
+                rows.push(PostTreeRow {
+                    prefix: prefix.clone(),
+                    name: format!("{}/", item.rsplit('/').next().unwrap_or(&item)),
+                    url: self.dir_url(lang, &item),
+                    is_dir: true,
+                    current: false,
+                });
+                let indent = prefix.replace("├── ", "│   ").replace("└── ", "    ");
+                push_kids(&mut stack, &item, &indent);
+            } else if let Some(d) = posts.iter().find(|d| d.key == item && d.dir == dir) {
+                rows.push(PostTreeRow {
+                    prefix,
+                    name: d.meta.title.clone(),
+                    url: self.post_url(d),
+                    is_dir: false,
+                    current: d.key == current && d.dir == dir,
+                });
             }
         }
         rows
@@ -847,6 +917,14 @@ impl Site {
             );
             ctx.insert("older", &own.get(pos + 1).map(|d| self.post_view(d, lang)));
         }
+
+        let top_dir = top(&group.dir);
+        ctx.insert("tree_root", &top_dir);
+        ctx.insert(
+            "tree_root_url",
+            &if top_dir.is_empty() { self.posts_url(lang) } else { self.dir_url(lang, &top_dir) },
+        );
+        ctx.insert("post_tree", &self.post_tree(lang, &top_dir, &doc.key));
 
         let lastmod = doc.updated.or(doc.date);
         self.render_to("post.html", &ctx, &url)?;
