@@ -95,7 +95,10 @@ Repeated headings get `-1`, `-2`. Each heading gets a `#` link, and the `h2` and
 table of contents.
 
 **Images** with a relative path are rewritten to the post's asset folder and get `loading="lazy"`, so a
-picture sits next to the text that uses it and only downloads when it's scrolled to.
+picture sits next to the text that uses it and only downloads when it's scrolled to. The generator also
+reads the file's header (PNG, WebP, JPEG or GIF) and writes its `width` and `height`, so the browser keeps
+the right space for it and the text doesn't jump when it arrives. The screenshots are lossless WebP,
+about a third of the size of the same PNG.
 
 **Alerts** can be written GitHub's way or Docusaurus's way:
 
@@ -113,7 +116,7 @@ code fence, and they can nest. Both forms produce the same box, and without a ti
 "Attention" or "주의" depending on the post's language.
 
 **Mermaid** blocks are kept as text in a `<pre class="mermaid">`, and the page loads `mermaid.js` only if
-it has one. On a phone, a left-to-right flowchart is often too wide for the column, so the script also
+it has one, and only once a diagram comes near the screen. On a phone, a left-to-right flowchart is often too wide for the column, so the script also
 draws it top-to-bottom and keeps whichever is narrower. It draws again when the theme changes.
 
 ## What else falls out of the pass

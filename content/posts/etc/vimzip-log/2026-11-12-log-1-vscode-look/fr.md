@@ -8,7 +8,7 @@ date = 2026-11-12T10:00:00
 [vimzip](/fr/posts/etc/vimzip/) veut ressembler à l'éditeur que la plupart des gens connaissent déjà, et
 rendre ses touches faciles à trouver. Cette partie traite de l'écran et des touches.
 
-![la barre d'état, les marques git au bord droit, une erreur de lint et le blame de la ligne](layout.png)
+![la barre d'état, les marques git au bord droit, une erreur de lint et le blame de la ligne](layout.webp)
 
 ## Une barre d'état que Vim ne sait pas dessiner
 
@@ -41,7 +41,7 @@ sous l'arbre de fichiers. `Enter` sur l'un d'eux ouvre ce que le commit a chang�
 
 | La timeline sous l'arbre | `Enter` : ce que le commit a changé |
 |---|---|
-| ![le panneau timeline listant les commits de parse.c](timeline.png) | ![le diff côte à côte d'un commit](timeline-diff.png) |
+| ![le panneau timeline listant les commits de parse.c](timeline.webp) | ![le diff côte à côte d'un commit](timeline-diff.webp) |
 
 ## Les petites choses
 
@@ -61,7 +61,7 @@ inventer une.
 et celles de Vim, chacune groupée par thème, et liste aussi les commandes `:` de Vim et des plugins. L'aide
 et le README sont en anglais ; le README reste court et laisse les détails à la page d'aide.
 
-![Space ? : les touches ajoutées par vimzip, par thème](keys.png)
+![Space ? : les touches ajoutées par vimzip, par thème](keys.webp)
 
 La version actuelle de toutes les touches est dans [l'article sur les raccourcis](/fr/posts/etc/vimzip-keymap/).
 Ensuite : [partie 2](/fr/posts/etc/vimzip-log/log-2-small-machines/), petites machines et gros fichiers.

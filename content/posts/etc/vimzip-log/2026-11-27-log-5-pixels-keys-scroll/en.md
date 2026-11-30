@@ -44,7 +44,7 @@ follow it, which is how VS Code users expect a leader key to behave.
 
 | The first start | `Space`, then wait |
 |---|---|
-| ![the welcome popup on the first start](welcome.png) | ![the Space menu listing the key groups](menu.png) |
+| ![the welcome popup on the first start](welcome.webp) | ![the Space menu listing the key groups](menu.webp) |
 
 ## An installer that asks
 

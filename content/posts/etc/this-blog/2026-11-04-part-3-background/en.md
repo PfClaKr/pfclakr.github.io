@@ -32,8 +32,13 @@ static mut OUT: [u8; OW * GH] = [0; OW * GH];
 ```
 
 The page loads the module the first time a background is chosen, wraps `OUT` in a `Uint8Array` over the
-module's memory, and on each frame calls one `step_*` with the pointer's cell, decodes the bytes and puts
-them in a `<pre>` behind the content. The result is 4.6 KB.
+module's memory, and on each frame calls one `step_*` with the pointer's cell, decodes the bytes and draws
+them row by row on a `<canvas>` behind the content. The module is 4.6 KB.
+
+It's a canvas rather than a `<pre>` of text for two reasons. A screen-sized block of text would count as
+the page's "largest contentful paint", so the page would look slow until the background had drawn; a
+canvas never does. And the canvas stays hidden until the script has sized and placed it, so placing it
+isn't counted as the layout shifting.
 
 ## Three simulations
 

@@ -95,11 +95,17 @@ Without a saved choice it follows the system. The code colors from part 1 hang o
 ## Fonts that don't move the text
 
 Text is set in [Pretendard](https://github.com/orioncactus/pretendard) and code in
-[JetBrains Mono](https://www.jetbrains.com/lp/mono/), both served from the site itself. Pretendard is
-used as its official subset, about 267 KB per weight and covering the Hangul the site uses, the same file
-on every page. A font cut per page would be smaller, but then every new page needs a new download and the
-text shifts when it arrives; one shared file is cached after the first page. Both fonts are preloaded in
-`<head>` so they arrive before the first paint. The box-drawing characters of the folder trees come from
+[JetBrains Mono](https://www.jetbrains.com/lp/mono/), both served from the site itself. Pretendard's
+official files are about 267 KB per weight, and the four weights the stylesheet uses would add up to a
+megabyte before a phone shows any text. So the site uses one file instead: Pretendard's variable version,
+cut by `tools/subset-font.py` (fontTools) to the characters that appear in the posts, templates and
+interface strings, and to weights 400–800. That's about 160 KB for every weight, the same file on every
+page, cached after the first one. A font cut per page would be smaller still, but every new page would
+then need a new download. The deploy workflow runs the script before each build, so a new post's Hangul
+is always in the file; while writing, a character that isn't in it yet is drawn by the official
+per-weight files, which a `unicode-range` limited to Hangul keeps from loading otherwise. The site font
+and JetBrains Mono are preloaded in `<head>`, and all the CSS (font faces, styles, code colors) is merged
+into one file at build time, so the page waits on a single stylesheet. The box-drawing characters of the folder trees come from
 JetBrains Mono, so the branches line up with the names.
 
 Next: [part 3, the background and the workflow](/posts/etc/this-blog/part-3-background/).

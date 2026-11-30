@@ -1229,10 +1229,26 @@ impl Site {
             }
         }
         fs::create_dir_all(self.out.join("css"))?;
-        fs::write(
-            self.out.join("css/syntax.css"),
-            crate::markdown::syntax_css()?,
-        )?;
+        let syntax = crate::markdown::syntax_css()?;
+        fs::write(self.out.join("css/syntax.css"), &syntax)?;
+        // One render-blocking stylesheet instead of four: the font faces (with
+        // their relative URLs made absolute), the site styles and the code colors.
+        let mut site_css = String::new();
+        for (file, dir) in [
+            ("fonts/jetbrains-mono/jetbrains-mono.css", "/fonts/jetbrains-mono/"),
+            ("fonts/pretendard/pretendard.css", "/fonts/pretendard/"),
+        ] {
+            let css = fs::read_to_string(self.out.join(file))
+                .with_context(|| format!("reading {file}"))?;
+            site_css.push_str(&css.replace("url(./", &format!("url({dir}")));
+            site_css.push('\n');
+        }
+        site_css.push_str(
+            &fs::read_to_string(self.out.join("css/style.css")).context("reading css/style.css")?,
+        );
+        site_css.push('\n');
+        site_css.push_str(&syntax);
+        fs::write(self.out.join("css/site.css"), site_css)?;
         fs::write(self.out.join(".nojekyll"), "")?;
         Ok(())
     }

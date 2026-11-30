@@ -7,38 +7,51 @@ Full license text: LICENSE.txt in this directory; FAQ at:
 http://scripts.sil.org/OFL
 */
 
-/* Official Pretendard "subset" builds, unmodified (Latin + KS X 1001 Hangul
-   and more, ~2,780 syllables: every syllable used on this site). One file per
-   weight, long-cached and shared by every page, so moving between pages never
-   waits for new per-character chunks and text does not re-flow when they
-   arrive. `fallback`: ~100 ms invisible, then the fallback font; a cached font
-   is ready before that, so it is used from the first paint.
-   Only the weights the stylesheet uses are declared. */
+/* "Pretendard Site": Pretendard Variable cut down to the characters this site
+   uses and to weights 400-800, ~160 KB for every weight
+   (tools/subset-font.py, run again by the deploy workflow before each build).
+   One file shared by every page and long-cached.
+   `fallback`: ~100 ms invisible, then the fallback font. */
 @font-face {
-  font-family: "Pretendard";
+  font-family: "Pretendard Site";
+  font-style: normal;
+  font-display: fallback;
+  font-weight: 400 800;
+  src: url(./PretendardSite.woff2) format("woff2-variations"), url(./PretendardSite.woff2) format("woff2");
+}
+
+/* Official per-weight subsets, only for Hangul the site font doesn't have yet
+   (a new post before the font is cut again). The unicode-range keeps them from
+   being downloaded otherwise. */
+@font-face {
+  font-family: "Pretendard Fallback";
   font-style: normal;
   font-display: fallback;
   font-weight: 400;
+  unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
   src: url(./Pretendard-Regular.subset.woff2) format("woff2");
 }
 @font-face {
-  font-family: "Pretendard";
+  font-family: "Pretendard Fallback";
   font-style: normal;
   font-display: fallback;
   font-weight: 500;
+  unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
   src: url(./Pretendard-Medium.subset.woff2) format("woff2");
 }
 @font-face {
-  font-family: "Pretendard";
+  font-family: "Pretendard Fallback";
   font-style: normal;
   font-display: fallback;
   font-weight: 600;
+  unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
   src: url(./Pretendard-SemiBold.subset.woff2) format("woff2");
 }
 @font-face {
-  font-family: "Pretendard";
+  font-family: "Pretendard Fallback";
   font-style: normal;
   font-display: fallback;
   font-weight: 700;
+  unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3;
   src: url(./Pretendard-Bold.subset.woff2) format("woff2");
 }

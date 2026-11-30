@@ -15,7 +15,7 @@ vimzip's own help, `Space ?` (or `F1`), so the two always say the same thing. A 
 
 The [vimzip devlog](/posts/etc/vimzip-log/log-1-vscode-look/) covers the features behind these keys.
 
-![vim .: the tree, the editor with a lint error and the line blame, git marks at the right edge](layout.png)
+![vim .: the tree, the editor with a lint error and the line blame, git marks at the right edge](layout.webp)
 
 ## Find
 
@@ -47,7 +47,7 @@ The [vimzip devlog](/posts/etc/vimzip-log/log-1-vscode-look/) covers the feature
 
 | Project search (`Space fs`) | Files by name (`Ctrl+p`) |
 |---|---|
-| ![searching the project for fork, with the preview](search.png) | ![fuzzy file search](files.png) |
+| ![searching the project for fork, with the preview](search.webp) | ![fuzzy file search](files.webp) |
 
 ## Tabs and saving
 
@@ -105,7 +105,7 @@ The [vimzip devlog](/posts/etc/vimzip-log/log-1-vscode-look/) covers the feature
 | `Ctrl+s` | (in a terminal) save the files |
 | `Ctrl+w N` → `y` → `i` | copy: select, `y`, back to typing |
 
-![the outline (F3) on the right and a terminal (F4) at the bottom](panels.png)
+![the outline (F3) on the right and a terminal (F4) at the bottom](panels.webp)
 
 ## Code
 
@@ -174,7 +174,7 @@ The [vimzip devlog](/posts/etc/vimzip-log/log-1-vscode-look/) covers the feature
 | `Enter` / `o` | show that commit |
 | `q` | close (timeline: back to file) |
 
-![the timeline (Space gt) under the tree, with the line blame in the editor](timeline.png)
+![the timeline (Space gt) under the tree, with the line blame in the editor](timeline.webp)
 
 ## Debug (gdb)
 
@@ -188,7 +188,7 @@ The [vimzip devlog](/posts/etc/vimzip-log/log-1-vscode-look/) covers the feature
 | `K` | (debugging) value under cursor |
 | click `Step`, `Next`… | the buttons over the source |
 
-![stopped at a breakpoint: the source with its buttons on the left, gdb on the right](debug.png)
+![stopped at a breakpoint: the source with its buttons on the left, gdb on the right](debug.webp)
 
 ## More
 
@@ -197,7 +197,7 @@ The [vimzip devlog](/posts/etc/vimzip-log/log-1-vscode-look/) covers the feature
 | `Space ?` / `F1` | this help |
 | `Space`, then wait | a menu of the keys after it |
 
-![Space ?: every key on three pages, searchable as you type](keys.png)
+![Space ?: every key on three pages, searchable as you type](keys.webp)
 
 ## Notes
 

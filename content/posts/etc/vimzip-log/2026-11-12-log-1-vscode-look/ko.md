@@ -8,7 +8,7 @@ date = 2026-11-12T10:00:00
 [vimzip](/ko/posts/etc/vimzip/)은 대부분의 사람이 이미 아는 편집기처럼 보이고, 단축키를 쉽게 찾을 수 있는 것을
 목표로 합니다. 이번 편은 화면과 단축키 이야기입니다.
 
-![상태바, 오른쪽 끝의 git 표시, 에러 하나와 줄 blame](layout.png)
+![상태바, 오른쪽 끝의 git 표시, 에러 하나와 줄 blame](layout.webp)
 
 ## vim이 그리지 못하는 상태바
 
@@ -37,7 +37,7 @@ VSCode는 추가·변경된 줄을 파일 전체 비율로 스크롤바에 보�
 
 | 트리 아래의 타임라인 | `Enter`: 그 커밋이 바꾼 내용 |
 |---|---|
-| ![parse.c의 커밋을 보여 주는 타임라인 패널](timeline.png) | ![커밋 하나의 좌우 비교](timeline-diff.png) |
+| ![parse.c의 커밋을 보여 주는 타임라인 패널](timeline.webp) | ![커밋 하나의 좌우 비교](timeline-diff.webp) |
 
 ## 작은 것들
 
@@ -56,7 +56,7 @@ vimzip이 더한 키는 주제별로 `Space` 아래 묶여 있습니다. **`f` �
 있으며, vim과 플러그인의 `:` 명령도 담고 있습니다. 도움말과 README는 영어이고, README는 짧게 두고 자세한 건
 도움말 페이지에 맡깁니다.
 
-![Space ?: vimzip이 더한 키, 주제별](keys.png)
+![Space ?: vimzip이 더한 키, 주제별](keys.webp)
 
 모든 키의 최신 버전은 [단축키 글](/ko/posts/etc/vimzip-keymap/)에 있습니다. 다음:
 [2편](/ko/posts/etc/vimzip-log/log-2-small-machines/), 작은 머신과 큰 파일.

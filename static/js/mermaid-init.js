@@ -1,5 +1,8 @@
-// Loaded only on pages containing ```mermaid blocks.
-import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+// Loaded only on pages containing ```mermaid blocks. mermaid.js itself (several
+// hundred KB with its chunks) is fetched only when a diagram comes near the
+// screen, so it never competes with the text for bandwidth.
+const MERMAID = "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";
+let mermaid = null;
 
 const nodes = [...document.querySelectorAll("pre.mermaid")];
 nodes.forEach((n) => (n.dataset.source = n.textContent));
@@ -57,6 +60,7 @@ function fit() {
 }
 
 async function render() {
+  if (!mermaid) mermaid = (await import(MERMAID)).default;
   const gen = ++generation;
   const dark = document.documentElement.dataset.theme === "dark";
   mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: dark ? "dark" : "default" });
@@ -64,9 +68,17 @@ async function render() {
   if (gen === generation) fit();
 }
 
-render();
-document.addEventListener("themechange", render);
-narrow.addEventListener("change", render);
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver((entries) => {
+    if (entries.some((e) => e.isIntersecting)) { io.disconnect(); render(); }
+  }, { rootMargin: "800px 0px" });
+  nodes.forEach((n) => io.observe(n));
+} else {
+  render();
+}
+// Re-draw on theme or orientation changes, once mermaid is loaded.
+document.addEventListener("themechange", () => { if (mermaid) render(); });
+narrow.addEventListener("change", () => { if (mermaid) render(); });
 let resizeTimer;
 addEventListener("resize", () => {
   clearTimeout(resizeTimer);

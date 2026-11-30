@@ -33,7 +33,7 @@ if l =~# '^\d\+$' && str2float(l) < 1.0e15   " 'max'나 v1의 "한도 없음" �
 꺼진 채로 시작합니다. `:VimzipInfo`가 무엇을 찾아 어떻게 정했는지 보여 주고, `g:vimzip_lite = 1`(또는 `0`)로
 직접 정할 수도 있습니다.
 
-![CPU 4개 머신의 :VimzipInfo: 일반 모드, rg 스레드, 언어 서버, 캐시 크기](info.png)
+![CPU 4개 머신의 :VimzipInfo: 일반 모드, rg 스레드, 언어 서버, 캐시 크기](info.webp)
 
 ## 스스로 정리되는 캐시
 

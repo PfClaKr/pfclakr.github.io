@@ -8,7 +8,7 @@ date = 2026-11-23T10:00:00
 이번 편은 편집기 자체 이야기입니다. VSCode에서 vim으로 넘어온 사람이 가장 아쉬워하는 것들과, [vimzip](/ko/posts/etc/vimzip/)이
 그걸 어떻게 채우는지입니다.
 
-![main.c: Dark+ 색, 깊이별 괄호 색, 들여쓰기 안내선, 맨 위에 고정된 함수 첫 줄, 줄 blame](code.png)
+![main.c: Dark+ 색, 깊이별 괄호 색, 들여쓰기 안내선, 맨 위에 고정된 함수 첫 줄, 줄 blame](code.webp)
 
 ## VSCode처럼 보이는 코드
 
@@ -47,7 +47,7 @@ C와 C++에서 clangd는 include 경로와 define을 알아야 하고, 보통 �
 폭만큼 공백을 붙인 `leadmultispace`와, 탭용 `leadtab`을 쓰면 vim이 글자와 함께 그려 줍니다. sticky scroll은 창의 맨
 윗줄이 속한 함수·클래스·블록을 여는 줄들을 담은 팝업을 창 위쪽에 띄운 것입니다.
 
-![Space cv: 그림까지 그려진 마크다운 미리보기 옆의 README](md.png)
+![Space cv: 그림까지 그려진 마크다운 미리보기 옆의 README](md.webp)
 
 ## 작은 것들
 

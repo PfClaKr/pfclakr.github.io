@@ -19,12 +19,12 @@ zls. Whichever is installed is used, with no configuration. Where none is, vimzi
 `:Lsp rust off` does it directly, and the choice is saved in `~/.config/vimzip/lsp.json`. Servers are
 stopped when you switch project, so they don't pile up.
 
-![:Lsp: pyright and tsserver found, the rest with their install command](lsp.png)
+![:Lsp: pyright and tsserver found, the rest with their install command](lsp.webp)
 
 With a server running you get its errors as you save, `gd`, `gr`, `K` and completion. Here pyright
 catches a single `Sample` passed where a `list[Sample]` is expected, and `Space ce` shows the full message:
 
-![pyright's error in full, under the line it's about](pyerr.png)
+![pyright's error in full, under the line it's about](pyerr.webp)
 
 ## Pictures and PDFs, in a terminal
 
@@ -36,7 +36,7 @@ to the lower one, two square pixels per cell. Vim turns those runs into highligh
 picture whenever the window changes size. A PDF opens as its text (through `pdftotext` when it's
 installed), so you can read, search and copy it. `o` hands the file to the system viewer.
 
-![og.png drawn with half blocks: two pixels per cell, the fallback that works everywhere](image.png)
+![og.png drawn with half blocks: two pixels per cell, the fallback that works everywhere](image.webp)
 
 Every color needs a highlight group, and Vim has room for about 20,000 of them (past that it fails with
 `E849`), so a few colorful pictures at full color would use them all up. Colors are rounded to 16 levels

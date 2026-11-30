@@ -18,7 +18,7 @@ vim .
 
 Pas de root, aucun paquet système touché. Ça crée un lien `~/.local/bin/vim`, définit `EDITOR=vim`, et c'est tout. Pour désinstaller, on supprime le dossier.
 
-![vim . ouvre l'arbre, le dernier fichier et l'éditeur](layout.png)
+![vim . ouvre l'arbre, le dernier fichier et l'éditeur](layout.webp)
 
 ([source](https://github.com/PfClaKr/vimzip))
 
