@@ -135,17 +135,19 @@ composants (62443-4-2). Ses idées recoupent largement l'annexe I du CRA, donc l
 rarement perdu pour l'autre.
 
 En pratique, ce sont ces deux-là qui sont sur mon bureau : le CRA parce que ses dates sont fixées, et
-l'IEC 62443 parce que les clients la demandent déjà. Le règlement Machines et l'acte délégué RED sont
+l'IEC 62443 comme référence à laquelle on mesure la conception, même quand aucun client ne la demande
+formellement. Le règlement Machines et l'acte délégué RED sont
 traités avec le marquage CE, et NIS2 arrive sous forme de questions des clients.
 
 ## Dans cette série
 
 1. Quelles règles s'appliquent, et quand (cette partie)
-2. Le CRA : périmètre, catégories et calendrier
-3. Les exigences essentielles du CRA, en termes d'ingénieur
-4. Le CRA : gestion des vulnérabilités et notification
-5. Le règlement Machines : là où la sécurité rencontre la cybersécurité
-6. L'acte délégué RED et l'EN 18031
-7. L'IEC 62443 appliquée à un robot
-8. Durcir un robot Linux avec les recommandations de l'ANSSI
-9. Sécuriser la chaîne de mise à jour
+2. [Le CRA : périmètre, catégories et calendrier](/fr/posts/security/robotics/robot-sec-2-cra-scope/)
+3. [Les exigences essentielles du CRA, en termes d'ingénieur](/fr/posts/security/robotics/robot-sec-3-cra-requirements/)
+4. [Le CRA : gestion des vulnérabilités et notification](/fr/posts/security/robotics/robot-sec-4-cra-vulnerabilities/)
+5. [SBOM et CVE pour une image Debian](/fr/posts/security/robotics/robot-sec-5-sbom-cve/)
+6. [Le règlement Machines : là où la sécurité rencontre la cybersécurité](/fr/posts/security/robotics/robot-sec-6-machinery/)
+7. [L'acte délégué RED et l'EN 18031](/fr/posts/security/robotics/robot-sec-7-red/)
+8. [L'IEC 62443 appliquée à un robot](/fr/posts/security/robotics/robot-sec-8-iec-62443/)
+9. [Durcir un robot Linux avec les recommandations de l'ANSSI](/fr/posts/security/robotics/robot-sec-9-anssi-hardening/)
+10. [Sécuriser la chaîne de mise à jour](/fr/posts/security/robotics/robot-sec-10-update-chain/)

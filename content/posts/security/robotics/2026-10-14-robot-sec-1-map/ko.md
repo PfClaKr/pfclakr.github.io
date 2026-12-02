@@ -113,17 +113,18 @@ NIS2, 즉 지침 (EU) 2022/2555는 에너지, 운송, 보건, 식품, 제조 같
 zone과 conduit, 보안 레벨, 제조사의 보안 개발 수명주기(62443-4-1), 컴포넌트의 기술 요구사항(62443-4-2)입니다.
 내용이 CRA의 Annex I과 많이 겹쳐서, 한쪽을 위해 한 일이 다른 쪽에서 버려지는 경우는 드뭅니다.
 
-실무에서 제 책상에 올라와 있는 건 이 둘입니다. 일정이 정해진 CRA, 그리고 고객이 이미 요구하는 IEC 62443입니다.
+실무에서 제 책상에 올라와 있는 건 이 둘입니다. 일정이 정해진 CRA, 그리고 고객이 공식적으로 요구하지 않아도 설계를 견주는 기준으로 쓰는 IEC 62443입니다.
 기계류 규정과 RED 위임규정은 CE 마킹과 함께 다루고, NIS2는 고객의 질문으로 들어옵니다.
 
 ## 이 시리즈에서
 
 1. 어떤 규제가, 언제부터 적용되나 (이번 편)
-2. CRA: 적용 범위, 등급, 일정
-3. CRA 필수 요구사항을 엔지니어의 말로
-4. CRA: 취약점 처리와 신고
-5. 기계류 규정: 안전과 보안이 만나는 곳
-6. RED 위임규정과 EN 18031
-7. 로봇에 적용한 IEC 62443
-8. ANSSI 권고로 리눅스 로봇 단단하게 만들기
-9. 업데이트 체인 보호하기
+2. [CRA: 적용 범위, 등급, 일정](/ko/posts/security/robotics/robot-sec-2-cra-scope/)
+3. [CRA 필수 요구사항을 엔지니어의 말로](/ko/posts/security/robotics/robot-sec-3-cra-requirements/)
+4. [CRA: 취약점 처리와 신고](/ko/posts/security/robotics/robot-sec-4-cra-vulnerabilities/)
+5. [Debian 이미지의 SBOM과 CVE](/ko/posts/security/robotics/robot-sec-5-sbom-cve/)
+6. [기계류 규정: 안전과 보안이 만나는 곳](/ko/posts/security/robotics/robot-sec-6-machinery/)
+7. [RED 위임규정과 EN 18031](/ko/posts/security/robotics/robot-sec-7-red/)
+8. [로봇에 적용한 IEC 62443](/ko/posts/security/robotics/robot-sec-8-iec-62443/)
+9. [ANSSI 권고로 리눅스 로봇 단단하게 만들기](/ko/posts/security/robotics/robot-sec-9-anssi-hardening/)
+10. [업데이트 체인 보호하기](/ko/posts/security/robotics/robot-sec-10-update-chain/)

@@ -132,17 +132,18 @@ development lifecycle for the maker (62443-4-1) and technical requirements for c
 the other.
 
 In practice, those two are the ones on my desk: the CRA because its dates are fixed, and IEC 62443
-because customers already ask for it. The Machinery Regulation and the RED delegated act are handled
+as the reference the design is measured against, even where no customer asks for it formally. The Machinery Regulation and the RED delegated act are handled
 with the CE marking, and NIS2 arrives as questions from customers.
 
 ## In this series
 
 1. Which rules apply, and when (this part)
-2. The CRA: scope, categories and calendar
-3. The CRA's essential requirements, in engineering terms
-4. The CRA: vulnerability handling and reporting
-5. The Machinery Regulation: where safety meets security
-6. The RED delegated act and EN 18031
-7. IEC 62443 applied to a robot
-8. Hardening a Linux robot with ANSSI's recommendations
-9. Securing the update chain
+2. [The CRA: scope, categories and calendar](/posts/security/robotics/robot-sec-2-cra-scope/)
+3. [The CRA's essential requirements, in engineering terms](/posts/security/robotics/robot-sec-3-cra-requirements/)
+4. [The CRA: vulnerability handling and reporting](/posts/security/robotics/robot-sec-4-cra-vulnerabilities/)
+5. [SBOMs and CVEs for a Debian image](/posts/security/robotics/robot-sec-5-sbom-cve/)
+6. [The Machinery Regulation: where safety meets security](/posts/security/robotics/robot-sec-6-machinery/)
+7. [The RED delegated act and EN 18031](/posts/security/robotics/robot-sec-7-red/)
+8. [IEC 62443 applied to a robot](/posts/security/robotics/robot-sec-8-iec-62443/)
+9. [Hardening a Linux robot with ANSSI's recommendations](/posts/security/robotics/robot-sec-9-anssi-hardening/)
+10. [Securing the update chain](/posts/security/robotics/robot-sec-10-update-chain/)
