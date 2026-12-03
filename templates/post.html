@@ -36,9 +36,10 @@
         <ul>
           <li class="dir root"><a href="{{ tree_root_url }}">{% if tree_root %}{{ tree_root }}/{% else %}posts/{% endif %}</a></li>
           {%- for r in post_tree %}
-          <li{% if r.is_dir %} class="dir"{% endif %}><span class="branch" aria-hidden="true">{{ r.prefix }}</span>
+          <li data-path="{{ r.path }}" data-parent="{{ r.parent }}" class="{% if r.is_dir %}dir{% endif %}{% if not r.shown %} fold-hidden{% endif %}"><span class="branch" aria-hidden="true">{{ r.prefix }}</span>
             {%- if r.current %}<span class="current" aria-current="page" title="{{ r.full }}">{{ r.name }}</span>
-            {%- else %}<a href="{{ r.url }}" title="{{ r.full }}">{{ r.name }}</a>{% endif %}</li>
+            {%- else %}<a href="{{ r.url }}" title="{{ r.full }}">{{ r.name }}</a>{% endif %}
+            {%- if r.has_children %}<button type="button" class="fold" aria-expanded="{% if r.open %}true{% else %}false{% endif %}" aria-label="{{ t.toggle_folder }}" title="{{ t.toggle_folder }}"></button>{% endif %}</li>
           {%- endfor %}
         </ul>
       </details>

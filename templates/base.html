@@ -65,6 +65,7 @@
       // No saved choice yet: animate the landing, keep reading pages calm.
       if (["ripple", "life", "field", "off"].indexOf(f) < 0) f = "{% if section == "home" %}ripple{% else %}off{% endif %}";
       document.documentElement.dataset.fx = f;
+      document.documentElement.classList.add("js");
     })();
   </script>
   {#- Fonts used on every page: fetch them right away so they are ready (or

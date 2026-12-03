@@ -10,7 +10,8 @@
   <nav class="dir-tree" aria-label="{{ t.folders }}">
     <ul>
       {%- for r in tree %}
-      <li><span class="branch" aria-hidden="true">{{ r.prefix }}</span><a href="{{ r.url }}">{{ r.name }}/</a>
+      <li data-path="{{ r.path }}" data-parent="{{ r.parent }}"{% if not r.shown %} class="fold-hidden"{% endif %}><span class="branch" aria-hidden="true">{{ r.prefix }}</span><a href="{{ r.url }}">{{ r.name }}/</a>
+        {%- if r.has_children %}<button type="button" class="fold" aria-expanded="false" aria-label="{{ t.toggle_folder }}" title="{{ t.toggle_folder }}"></button>{% endif %}
         {%- if r.title %}<span class="dir-title">{{ r.title }}</span>{% endif %}<span class="leader" aria-hidden="true"></span><span class="count">{{ r.count }}</span></li>
       {%- endfor %}
     </ul>
