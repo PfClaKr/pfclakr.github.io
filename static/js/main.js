@@ -241,6 +241,34 @@
       });
     }
   });
+  // ── Folder trees: the caret after a folder folds or unfolds what's below it ──
+  document.querySelectorAll(".dir-tree, .post-tree").forEach(function (tree) {
+    var rows = Array.prototype.slice.call(tree.querySelectorAll("li[data-path]"));
+    var show = function (path) {
+      rows.forEach(function (r) {
+        if (r.getAttribute("data-parent") !== path) return;
+        r.classList.remove("fold-hidden");
+        var b = r.querySelector(".fold");
+        if (b && b.getAttribute("aria-expanded") === "true") show(r.getAttribute("data-path"));
+      });
+    };
+    var hide = function (path) {
+      var prefix = path + "/";
+      rows.forEach(function (r) {
+        if (r.getAttribute("data-path").indexOf(prefix) === 0) r.classList.add("fold-hidden");
+      });
+    };
+    tree.addEventListener("click", function (e) {
+      var b = e.target.closest(".fold");
+      if (!b) return;
+      e.preventDefault();
+      var open = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+      var path = b.closest("li").getAttribute("data-path");
+      if (open) show(path); else hide(path);
+    });
+  });
+
   // Keep the current post in view in a long sidebar tree.
   var curItem = document.querySelector(".post-tree .current");
   if (curItem && wide.matches) {

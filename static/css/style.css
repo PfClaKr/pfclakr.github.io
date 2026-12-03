@@ -266,6 +266,17 @@ main.ld-main {
 .dir-tree a { color: var(--fg-strong); font-weight: 600; }
 .dir-tree a:hover { color: var(--accent); text-decoration: none; }
 .dir-tree .dir-title { margin-left: 10px; color: var(--fg-muted); font: 13.5px var(--font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Folding: rows inside a collapsed folder are hidden once JS has loaded
+   (without JS every row stays visible); the caret after a folder toggles it. */
+.js .fold-hidden { display: none !important; }
+.fold {
+  flex: none; margin: 0 0 0 .2ch; padding: 0 .5ch; border: 0; background: none; cursor: pointer;
+  font: 600 1.15em/1 var(--mono); color: var(--fg-muted); border-radius: 4px;
+}
+.fold::before { content: "\25B8"; }
+.fold[aria-expanded="true"]::before { content: "\25BE"; }
+.fold:hover { color: var(--accent); background: var(--bg-soft); }
+html:not(.js) .fold { display: none; }
 .dir-tree .leader { flex: 1 1 24px; min-width: 24px; margin: 0 10px; border-bottom: 1px dotted var(--border); transform: translateY(-.3em); }
 .page-header .dir-tree .count { color: var(--fg-faint); font: 12.5px var(--mono); vertical-align: baseline; }
 .post-dir {

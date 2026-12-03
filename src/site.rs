@@ -131,6 +131,12 @@ struct TreeRow {
     /// Localized name when it differs from the folder name.
     title: Option<String>,
     count: usize,
+    /// Folder path, and its parent's, so the page can fold sub-trees.
+    path: String,
+    parent: String,
+    has_children: bool,
+    /// Visible before any folding by the reader (only the first level is).
+    shown: bool,
 }
 
 /// A row of the `tree` shown under a post: folders and the posts in them.
@@ -146,6 +152,14 @@ struct PostTreeRow {
     is_dir: bool,
     /// The post being read.
     current: bool,
+    /// Folder path (or folder/key for a post) and its folder, for folding.
+    path: String,
+    parent: String,
+    has_children: bool,
+    /// Folder rows: expanded at first (the folders leading to the post).
+    open: bool,
+    /// Visible at first: every folder above it is expanded.
+    shown: bool,
 }
 
 #[derive(Serialize, Clone)]
@@ -408,29 +422,34 @@ impl Site {
             v
         };
         let mut rows = Vec::new();
-        let mut stack: Vec<(String, String)> = Vec::new(); // (path, indent)
+        // (path, indent, shown): only the first level is visible at first.
+        let mut stack: Vec<(String, String, bool)> = Vec::new();
         let first = children(base);
         let n = first.len();
         for (i, d) in first.into_iter().enumerate().rev() {
-            stack.push((d.clone(), if i + 1 == n { "└── " } else { "├── " }.to_string()));
+            stack.push((d.clone(), if i + 1 == n { "└── " } else { "├── " }.to_string(), true));
         }
-        while let Some((dir, prefix)) = stack.pop() {
+        while let Some((dir, prefix, shown)) = stack.pop() {
             let name = dir.rsplit('/').next().unwrap_or(&dir).to_string();
             let title = self.dir_title(lang, &dir);
+            let kids = children(&dir);
             rows.push(TreeRow {
                 prefix: prefix.clone(),
                 url: self.dir_url(lang, &dir),
                 title: (title != name).then_some(title),
                 name,
                 count: self.listing_in(lang, &dir).len(),
+                parent: parent(&dir).to_string(),
+                path: dir.clone(),
+                has_children: !kids.is_empty(),
+                shown,
             });
             // Indent for the children: replace the branch with a rail or blank.
             let indent = prefix.replace("├── ", "│   ").replace("└── ", "    ");
-            let kids = children(&dir);
             let k = kids.len();
             for (i, c) in kids.into_iter().enumerate().rev() {
                 let branch = if i + 1 == k { "└── " } else { "├── " };
-                stack.push((c.clone(), format!("{indent}{branch}")));
+                stack.push((c.clone(), format!("{indent}{branch}"), false));
             }
         }
         rows
@@ -462,19 +481,23 @@ impl Site {
                 .collect()
         };
         let mut rows = Vec::new();
-        let mut stack: Vec<(String, bool, String, String)> = Vec::new(); // (path|key, is_dir, prefix, dir)
-        let push_kids = |stack: &mut Vec<(String, bool, String, String)>, of: &str, indent: &str| {
+        // (path|key, is_dir, prefix, dir, shown)
+        type Item = (String, bool, String, String, bool);
+        let push_kids = |stack: &mut Vec<Item>, of: &str, indent: &str, shown: bool| {
             let kids = children(of);
             let k = kids.len();
             for (i, (c, is_dir)) in kids.into_iter().enumerate().rev() {
                 let branch = if i + 1 == k { "└── " } else { "├── " };
-                stack.push((c, is_dir, format!("{indent}{branch}"), of.to_string()));
+                stack.push((c, is_dir, format!("{indent}{branch}"), of.to_string(), shown));
             }
         };
-        push_kids(&mut stack, base, "");
-        while let Some((item, is_dir, prefix, dir)) = stack.pop() {
+        let mut stack: Vec<Item> = Vec::new();
+        push_kids(&mut stack, base, "", true);
+        while let Some((item, is_dir, prefix, dir, shown)) = stack.pop() {
             if is_dir {
                 let name = format!("{}/", item.rsplit('/').next().unwrap_or(&item));
+                let on_path = open == item || open.starts_with(&format!("{item}/"));
+                let has_children = !children(&item).is_empty();
                 rows.push(PostTreeRow {
                     prefix: prefix.clone(),
                     full: name.clone(),
@@ -482,12 +505,14 @@ impl Site {
                     url: self.dir_url(lang, &item),
                     is_dir: true,
                     current: false,
+                    path: item.clone(),
+                    parent: dir.clone(),
+                    has_children,
+                    open: on_path,
+                    shown,
                 });
-                let on_path = open == item || open.starts_with(&format!("{item}/"));
-                if on_path {
-                    let indent = prefix.replace("├── ", "│   ").replace("└── ", "    ");
-                    push_kids(&mut stack, &item, &indent);
-                }
+                let indent = prefix.replace("├── ", "│   ").replace("└── ", "    ");
+                push_kids(&mut stack, &item, &indent, shown && on_path);
             } else if let Some(d) = posts.iter().find(|d| d.key == item && d.dir == dir) {
                 let siblings: Vec<&str> = posts
                     .iter()
@@ -501,6 +526,11 @@ impl Site {
                     url: self.post_url(d),
                     is_dir: false,
                     current: d.key == current && d.dir == dir,
+                    path: Group::path_of(&dir, &d.key),
+                    parent: dir.clone(),
+                    has_children: false,
+                    open: false,
+                    shown,
                 });
             }
         }
