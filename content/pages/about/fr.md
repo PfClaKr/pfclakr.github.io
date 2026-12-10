@@ -6,7 +6,7 @@ in_menu = true
 
 ## Bonjour 👋
 
-Je suis **YuGeon CHUN** (PfClaKr), ingénieur Linux embarqué basé à Paris.
+Je suis **YuGeon JEON** (PfClaKr), ingénieur Linux embarqué basé à Paris.
 Chez BALYO, je travaille sur la couche OS de chariots élévateurs autonomes, de la chaîne de boot au déploiement sur la flotte.
 
 J’ai reconstruit from scratch l’OS embarqué des robots, migré le boot legacy vers UEFI et mis en place
