@@ -6,7 +6,7 @@ in_menu = true
 
 ## Hello 👋
 
-I'm **YuGeon CHUN** (PfClaKr), an embedded Linux engineer based in Paris, France.
+I'm **YuGeon JEON** (PfClaKr), an embedded Linux engineer based in Paris, France.
 At BALYO I work on the OS layer of autonomous forklifts, from the boot chain to fleet deployment.
 
 I rebuilt the robots' embedded OS from scratch, migrating legacy boot to UEFI, and set up a reproducible,
