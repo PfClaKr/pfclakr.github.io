@@ -37,6 +37,23 @@ read: interface strings, list rows, a sticky's title, the read view. Never to th
 that field *is* the note: a body held decomposed would delete one letter at a time under backspace and reach the
 vault in a form the phone never writes. It lives in one file, with a note to delete it when Slint draws 각 correctly.
 
+### Hangul syllable codes are computed
+
+Unicode's 11,172 modern Hangul syllables sit in order with no gaps from `U+AC00`, so a code can be computed from the numbers of the
+initial, medial and final. There are 19 initials, 21 medials and 28 finals, counting "none".
+
+```text
+code = 0xAC00 + (initial × 21 + medial) × 28 + final
+가 = 0xAC00 + (0 × 21 + 0) × 28 + 0
+각 = 0xAC00 + (0 × 21 + 0) × 28 + 1   = U+AC01
+갛 = 0xAC00 + (0 × 21 + 0) × 28 + 27  = U+AC1B
+```
+
+That the 27 characters above run exactly from `U+AC01` to `U+AC1B` follows from this formula: they are initial ㄱ (0) and medial ㅏ
+(0) with finals 1 to 27. The same characters can also be written as conjoining jamo (the `U+1100` block), and in Unicode
+normalisation, gathering them into precomposed form is NFC while splitting them into jamo is NFD. macOS's older file system stored
+file names in NFD, which is exactly why Korean file names made on a Mac can show up elsewhere with their jamo pulled apart.
+
 ## Text that merges, labels that don't
 
 [Part 2](/posts/etc/personal/ymemo/ymemo-2-vault-merge/) said that two devices changing the same field converge on

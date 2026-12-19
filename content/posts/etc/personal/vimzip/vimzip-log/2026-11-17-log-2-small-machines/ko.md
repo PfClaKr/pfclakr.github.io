@@ -36,6 +36,24 @@ if l =~# '^\d\+$' && str2float(l) < 1.0e15   " 'max'나 v1의 "한도 없음" �
 
 ![CPU 4개 머신의 :VimzipInfo: 일반 모드, rg 스레드, 언어 서버, 캐시 크기](info.webp)
 
+### 내 cgroup은 어디에 있나
+
+위의 `cpu.max`를 읽으려면 먼저 이 프로세스가 속한 cgroup의 경로를 알아야 하는데, `/proc/self/cgroup`이 그걸 알려 줍니다.
+cgroup v2에서는 `0::/user.slice/user-1000.slice/session-3.scope` 같은 한 줄이 나오고, 그 경로를 `/sys/fs/cgroup` 아래에 붙이면 됩니다.
+컨테이너 안에서는 보통 cgroup 네임스페이스 때문에 경로가 `0::/`로 보이고, 그럴 때는 `/sys/fs/cgroup` 바로 아래가 자기 cgroup입니다.
+
+| 파일 (v2) | 내용 | 한도가 없을 때 |
+|---|---|---|
+| `cpu.max` | `쿼터 주기`, 마이크로초 단위 | `max 100000` |
+| `memory.max` | 메모리 한도, 바이트 | `max` |
+| `memory.current` | 지금 쓰고 있는 양 | |
+| `cpuset.cpus.effective` | 쓸 수 있는 CPU 번호 목록 | |
+
+v1은 컨트롤러마다 계층이 따로 있어서 `/proc/self/cgroup`에 줄이 여러 개 나오고, 한도가 없다는 걸 `max`가 아니라
+`9223372036854771712` 같은 아주 큰 숫자로 표시합니다. 위 코드의 `1.0e15` 비교가 이 경우를 걸러 내는 것입니다. 참고로 CPU 수를 알려
+주는 도구들도 기준이 제각각이라, `nproc`이나 `sched_getaffinity`는 이 프로세스가 돌 수 있는 CPU를 세지만 쿼터까지 반영하는지는 도구와
+버전에 따라 다릅니다.
+
 ## 스스로 정리되는 캐시
 
 실행 취소 기록, 세션, tags, 단어 목록은 모두 `~/.cache/vimzip`에 쌓이는데, 몇 달씩 쓰는 머신이라면 이 폴더는 커지기만

@@ -27,6 +27,22 @@ cell into 2 × 4 parts, four times finer than half blocks. VTE 0.80 is the first
 itself rather than relying on the font, so GNOME Terminal and Terminator get octants. Everything else,
 including tmux, keeps half blocks. The Markdown preview uses the same viewer for the pictures it links to.
 
+### How sixel and the kitty protocol differ
+
+Both send pictures to the terminal as escape sequences, but they start from quite different places.
+
+| | sixel | kitty graphics protocol |
+|---|---|---|
+| Origin | 1980s DEC terminals and printers | The kitty terminal, around 2017 |
+| Data | A palette format writing colour numbers in bands six pixels tall | Raw PNG or RGB(A), base64-encoded |
+| Colour | Bound by the palette size (usually 256 colours) | True colour and transparency |
+| After drawing | Treated like text on screen, gone when overwritten | Kept under an image id, can be moved or deleted |
+
+sixel is old but widely supported, while the kitty protocol can send a picture once and place it again by id, which is far more
+efficient when the same picture has to be drawn many times, as when scrolling. Whether a terminal supports sixel is usually checked by
+looking for a `4` in the reply to the Primary Device Attributes query (`ESC [ c`), and kitty support by sending a small query command
+and seeing whether an answer comes back.
+
 ## The same keys everywhere
 
 Every list takes the same keys: `Enter` opens, `Ctrl+v` opens beside, `Ctrl+x` below, and `q` closes.

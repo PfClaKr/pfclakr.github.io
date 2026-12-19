@@ -40,6 +40,33 @@ compterait comme le « plus grand élément affiché » de la page, qui semblera
 pas dessiné ; un canvas ne compte jamais. Et le canvas reste caché jusqu'à ce que le script l'ait
 dimensionné et placé, si bien que le placer ne compte pas comme un décalage de mise en page.
 
+### Ce qui décide de la taille d'un module WebAssembly
+
+Du Rust compilé en WebAssembly atteint souvent des centaines de Ko, et l'essentiel ne vient pas du code lui-même mais de ce qu'il
+entraîne avec lui. Voici les endroits à regarder en premier pour réduire la taille.
+
+- Le formatage : un seul `format!`, ou un message de `panic!` avec `{}`, embarque tout `core::fmt`, qui devient facilement le plus
+  gros morceau d'un petit module.
+- Les paniques : par défaut, le code qui déroule la pile en cas de panique est inclus, et `panic = "abort"` dans le profil release
+  l'enlève.
+- L'allocateur : utiliser le tas fait entrer un allocateur, et garder l'état dans des tableaux statiques permet de s'en passer.
+- Les liaisons : `wasm-bindgen` est pratique mais génère du code de liaison, et quand seuls des nombres traversent la frontière,
+  des fonctions `extern "C"` suffisent.
+
+Côté compilateur, un profil release comme celui ci-dessous est courant, et passer ensuite le `wasm-opt -Oz` de Binaryen retire
+souvent encore quelques dizaines de pour cent.
+
+```toml
+[profile.release]
+opt-level = "z"      # priorité à la taille
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+```
+
+Quand on ne sait pas ce qui pèse, `twiggy top` donne la taille par fonction et `twiggy dominators` montre ce qui a entraîné quoi.
+
 ## Trois simulations
 
 ripple est l'équation d'onde sur deux tampons. Chaque cellule devient la moyenne de ses quatre

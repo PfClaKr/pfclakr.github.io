@@ -36,6 +36,19 @@ PKG_CONFIG=false ./configure CC="$CC" \
 
 ncurses est compilée d'abord, statique elle aussi (`--without-shared`), avec une liste `--with-fallbacks` généreuse (`xterm-256color`, `screen`, `tmux-256color`…) embarquée, pour que le terminal fonctionne même là où `/usr/share/terminfo` manque. Le résultat : un binaire `vim` sans aucune dépendance de bibliothèque partagée, qui tourne pareil sur Alpine, une vieille Debian ou un conteneur scratch. Même approche pour les outils compagnons : `ctags`, `fzf`, `ripgrep`, `shellcheck` sont récupérés en binaires de release statiques, à des versions épinglées, jamais depuis l'hôte.
 
+### Pourquoi la liaison statique est difficile avec la glibc
+
+La glibc peut être liée avec `-static`, mais l'éditeur de liens affiche un avertissement, et certaines fonctions se comportent
+bizarrement à l'exécution. La glibc gère la recherche d'utilisateurs (`getpwnam`) et de noms d'hôte (`getaddrinfo`) par un mécanisme
+appelé NSS, qui charge `libnss_*.so` avec `dlopen` à l'exécution : même un binaire statique finit donc par chercher les bibliothèques
+partagées du système, et de la même version de glibc qui plus est. La conversion de jeux de caractères (`iconv`) charge les modules
+gconv de la même façon, et les données de locale sont lues dans des fichiers du système.
+
+musl a été conçue en pensant à la liaison statique et n'a aucun de ces chargements dynamiques, donc un binaire statique tient vraiment
+tout seul. Il y a des différences en contrepartie : la prise en charge des locales est plus simple, l'allocateur mémoire par défaut est
+plutôt plus lent que celui de la glibc, et le résolveur DNS se comporte un peu différemment. Pour un programme comme un éditeur, qui
+touche à peine au réseau, elles comptent rarement.
+
 ## Pas de gestionnaire de plugins, juste `pack/`
 
 Vim 8+ a une disposition de paquets native, donc vimzip n'a besoin ni de vim-plug ni de Lazy. Les plugins vivent sous `pack/vimzip/start/` et se chargent tout seuls ; dans le dépôt ce sont des sous-modules git, et la release livre simplement les copies extraites, `.git`/tests retirés. L'ensemble est volontairement petit et 100 % Vimscript natif (pas de Node, pas d'hôte Python) :

@@ -56,6 +56,22 @@ very first thing on screen after a return to the desk. And a note's title-bar bu
 logical width, are refitted when the scale changes even if no resize follows, because after a Remote Desktop session
 none may.
 
+### How Windows handles scaling
+
+On Windows, 100% is 96 DPI and 150% is 144 DPI, and an app declares how much it knows about this value as its "DPI awareness".
+
+| Level | Behaviour |
+|---|---|
+| Unaware | The app always draws at 96 DPI, and Windows stretches the bitmap, which looks blurry |
+| System | Draws at the DPI at startup; Windows stretches it on a monitor with a different scale |
+| Per-monitor (v1) | Gets `WM_DPICHANGED` when the monitor changes and redraws itself |
+| Per-monitor v2 | Like v1, plus Windows scales title bars, scrollbars, dialogs and child windows |
+
+Most recent UI toolkits run as per-monitor v2, and so lean heavily on a single `WM_DPICHANGED` at the moment the scale changes. The
+message carries the new DPI along with a suggested rectangle, "move to this size and position", and when it does not arrive, as
+above, the scale the app holds and the real screen drift apart. Remote Desktop changes the session's DPI to fit the screen of the
+connecting device, which makes it an environment where this drift shows up particularly often.
+
 ## Two races on the phone
 
 Both are about something finishing later than it was asked for.

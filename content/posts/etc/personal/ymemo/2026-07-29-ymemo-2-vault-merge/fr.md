@@ -43,6 +43,23 @@ milieu d'une fusion. Cela veut dire aussi que quiconque détient une copie du co
 hors ligne aussi vite qu'Argon2id le permet. C'est le prix de l'absence de serveur pour limiter les essais, et la
 raison pour laquelle le mot de passe maître doit en être un vrai.
 
+### Les trois coûts d'Argon2id
+
+Argon2id est une fonction de dérivation de clé rendue lente et gourmande en mémoire exprès, et trois valeurs règlent à quel point.
+
+- La mémoire (m) : la quantité de mémoire à remplir pendant le calcul. Les GPU et le matériel dédié ont beaucoup de cœurs mais peu de
+  mémoire par cœur, donc c'est cette valeur qui freine le plus les essais en parallèle d'un attaquant.
+- Les itérations (t) : le nombre de passes sur cette mémoire. C'est le levier pour ajouter du temps quand on ne peut plus augmenter
+  la mémoire.
+- Le parallélisme (p) : le nombre de voies utilisées en même temps. Il raccourcit le calcul de l'utilisateur légitime, mais fait de
+  même pour l'attaquant.
+
+La RFC 9106 recommande t=1, p=4, m=2 Gio quand la mémoire ne manque pas, et t=3, p=4, m=64 Mio sinon, tandis que l'OWASP propose des
+combinaisons comme m=19 Mio, t=2, p=1 comme plancher pour des services web qui traitent beaucoup de requêtes à la fois. Pour une
+application où un téléphone et un ordinateur ouvrent le même coffre, on choisit en général des valeurs qui déverrouillent en une
+seconde environ sur l'appareil le plus faible, et on les stocke avec le coffre, comme le sel, pour que les anciens coffres s'ouvrent
+encore si on les augmente plus tard.
+
 ## Pourquoi un CRDT, pas « la dernière écriture gagne »
 
 La fusion évidente consiste à rejouer chaque enregistrement dans l'ordre chronologique et à laisser gagner la

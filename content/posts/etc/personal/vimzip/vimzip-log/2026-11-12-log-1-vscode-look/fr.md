@@ -26,6 +26,22 @@ nomme la fenêtre du dessous (`TIMELINE`, `TERMINAL`), comme les en-têtes de pa
 barre de la fenêtre courante peut se trouver dans la ligne d'état d'une autre, toutes sont redessinées
 quand le curseur ou le mode change.
 
+### Comment Vim dessine une ligne d'état
+
+La ligne d'état de Vim se dessine à partir d'une petite syntaxe écrite dans une seule option, `statusline`. `%f` est le nom du
+fichier, `%m` l'indicateur de modification, `%l` et `%c` la ligne et la colonne, `%=` un séparateur qui pousse la suite vers la
+droite, et un nom de groupe de surbrillance comme `%#StatusErr#` change la couleur à partir de là.
+
+```vim
+set laststatus=2
+set statusline=%#StatusMode#\ %{mode()}\ %*%f%m%=Ln\ %l,\ Col\ %c\ 
+```
+
+`%{...}` contient une expression Vim script, et une fonction placée après `%!` peut renvoyer toute la chaîne de la ligne d'état. Quand
+la ligne d'état de chaque fenêtre est dessinée, cette fonction est appelée pour cette fenêtre, et `g:statusline_winid` y indique
+quelle fenêtre est en train d'être dessinée. C'est cette possibilité de renvoyer une chaîne différente par fenêtre qui permet de
+réunir les lignes d'état de plusieurs fenêtres en une seule barre, comme plus haut.
+
 ## Les marques git sur la barre de défilement
 
 VS Code montre les lignes ajoutées et modifiées sur sa barre de défilement, à l'échelle du fichier entier.

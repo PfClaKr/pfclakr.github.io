@@ -25,6 +25,26 @@ CMake 프로젝트를 백그라운드에서 직접 configure하도록 했습니�
 경로처럼 헤더가 들어 있는 프로젝트 폴더들로 대신합니다. 프로젝트 자체의 `compile_commands.json`이 있으면 항상 그게 먼저이고,
 `CMakeLists.txt`를 편집할 때는 `cmake-language-server`가 도와줍니다.
 
+### compile_commands.json에는 무엇이 있나
+
+`compile_commands.json`은 "이 파일은 어느 폴더에서 어떤 명령으로 컴파일되는가"를 파일마다 적어 둔 목록이고, clangd는 여기서 include
+경로, define, 언어 표준을 그대로 가져갑니다.
+
+```json
+[
+  {
+    "directory": "/src/app/build",
+    "file": "/src/app/src/main.c",
+    "arguments": ["cc", "-I../include", "-DDEBUG=1", "-std=c11", "-c", "../src/main.c"]
+  }
+]
+```
+
+빌드 도구마다 만드는 방법이 다른데, CMake는 `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`으로 configure하면 빌드 폴더에 만들어 주고, Meson은
+따로 설정하지 않아도 빌드 폴더에 둡니다. 그냥 Makefile인 프로젝트라면 `bear -- make`처럼 빌드를 한 번 감싸서 실제로 실행된 컴파일러
+명령을 모으는 방법이 흔히 쓰입니다. clangd는 소스 파일의 상위 폴더들과 그 아래 `build/`에서 이 파일을 찾기 때문에, 빌드 폴더에
+생긴 파일을 프로젝트 루트로 링크해 두는 경우가 많습니다.
+
 ## VSCode처럼 편집하기
 
 | VSCode | vimzip |

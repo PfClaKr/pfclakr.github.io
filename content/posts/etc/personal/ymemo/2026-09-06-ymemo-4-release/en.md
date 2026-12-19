@@ -68,6 +68,21 @@ question asked of Android is "is this network unmetered?", not "is this Wi-Fi?":
 another phone is exactly the case to avoid. Syncthing's own crash reporting is switched off, since the whole point
 is that nothing goes anywhere the user didn't pair.
 
+### How Android decides a network is metered
+
+Android labels each network with a "not metered" capability (`NET_CAPABILITY_NOT_METERED`), and the recommended approach is for apps
+to look at this capability rather than the connection type. Mobile data is metered by default and Wi-Fi is treated as unmetered by
+default, with exceptions.
+
+- Another Android phone's hotspot: the phone sharing its connection marks its DHCP replies, so the receiving phone automatically
+  treats that Wi-Fi as metered.
+- The user's choice: each saved Wi-Fi network has a setting to treat it as metered, which can be switched on or off.
+- Data Saver: when it is on, background data on metered networks is restricted altogether.
+
+For background work, a common approach is a WorkManager constraint of `NetworkType.UNMETERED`, so the system runs the work itself
+when the condition holds. An app that wants to watch directly registers a network callback with `ConnectivityManager` and is told
+the moment the capabilities change.
+
 ## A log someone can attach
 
 A Windows release build has no console, and on Android a process's standard error goes nowhere, so on both

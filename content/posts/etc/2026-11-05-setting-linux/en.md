@@ -362,6 +362,22 @@ The branch name; failing that a tag; failing that a short commit hash. `GIT_OPTI
 taking a lock to refresh the index, so it doesn't collide with a git command running in another terminal. Outside a
 repository it prints nothing.
 
+### Which files bash reads, and when
+
+When a setting in `~/.bashrc` does not apply in some environment, bash is usually running as a kind of shell that does not read that
+file. bash reads different files depending on whether it is a login shell and whether it is interactive.
+
+| Kind of shell | Example | Files read |
+|---|---|---|
+| Login shell | SSH session, console login, `bash -l` | `/etc/profile`, then the first that exists of `~/.bash_profile`, `~/.bash_login`, `~/.profile` |
+| Interactive, non-login | A terminal opened on the desktop, `bash` run inside a shell | `~/.bashrc` |
+| Non-interactive | Running a script | Neither (the file in `BASH_ENV`, if set) |
+
+So in principle an SSH login does not read `~/.bashrc`, but the default `~/.profile` on Ubuntu and Debian has lines that load
+`~/.bashrc` when running bash, which usually hides the problem. Create a `~/.bash_profile`, though, and bash reads only that file and
+skips `~/.profile`, and from then on the prompt seems to vanish over SSH. If you need a `~/.bash_profile`, have it load `~/.bashrc`
+itself.
+
 ## extras.bash
 
 The bash settings other than the prompt:

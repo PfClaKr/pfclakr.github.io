@@ -89,6 +89,23 @@ code perdu l'est pour de bon.
 Les coffres créés avant l'enveloppement s'ouvrent toujours (une enveloppe vide veut dire « la clé de données est la
 clé du mot de passe ») et sont réécrits au nouveau format au premier changement de mot de passe.
 
+### Là où l'on retrouve la même structure
+
+Chiffrer les données avec une clé aléatoire puis envelopper cette clé avec une autre s'appelle en général le chiffrement par
+enveloppe (envelope encryption), et on le trouve à plus d'endroits qu'on ne le croit.
+
+- Le chiffrement de disque LUKS : le disque est chiffré avec une seule clé maîtresse, et chaque phrase de passe ou fichier de clé se
+  trouve dans un emplacement de clé sous forme de copie enveloppée de cette clé. LUKS2 accepte jusqu'à 32 emplacements, donc changer
+  une phrase de passe ou ajouter une clé de secours ne rechiffre jamais tout le disque.
+- Les gestionnaires de mots de passe : une clé dérivée du mot de passe maître qui enveloppe la clé symétrique du coffre est la
+  conception habituelle.
+- Les KMS dans le cloud : le service fournit une clé de données, les données sont chiffrées avec elle, et seule la clé de données
+  enveloppée par la clé du KMS est stockée à côté des données.
+
+L'avantage commun est celui vu plus haut : changer la clé extérieure coûte peu, quelle que soit la taille des données. La limite
+commune est la même aussi : si la clé de données elle-même fuit, la ré-envelopper ne sert à rien, et il faut rechiffrer les données
+sous une nouvelle clé.
+
 ## L'historique, déjà dans les journaux
 
 Chaque modification est un changement Automerge qui enregistre quel appareil l'a faite et quand, aucun appareil ne

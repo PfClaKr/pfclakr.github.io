@@ -26,6 +26,23 @@ catches a single `Sample` passed where a `list[Sample]` is expected, and `Space 
 
 ![pyright's error in full, under the line it's about](pyerr.webp)
 
+### What the Language Server Protocol exchanges
+
+The Language Server Protocol (LSP) is an agreement under which an editor and a language server exchange JSON-RPC messages over
+standard input and output. Each message carries a `Content-Length` header, much like HTTP, followed by a blank line and the JSON body.
+
+```text
+Content-Length: 151
+
+{"jsonrpc":"2.0","id":1,"method":"textDocument/definition","params":{"textDocument":{"uri":"file:///src/main.c"},"position":{"line":11,"character":4}}}
+```
+
+The flow goes roughly like this. The editor announces what it can do with `initialize`, the server answers with what it can do, and
+then the editor sends `textDocument/didOpen` when a file is opened and `didChange` when it is edited. Go-to-definition and completion
+are requests the editor asks and the server answers, while the error list is a notification the server pushes on its own with
+`textDocument/publishDiagnostics` whenever an analysis finishes. Because editor and language are separated this way, an editor that
+implements the one protocol supports every language that has a server.
+
 ## Pictures and PDFs, in a terminal
 
 Opening `logo.png` in Vim normally gives a screen of binary. In vimzip, pictures and PDFs open like any
@@ -51,6 +68,16 @@ fine and then refuses to save them with `E213: Cannot convert`, because musl's `
 encodings but not write them. So vimzip's build compiles GNU libiconv statically and links Vim against it,
 with a list of GNU mirrors to fall back on when ftp.gnu.org doesn't answer. CP949, EUC-KR, Shift-JIS and
 GBK files save in their own encoding.
+
+### How CP949 differs from EUC-KR
+
+EUC-KR encodes the KS X 1001 character set, which has only the 2,350 most common Hangul syllables, so characters such as "똠" or "햏"
+cannot be written in it. Modern Hangul syllables, built from an initial, a medial and a final, number 11,172 in all, and CP949
+(Unified Hangul Code, UHC) is Microsoft's encoding that fills the remaining 8,822 into byte ranges EUC-KR did not use.
+
+So CP949 contains EUC-KR, and a file in EUC-KR reads the same when opened as CP949. The reverse fails: read a file with even one
+CP949-only character as EUC-KR, and conversion stops at that character. The encoding that Korean Windows labels "ANSI" is CP949, so
+when opening a Korean file made on Windows, reading it as CP949, as in `:e ++enc=cp949`, is the safe choice.
 
 ## Smaller things
 

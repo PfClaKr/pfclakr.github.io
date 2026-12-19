@@ -83,6 +83,22 @@ as the password; only its wrapper is stored, so a lost code is gone for good.
 Vaults created before the wrapping still open (an empty wrapper means "the data key is the password key") and are
 rewritten into the new format the first time their password changes.
 
+### Where the same structure shows up
+
+Encrypting data with a random key and wrapping that key with another one is usually called envelope encryption, and it is used in
+more places than one might think.
+
+- LUKS disk encryption: the disk is encrypted with a single master key, and each passphrase or key file sits in a key slot as a
+  wrapped copy of that master key. LUKS2 allows up to 32 slots, so changing a passphrase or adding a recovery key never re-encrypts
+  the whole disk.
+- Password managers: a key derived from the master password wrapping the vault's symmetric key is the usual design.
+- Cloud KMS: the service hands out a data key, the data is encrypted with it, and only the data key wrapped by the KMS key is stored
+  next to the data.
+
+The shared advantage is the one seen above: changing the outer key costs little, whatever the size of the data. The shared
+limitation is the same too: if the data key itself leaks, rewrapping does not help, and the data has to be re-encrypted under a new
+key.
+
 ## History, already in the logs
 
 Every edit is an Automerge change that records which device made it and when, no device rewrites another's log,

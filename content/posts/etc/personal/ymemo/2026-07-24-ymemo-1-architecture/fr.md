@@ -77,6 +77,25 @@ dans la liste des processus.
 La propriété importante, c'est qu'il n'y a pas besoin de faire confiance à Syncthing. Il transporte des fichiers
 déjà chiffrés, et comme chaque fichier ne grandit que par un bout, il n'a jamais à décider quelle version gagne.
 
+### Comment Syncthing trouve et relie les appareils
+
+L'identifiant d'un appareil Syncthing est le hachage SHA-256 d'un certificat TLS que chaque appareil génère, écrit en base32 :
+l'identité est donc la clé elle-même et non un nom. Deux appareils n'acceptent une connexion que si chacun connaît l'identifiant de
+l'autre, et la connexion passe toujours par le Block Exchange Protocol (BEP) au-dessus de TLS.
+
+Il y a trois façons de trouver l'autre côté.
+
+| Méthode | Fonctionnement | Quand elle sert |
+|---|---|---|
+| Découverte locale | Annonce « cet identifiant est ici » sur le réseau local en UDP 21027 | Même Wi-Fi ou même LAN |
+| Découverte globale | Enregistre sa propre adresse auprès de serveurs de découverte publics et cherche celle du pair par son identifiant | Réseaux différents |
+| Relais | Se connecte via un serveur relais quand les deux appareils ne peuvent pas se joindre directement | Tous deux derrière un NAT |
+
+Même via un relais, TLS est établi entre les deux appareils, donc le relais ne peut rien lire et ne fait que passer des octets. Les
+fichiers sont découpés en blocs dont on compare les hachages, et seuls les blocs modifiés sont envoyés, ce qui convient
+particulièrement bien à des journaux qui ne grandissent qu'à la fin : les premiers blocs restent identiques, et seule la fin
+nouvellement ajoutée circule.
+
 ## L'appairage
 
 Deux appareils se synchronisent dès que chacun connaît l'identifiant Syncthing de l'autre, une chaîne de

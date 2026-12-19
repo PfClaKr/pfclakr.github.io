@@ -37,6 +37,24 @@ under 1 GB free the language servers start off. `:VimzipInfo` shows what it foun
 
 ![:VimzipInfo on a 4-CPU machine: full mode, rg threads, language servers, cache size](info.webp)
 
+### Where is my cgroup?
+
+To read `cpu.max` as above, you first need the path of the cgroup this process belongs to, and `/proc/self/cgroup` gives it. Under
+cgroup v2 it is a single line such as `0::/user.slice/user-1000.slice/session-3.scope`, and that path goes under `/sys/fs/cgroup`.
+Inside a container, the cgroup namespace usually makes the path show as `0::/`, and then `/sys/fs/cgroup` itself is your cgroup.
+
+| File (v2) | Content | With no limit |
+|---|---|---|
+| `cpu.max` | `quota period`, in microseconds | `max 100000` |
+| `memory.max` | Memory limit, in bytes | `max` |
+| `memory.current` | Memory in use now | |
+| `cpuset.cpus.effective` | The CPU numbers available | |
+
+v1 keeps a separate hierarchy per controller, so `/proc/self/cgroup` lists several lines, and "no limit" shows up not as `max` but as
+a huge number such as `9223372036854771712`. The `1.0e15` comparison in the code above filters out that case. CPU-counting tools also
+differ in what they count: `nproc` and `sched_getaffinity` count the CPUs this process may run on, but whether a quota is taken into
+account depends on the tool and its version.
+
 ## A cache that cleans itself
 
 Undo history, sessions, tags and word lists all live in `~/.cache/vimzip`, and on a machine you use

@@ -51,6 +51,21 @@ d'abord le fichier puis écrit le nouveau contenu, donc un plantage entre les de
 écrit que le démarrage suivant ne sait pas lire. Ces fichiers sont écrits dans un fichier temporaire à côté de la
 cible puis renommés par-dessus : un plantage laisse l'ancien contenu ou le nouveau, jamais un entre-deux.
 
+### Renommer suffit-il ?
+
+Écrire dans un fichier temporaire puis le renommer résiste aux plantages, mais survivre à une coupure de courant demande aussi de
+s'occuper de l'ordre dans lequel les choses atteignent réellement le disque. Le système d'exploitation regroupe les écritures dans son
+cache et les vide plus tard : si le renommage atteint le disque en premier et que le courant tombe avant le contenu, un fichier vide
+peut rester sous le nouveau nom. L'ordre habituel sur les systèmes POSIX est le suivant :
+
+1. Écrire le fichier temporaire et faire un `fsync` dessus, pour que son contenu atteigne le disque en premier.
+2. Le `rename` par-dessus le nom cible. Au sein d'un même système de fichiers, cette étape est atomique.
+3. Faire un `fsync` du répertoire qui contient le fichier, pour que le renommage lui-même soit sur le disque.
+
+ext4 repère parfois le motif du renommage par-dessus et vide les données en premier, mais ce comportement n'est pas garanti, et
+d'autres systèmes de fichiers ne le font même pas. Windows n'a pas de notion de `fsync` sur un répertoire ; à la place, une API qui
+remplace la cible avec un indicateur demandant d'écrire directement sur le disque joue le même rôle.
+
 ## Un démon qui ne répond plus
 
 Certains appels à l'API REST de Syncthing tournent sur le fil de l'interface du bureau, comme l'application de la

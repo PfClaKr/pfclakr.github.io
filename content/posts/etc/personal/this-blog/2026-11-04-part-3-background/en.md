@@ -40,6 +40,32 @@ the page's "largest contentful paint", so the page would look slow until the bac
 canvas never does. And the canvas stays hidden until the script has sized and placed it, so placing it
 isn't counted as the layout shifting.
 
+### What decides WebAssembly size
+
+Rust compiled to WebAssembly often lands at hundreds of KB, and most of that is not the code itself but what comes along with it.
+These are the usual places to look when shrinking it.
+
+- Formatting: a single `format!`, or a `panic!` message with `{}`, pulls in all of `core::fmt`, which easily becomes the largest
+  piece of a small module.
+- Panics: by default the code to unwind the stack on panic is included, and `panic = "abort"` in the release profile leaves it out.
+- The allocator: using the heap brings in an allocator, and keeping state in static arrays removes the need for one.
+- Bindings: `wasm-bindgen` is convenient but generates glue code, and when only numbers cross the boundary, `extern "C"` functions
+  are enough.
+
+On the compiler side a release profile like the one below is common, and running Binaryen's `wasm-opt -Oz` after the build often
+takes off a few tens of percent more.
+
+```toml
+[profile.release]
+opt-level = "z"      # optimise for size
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+```
+
+When it is not clear what is large, `twiggy top` shows size per function and `twiggy dominators` shows what pulled in what.
+
 ## Three simulations
 
 ripple is the wave equation on two buffers. Each cell becomes the average of its four neighbors

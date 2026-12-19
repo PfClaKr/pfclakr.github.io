@@ -50,6 +50,21 @@ first and writes the new contents second, so a crash in between leaves an empty 
 start can't read. These files are written to a temporary file next to the target and renamed over it, so a crash
 leaves either the old contents or the new ones, never something in between.
 
+### Is renaming enough?
+
+Writing to a temporary file and renaming it holds up against crashes, but surviving a power cut also means caring about the order in
+which things actually reach the disk. The operating system gathers writes in its cache and flushes them later, so if the rename
+reaches the disk first and the power goes before the content does, an empty file can be left under the new name. The usual order on
+POSIX systems is:
+
+1. Write the temporary file and `fsync` it, so its content reaches the disk first.
+2. `rename` it over the target name. Within one file system, this step is atomic.
+3. `fsync` the directory holding the file, so the rename itself is on disk too.
+
+ext4 sometimes notices the rename-over pattern and flushes the data first, but that is not guaranteed behaviour, and other file
+systems do not even do that. Windows has no notion of `fsync` on a directory; instead, an API that replaces the target with a flag
+asking for the write to go straight through plays the same role.
+
 ## A daemon that stops answering
 
 Some calls to Syncthing's REST API run on the desktop's UI thread, such as applying the list of removed devices during

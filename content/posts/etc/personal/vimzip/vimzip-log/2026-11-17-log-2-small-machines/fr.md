@@ -38,6 +38,25 @@ force le choix.
 
 ![:VimzipInfo sur une machine à 4 CPU : mode complet, threads de rg, serveurs de langage, taille du cache](info.webp)
 
+### Où est mon cgroup ?
+
+Pour lire `cpu.max` comme plus haut, il faut d'abord le chemin du cgroup auquel appartient le processus, et `/proc/self/cgroup` le
+donne. Avec cgroup v2, c'est une seule ligne comme `0::/user.slice/user-1000.slice/session-3.scope`, et ce chemin se place sous
+`/sys/fs/cgroup`. Dans un conteneur, l'espace de noms cgroup fait en général apparaître le chemin comme `0::/`, et c'est alors
+`/sys/fs/cgroup` lui-même qui est votre cgroup.
+
+| Fichier (v2) | Contenu | Sans limite |
+|---|---|---|
+| `cpu.max` | `quota période`, en microsecondes | `max 100000` |
+| `memory.max` | Limite mémoire, en octets | `max` |
+| `memory.current` | Mémoire utilisée en ce moment | |
+| `cpuset.cpus.effective` | Les numéros de CPU disponibles | |
+
+En v1, chaque contrôleur a sa propre hiérarchie, donc `/proc/self/cgroup` affiche plusieurs lignes, et l'absence de limite n'apparaît
+pas comme `max` mais comme un nombre énorme, par exemple `9223372036854771712`. La comparaison avec `1.0e15` dans le code plus haut
+écarte ce cas. Les outils qui comptent les CPU ne comptent pas non plus la même chose : `nproc` et `sched_getaffinity` comptent les CPU
+sur lesquels le processus peut tourner, mais la prise en compte d'un quota dépend de l'outil et de sa version.
+
 ## Un cache qui se nettoie seul
 
 L'historique d'annulation, les sessions, les tags et les listes de mots vivent tous dans

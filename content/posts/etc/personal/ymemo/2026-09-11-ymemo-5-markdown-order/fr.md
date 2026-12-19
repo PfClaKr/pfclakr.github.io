@@ -42,6 +42,24 @@ frappe, parce que ce champ *est* la note : un corps gardé décomposé effacerai
 retour et arriverait dans le coffre sous une forme que le téléphone n'écrit jamais. Le contournement tient dans un
 fichier, avec une note pour le supprimer quand Slint dessinera 각 correctement.
 
+### Les codes des syllabes hangeul se calculent
+
+Les 11 172 syllabes hangeul modernes d'Unicode se suivent sans trou à partir de `U+AC00`, donc on peut calculer un code à partir des
+numéros de l'initiale, de la médiane et de la finale. Il y a 19 initiales, 21 médianes et 28 finales, en comptant « aucune ».
+
+```text
+code = 0xAC00 + (initiale × 21 + médiane) × 28 + finale
+가 = 0xAC00 + (0 × 21 + 0) × 28 + 0
+각 = 0xAC00 + (0 × 21 + 0) × 28 + 1   = U+AC01
+갛 = 0xAC00 + (0 × 21 + 0) × 28 + 27  = U+AC1B
+```
+
+Que les 27 caractères vus plus haut aillent exactement de `U+AC01` à `U+AC1B` découle de cette formule : ce sont l'initiale ㄱ (0)
+et la médiane ㅏ (0) avec les finales 1 à 27. Les mêmes caractères peuvent aussi s'écrire en jamo conjoints (le bloc `U+1100`), et
+dans la normalisation Unicode, les regrouper en forme précomposée s'appelle NFC et les décomposer en jamo NFD. L'ancien système de
+fichiers de macOS stockait les noms de fichiers en NFD, et c'est précisément pour cela que des noms de fichiers coréens créés sur un
+Mac apparaissent ailleurs avec leurs jamo séparés.
+
 ## Du texte qui fusionne, des étiquettes qui non
 
 La [partie 2](/fr/posts/etc/personal/ymemo/ymemo-2-vault-merge/) disait que deux appareils modifiant le même champ

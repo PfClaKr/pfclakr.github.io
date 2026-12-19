@@ -202,6 +202,24 @@ Le [journal de vimzip](/fr/posts/etc/personal/vimzip/vimzip-log/log-1-vscode-loo
 
 ![Space ? : toutes les touches sur trois pages, avec recherche à la frappe](keys.webp)
 
+## Quand une touche ne fait pas ce qu'on attend
+
+Dans Vim, une touche qui se comporte mal est le plus souvent entrée en collision avec un autre mappage, donc la première étape est de
+trouver où elle a été définie.
+
+- `:verbose nmap <Space>f` : affiche les mappages du mode normal qui commencent par `Space f`, avec le fichier et la ligne qui ont
+  défini chacun. Remplacez `nmap` par `imap`, `vmap` ou `tmap` pour les autres modes.
+- Les préfixes qui se chevauchent : si `Space g` et `Space gs` existent tous les deux, après `Space g` Vim attend la touche suivante
+  pendant `timeoutlen` (1000 ms par défaut). Une touche qui semble lente à répondre vient en général de cette attente.
+- Le délai d'Échap dans les terminaux : dans un terminal, les combinaisons `Alt` et les flèches arrivent sous forme de chaînes qui
+  commencent par Échap, donc Vim attend `ttimeoutlen` après un Échap pour les distinguer. Une valeur élevée rend lente la sortie d'un
+  mode avec Échap.
+- Quand le terminal ne transmet pas une touche : appuyez sur `Ctrl+v` en mode insertion puis sur la touche, et Vim insère exactement
+  ce qu'il a reçu. Si rien n'apparaît, c'est que le terminal ou tmux a pris la touche avant lui.
+
+Pour ajouter des mappages dans votre propre configuration, préférez les commandes avec `nore`, comme `nnoremap` : `nmap` réinterprète
+son côté droit comme des mappages, ce qui peut s'emmêler avec d'autres mappages et produire un effet inattendu.
+
 ## Notes
 
 - Les touches `Ctrl+Shift+…` et `Ctrl+Alt+…` ne marchent que si le terminal les laisse passer. Chacune a une

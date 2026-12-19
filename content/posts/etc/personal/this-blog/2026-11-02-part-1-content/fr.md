@@ -124,6 +124,21 @@ que si elle en contient un, et seulement quand un diagramme approche de l'écran
 pour la colonne : le script le dessine aussi de haut en bas et garde le plus étroit. Il redessine quand le
 thème change.
 
+### CommonMark et les extensions
+
+À ses débuts, Markdown n'avait rien qui mérite le nom de spécification, et chaque implémentation lisait un peu différemment
+l'indentation des listes ou les marques d'emphase. CommonMark, lancé en 2014, a réglé ces écarts, et la plupart des analyseurs s'en
+servent aujourd'hui comme référence. La syntaxe absente de CommonMark, comme les tableaux, le texte barré, les listes de tâches et
+les liens automatiques, GitHub l'a définie à part dans une spécification d'extension appelée GFM (GitHub Flavored Markdown), tandis
+que les notes de bas de page et les attributs de titre n'ont toujours pas de spécification officielle et varient d'une
+implémentation à l'autre.
+
+`pulldown-cmark` suit CommonMark et permet d'activer chacune de ces extensions par une option. Le « pull » de son nom signifie que
+l'analyseur ne construit pas tout le document en arbre : c'est l'appelant qui tire les événements un par un. Sans arbre complet, il
+consomme peu de mémoire et va vite, et il est facile de s'insérer dans le flux d'événements pour ne réécrire que ce qu'on veut, comme
+plus haut. En contrepartie, tout ce qui demande du contexte, comme « qu'y a-t-il sous ce titre », oblige à transporter son propre
+état.
+
 ## Ce que le passage donne en plus
 
 Pendant que les événements défilent, le générateur recueille aussi du texte brut :

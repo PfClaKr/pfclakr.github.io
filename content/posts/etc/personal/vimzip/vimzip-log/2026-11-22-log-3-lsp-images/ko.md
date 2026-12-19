@@ -26,6 +26,22 @@ gopls, Dart와 Flutter는 Dart SDK, tsserver, lua-language-server, bash-language
 
 ![해당 줄 아래 펼친 pyright 에러 전체](pyerr.webp)
 
+### 언어 서버 프로토콜은 무엇을 주고받나
+
+언어 서버 프로토콜(LSP)은 편집기와 언어 서버가 표준 입출력으로 JSON-RPC 메시지를 주고받는 약속입니다. 메시지마다 HTTP처럼
+`Content-Length` 헤더가 붙고, 빈 줄 다음에 JSON 본문이 옵니다.
+
+```text
+Content-Length: 151
+
+{"jsonrpc":"2.0","id":1,"method":"textDocument/definition","params":{"textDocument":{"uri":"file:///src/main.c"},"position":{"line":11,"character":4}}}
+```
+
+흐름은 대략 이렇습니다. 편집기가 `initialize`로 자기가 할 수 있는 것을 알리면 서버는 자기가 할 수 있는 것으로 답하고, 파일을 열면
+`textDocument/didOpen`, 고치면 `didChange`를 보냅니다. 정의로 이동이나 자동완성은 편집기가 묻고 서버가 답하는 요청이고, 에러 목록은
+서버가 분석이 끝날 때마다 `textDocument/publishDiagnostics`로 먼저 밀어 주는 알림입니다. 이렇게 편집기와 언어가 분리되어 있어서,
+편집기는 프로토콜 하나만 구현하면 서버가 있는 모든 언어를 지원할 수 있게 됩니다.
+
 ## 터미널 안의 그림과 PDF
 
 vim에서 `logo.png`를 열면 보통은 바이너리가 한 화면 가득 쏟아지는데, vimzip에서는 그림과 PDF가 트리, `Ctrl+p`, `:e`
@@ -48,6 +64,16 @@ vim에서 `logo.png`를 열면 보통은 바이너리가 한 화면 가득 쏟�
 때는 `E213: Cannot convert`로 거부합니다. musl의 `iconv`가 CJK 인코딩을 *읽을* 수는 있어도 쓸 수는 없기 때문입니다.
 그래서 vimzip은 빌드할 때 GNU libiconv를 정적으로 컴파일해서 vim에 링크하고, ftp.gnu.org가 응답하지 않으면 GNU 미러 목록을
 차례로 시도하도록 했습니다. 덕분에 CP949, EUC-KR, Shift-JIS, GBK 파일이 원래 인코딩 그대로 저장됩니다.
+
+### CP949와 EUC-KR은 무엇이 다른가
+
+EUC-KR은 KS X 1001 문자 집합을 담는 인코딩이라 한글 음절이 자주 쓰는 2,350자밖에 없고, 그래서 "똠"이나 "햏" 같은 글자는 표현할
+수 없습니다. 현대 한글 음절은 초성, 중성, 종성의 조합으로 모두 11,172자인데, 마이크로소프트가 나머지 8,822자를 EUC-KR이 쓰지 않던
+바이트 영역에 채워 넣은 게 CP949(통합형 한글 코드, UHC)입니다.
+
+그래서 CP949는 EUC-KR을 포함하는 관계이고, EUC-KR로 된 파일은 CP949로 열어도 똑같이 읽힙니다. 반대로 CP949에만 있는 글자가 하나라도
+들어간 파일을 EUC-KR로 읽으면 그 글자에서 변환이 실패합니다. 한국어 Windows에서 "ANSI"라고 표시되는 인코딩이 바로 CP949라서,
+윈도우에서 만든 한글 파일을 열 때는 `:e ++enc=cp949`처럼 CP949로 읽는 쪽이 안전합니다.
 
 ## 작은 것들
 

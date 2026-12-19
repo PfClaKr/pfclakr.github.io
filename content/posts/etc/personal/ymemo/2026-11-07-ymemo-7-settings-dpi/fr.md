@@ -60,6 +60,24 @@ puisque la fenêtre de verrouillage est souvent la toute première à l'écran a
 barre de titre d'une note, ajustés à sa largeur logique, sont réajustés quand l'échelle change même si aucun
 redimensionnement ne suit, parce qu'après un Bureau à distance il peut n'y en avoir aucun.
 
+### Comment Windows gère la mise à l'échelle
+
+Sous Windows, 100 % correspond à 96 DPI et 150 % à 144 DPI, et une application déclare ce qu'elle sait de cette valeur par son
+« niveau de prise en charge DPI ».
+
+| Niveau | Comportement |
+|---|---|
+| Non pris en charge | L'application dessine toujours à 96 DPI et Windows étire l'image, qui paraît floue |
+| Système | Dessine au DPI du démarrage ; Windows l'étire sur un écran d'une autre échelle |
+| Par écran (v1) | Reçoit `WM_DPICHANGED` quand l'écran change et se redessine elle-même |
+| Par écran v2 | Comme v1, et Windows met en plus à l'échelle barres de titre, barres de défilement, boîtes de dialogue et fenêtres enfants |
+
+La plupart des boîtes à outils d'interface récentes fonctionnent en mode par écran v2 et dépendent donc beaucoup d'un seul
+`WM_DPICHANGED` au moment où l'échelle change. Ce message transmet le nouveau DPI avec un rectangle suggéré, « déplace-toi à cette
+taille et à cette position », et quand il n'arrive pas, comme plus haut, l'échelle que garde l'application et l'écran réel se
+décalent. Le Bureau à distance change le DPI de la session pour l'adapter à l'écran de l'appareil qui se connecte, ce qui en fait un
+environnement où ce décalage apparaît particulièrement souvent.
+
 ## Deux courses sur le téléphone
 
 Les deux concernent quelque chose qui finit plus tard qu'on ne l'a demandé.

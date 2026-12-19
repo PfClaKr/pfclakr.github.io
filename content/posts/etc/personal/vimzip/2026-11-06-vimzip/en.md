@@ -36,6 +36,17 @@ PKG_CONFIG=false ./configure CC="$CC" \
 
 ncurses is compiled first, also static (`--without-shared`), with a generous `--with-fallbacks` list (`xterm-256color`, `screen`, `tmux-256color`…) baked in so the terminal still works even where `/usr/share/terminfo` is missing. The result is one `vim` binary with zero shared-library dependencies, so it runs the same on Alpine, Debian oldstable, or a scratch container. The same approach covers the companion tools: `ctags`, `fzf`, `ripgrep`, `shellcheck` are pulled in as upstream's static release binaries at pinned versions, never from the host.
 
+### Why static linking is hard with glibc
+
+glibc can be linked with `-static`, but the linker warns about it, and some features behave oddly when the result runs. glibc
+handles user lookups (`getpwnam`) and host lookups (`getaddrinfo`) through a mechanism called NSS, which loads `libnss_*.so` with
+`dlopen` at run time, so even a static binary ends up looking for the system's shared libraries, and from the same glibc version at
+that. Character set conversion (`iconv`) loads gconv modules the same way, and locale data is read from system files too.
+
+musl was designed with static linking in mind and has none of this dynamic loading, so a static binary really does stand on its own.
+There are differences in return: locale support is simpler, the default memory allocator tends to be slower than glibc's, and the DNS
+resolver behaves a little differently. For a program like an editor, which barely touches the network, they rarely matter.
+
 ## No plugin manager, just `pack/`
 
 Vim 8+ has a native package layout, so vimzip needs no vim-plug or Lazy. Plugins live under `pack/vimzip/start/` and load automatically; in the repo they're git submodules, and the release just ships the checked-out copies with `.git`/tests stripped. The set is deliberately small and all native-Vimscript (no Node, no Python host):

@@ -119,6 +119,19 @@ Mermaid blocks are kept as text in a `<pre class="mermaid">`, and the page loads
 it has one, and only once a diagram comes near the screen. On a phone, a left-to-right flowchart is often too wide for the column, so the script also
 draws it top-to-bottom and keeps whichever is narrower. It draws again when the theme changes.
 
+### CommonMark and the extensions
+
+When Markdown first appeared there was nothing that deserved to be called a specification, and implementations read list indentation
+and emphasis markers slightly differently. CommonMark, started in 2014, settled those differences, and most parsers now take it as
+their reference. Syntax that CommonMark does not have, such as tables, strikethrough, task lists and autolinks, GitHub defined
+separately in an extension spec called GFM (GitHub Flavored Markdown), while footnotes and heading attributes still have no official
+spec and vary between implementations.
+
+`pulldown-cmark` follows CommonMark and lets each of these extensions be switched on as an option. The "pull" in its name means the
+parser does not build the whole document as a tree: the caller pulls events one at a time. Without a full tree it uses little memory
+and is fast, and stepping into the event stream to rewrite just what you want, as above, is easy. The price is that anything that
+needs context, such as "what is under this heading", means carrying your own state along.
+
 ## What else falls out of the pass
 
 While the events go by, the generator also collects plain text:

@@ -379,6 +379,23 @@ Le nom de branche ; à défaut, une étiquette ; à défaut, un hachage de commi
 `git status` de prendre un verrou pour rafraîchir l'index, afin de ne pas entrer en conflit avec une commande git
 lancée dans un autre terminal. Hors d'un dépôt, rien n'est affiché.
 
+### Quels fichiers bash lit, et quand
+
+Quand un réglage placé dans `~/.bashrc` ne s'applique pas dans un environnement, c'est en général que bash tourne comme un type de
+shell qui ne lit pas ce fichier. bash lit des fichiers différents selon qu'il s'agit d'un shell de connexion et qu'il est interactif ou
+non.
+
+| Type de shell | Exemple | Fichiers lus |
+|---|---|---|
+| Shell de connexion | Session SSH, connexion en console, `bash -l` | `/etc/profile`, puis le premier qui existe parmi `~/.bash_profile`, `~/.bash_login`, `~/.profile` |
+| Interactif sans connexion | Un terminal ouvert depuis le bureau, `bash` lancé dans un shell | `~/.bashrc` |
+| Non interactif | L'exécution d'un script | Aucun des deux (le fichier de `BASH_ENV`, s'il est défini) |
+
+En principe, une connexion SSH ne lit donc pas `~/.bashrc`, mais le `~/.profile` par défaut d'Ubuntu et de Debian contient des lignes
+qui chargent `~/.bashrc` sous bash, ce qui masque en général le problème. Créez en revanche un `~/.bash_profile`, et bash ne lit plus
+que ce fichier en sautant `~/.profile` : à partir de là, le prompt semble disparaître en SSH. Si vous avez besoin d'un
+`~/.bash_profile`, faites-lui charger `~/.bashrc` lui-même.
+
 ## extras.bash
 
 Les réglages bash autres que le prompt :

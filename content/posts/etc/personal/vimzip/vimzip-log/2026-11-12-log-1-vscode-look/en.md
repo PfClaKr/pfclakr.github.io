@@ -25,6 +25,21 @@ that has another window below it gets a thin title row instead, naming the windo
 `TERMINAL`), like VS Code's panel headers. Because the current window's bar can sit in another window's
 status line, all of them are redrawn when the cursor or the mode changes.
 
+### How Vim draws a status line
+
+Vim's status line is drawn from a small syntax written into a single option, `statusline`. `%f` is the file name, `%m` the modified
+flag, `%l` and `%c` the line and column, `%=` a separator that pushes what follows to the right, and a highlight group name such as
+`%#StatusErr#` changes the colour from that point on.
+
+```vim
+set laststatus=2
+set statusline=%#StatusMode#\ %{mode()}\ %*%f%m%=Ln\ %l,\ Col\ %c\ 
+```
+
+`%{...}` holds a Vim script expression, and a function after `%!` can return the whole status line string. When each window's status
+line is drawn, that function is called for that window, and inside it `g:statusline_winid` tells which window is being drawn. Being
+able to return a different string per window is what makes it possible to join several windows' status lines into one bar, as above.
+
 ## Git marks on the scrollbar
 
 VS Code shows added and changed lines on its scrollbar, scaled to the whole file. vimzip does the same with

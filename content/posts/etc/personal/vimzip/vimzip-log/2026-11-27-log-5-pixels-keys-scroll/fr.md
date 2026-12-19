@@ -29,6 +29,22 @@ première version qui les dessine elle-même au lieu de compter sur la police, d
 Terminator ont des octants. Tout le reste, tmux compris, garde les demi-blocs. L'aperçu Markdown utilise
 la même visionneuse pour les images qu'il référence.
 
+### Ce qui distingue sixel du protocole kitty
+
+Les deux envoient des images au terminal sous forme de séquences d'échappement, mais ils partent d'endroits assez différents.
+
+| | sixel | protocole graphique kitty |
+|---|---|---|
+| Origine | Terminaux et imprimantes DEC des années 1980 | Le terminal kitty, vers 2017 |
+| Données | Format à palette qui écrit des numéros de couleur par bandes de six pixels de haut | PNG ou RGB(A) brut, encodé en base64 |
+| Couleur | Limitée par la taille de la palette (en général 256 couleurs) | Couleurs vraies et transparence |
+| Après le dessin | Traité comme du texte à l'écran, disparaît quand on écrit par-dessus | Gardé sous un identifiant d'image, peut être déplacé ou effacé |
+
+sixel est ancien mais largement pris en charge, alors que le protocole kitty permet d'envoyer une image une fois puis de la replacer par
+son identifiant, ce qui est bien plus efficace quand la même image doit être redessinée souvent, comme pendant un défilement. On vérifie
+en général qu'un terminal prend en charge sixel en cherchant un `4` dans la réponse à la requête Primary Device Attributes
+(`ESC [ c`), et le protocole kitty en envoyant une petite commande de requête pour voir si une réponse revient.
+
 ## Les mêmes touches partout
 
 Chaque liste prend les mêmes touches : `Enter` ouvre, `Ctrl+v` ouvre à côté, `Ctrl+x` en dessous, et `q`
