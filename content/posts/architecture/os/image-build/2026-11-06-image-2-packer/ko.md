@@ -513,6 +513,25 @@ resize2fs -M /data/rootfs.ext4
 그다음 `file` 프로비저너가 이 파일을 내려받고, 마지막 인라인 단계가 파일을 지운 뒤 `fstrim`으로 빈 블록을 돌려줍니다. 그래야
 OVA에 1GB가 넘는 이미지 파일의 흔적이 남지 않습니다.
 
+## 빌드가 실패했을 때
+
+Packer 빌드는 설치기, VirtualBox, SSH, 셸 스크립트가 차례로 이어지는 긴 과정이라서, 어디서 멈췄는지부터 찾는 게 중요합니다. 자주
+쓰는 방법들을 정리해 두면 이렇습니다.
+
+| 방법 | 쓰는 때 |
+|---|---|
+| `PACKER_LOG=1 packer build …` | 각 단계에서 Packer가 무엇을 하는지 자세한 로그가 필요할 때. `PACKER_LOG_PATH`로 파일에 저장 |
+| `packer build -on-error=abort` | 실패한 VM을 지우지 않고 남겨서 직접 들어가 보고 싶을 때 |
+| `packer build -debug` | 단계마다 멈추고 Enter를 기다리게 할 때. SSH 키도 현재 디렉터리에 남겨 줌 |
+| `headless = false` | 설치기 화면을 직접 보면서 `boot_command`가 제대로 입력되는지 확인할 때 |
+
+가장 흔한 실패는 "SSH를 기다리다 시간 초과"인데, 이건 대개 Packer 문제가 아니라 설치가 어딘가에서 멈춰 있다는 뜻입니다. preseed의
+질문 이름이 틀려서 설치기가 화면에서 답을 기다리고 있거나, 설치는 끝났는데 SSH 서버가 깔리지 않았거나, 사용자 비밀번호가 Packer
+설정과 다른 경우가 대부분이라서, `headless = false`로 화면을 한 번 보는 게 가장 빠릅니다.
+
+ISO는 처음 한 번 내려받은 뒤 `packer_cache` 디렉터리에 체크섬과 함께 저장되고, 다음 빌드부터는 다시 받지 않습니다. CI처럼 매번
+새 작업 디렉터리에서 빌드한다면 `PACKER_CACHE_DIR`를 고정된 경로로 지정해 두면 빌드마다 수백 MB를 다시 받는 일을 피할 수 있습니다.
+
 ## 결과
 
 이 환경에는 VirtualBox가 없어서, 실제 템플릿은 `packer init`, `packer fmt -check`, `packer validate`까지 확인하고 빌드는 QEMU

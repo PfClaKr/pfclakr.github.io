@@ -324,6 +324,24 @@ Activated: rootfs.0 (A)
 Un slot qui n'exécute jamais mark-good garde `B_TRY=1`, et le sélecteur le saute au démarrage suivant. L'appareil est
 revenu sur le slot A avec la 1.0.0, et RAUC signale B comme bad. Personne n'a eu à intervenir.
 
+## Faire tourner le pipeline dans la durée
+
+Un pipeline qui marche lors de ses premières exécutions finit par échouer pour d'autres raisons, surtout à cause de la nature de la
+construction d'images : elle dure des dizaines de minutes, produit de gros fichiers, et avec un exécuteur shell l'état de la
+machine du runner persiste d'un job à l'autre.
+
+- Délai maximal des jobs : le délai par défaut de GitLab est d'une heure, donc une construction dont l'installation et l'export
+  s'en approchent finira parfois en timeout. Fixez `timeout: 2h` sur le job, et vérifiez que le maximum du runner est au moins
+  aussi grand.
+- Relancer les échecs passagers : les échecs sans rapport avec le code, comme un problème de runner, n'ont besoin que d'une
+  relance automatique avec `retry: { max: 1, when: [runner_system_failure, stuck_or_timeout_failure] }`. Relancer tous les échecs
+  masquerait aussi les vraies erreurs, donc gardez des conditions étroites.
+- VM et disques résiduels : une construction qui échoue en cours de route peut laisser une VM ou un fichier disque dans VirtualBox,
+  et avec un exécuteur shell cela devient un conflit de nom à la construction suivante. Vérifier dans `after_script` avec
+  `VBoxManage list vms` que la VM de cette construction a disparu, et la supprimer sinon, garde les choses propres.
+- Espace disque du runner : OVA et images rootfs ajoutent plusieurs Go à chaque construction, donc au-delà du `expire_in` des
+  artefacts, une tâche périodique qui nettoie les répertoires de travail du runner et `packer_cache` vaut la peine.
+
 ## Bilan
 
 Le flux construit au fil des trois parties :

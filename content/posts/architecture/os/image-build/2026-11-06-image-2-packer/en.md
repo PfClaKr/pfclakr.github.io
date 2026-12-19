@@ -534,6 +534,27 @@ resize2fs -M /data/rootfs.ext4
 The `file` provisioner then downloads it, and the last inline step deletes it and runs `fstrim` to hand the empty
 blocks back, so no trace of a 1 GB image file is left in the OVA.
 
+## When a build fails
+
+A Packer build is a long chain of installer, VirtualBox, SSH and shell scripts, so the first job is to find where it stopped. The
+usual tools:
+
+| Option | When to use it |
+|---|---|
+| `PACKER_LOG=1 packer build …` | You need a detailed log of what Packer does at each step; `PACKER_LOG_PATH` saves it to a file |
+| `packer build -on-error=abort` | You want to keep the failed VM and log into it |
+| `packer build -debug` | You want Packer to pause at every step and wait for Enter; it also leaves the SSH key in the current directory |
+| `headless = false` | You want to watch the installer screen and see whether `boot_command` is typed correctly |
+
+The most common failure is "timeout waiting for SSH", and it is rarely a Packer problem: it usually means the installation is
+stuck somewhere. A mistyped preseed question leaving the installer waiting on screen, an install that finished without an SSH
+server, or a user password that does not match the Packer configuration account for most cases, so looking at the screen once with
+`headless = false` is the fastest check.
+
+The ISO is downloaded once and kept with its checksum in the `packer_cache` directory, so later builds do not fetch it again. When
+every build runs in a fresh working directory, as in CI, pointing `PACKER_CACHE_DIR` at a fixed path avoids downloading several
+hundred MB per build.
+
 ## Results
 
 There is no VirtualBox in this environment, so the real template was checked with `packer init`,

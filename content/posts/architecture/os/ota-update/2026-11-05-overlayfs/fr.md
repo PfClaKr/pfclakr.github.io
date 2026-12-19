@@ -161,6 +161,32 @@ séparée en une base livrée plus un répertoire de drop-in sur la partition de
 générés à l'exécution ont leur place dans `/run`. Moins l'overlay transporte de fichiers, plus la liste
 et le piège sont petits.
 
+## Inspecter la couche supérieure
+
+Avec plus d'appareils, on doit souvent répondre à la question « qu'est-ce qui a changé dans le `/etc` de ce robot depuis sa sortie
+d'usine ». La couche supérieure ne contient que les changements, c'est donc là qu'il faut regarder, et le type de fichier indique
+le sens de chaque entrée.
+
+```bash
+cd /data/overlay/etc/upper
+find . -type f                     # fichiers créés ou modifiés
+find . -type c                     # whiteouts : fichiers supprimés de lower (périphérique caractère 0,0)
+getfattr -R -d -m trusted.overlay . 2>/dev/null   # répertoires opaques (root nécessaire)
+```
+
+Pour voir à quel point un fichier de upper diffère vraiment de lower, il faut pouvoir regarder lower directement. L'overlay sur
+`/etc` le cache, mais un bind mount non récursif de la racine ailleurs montre le `/etc` d'origine du slot en dessous.
+
+```bash
+mkdir -p /mnt/slot && mount --bind / /mnt/slot      # --bind, pas --rbind
+diff -ru /mnt/slot/etc /etc | less                  # état d'usine contre état actuel
+umount /mnt/slot
+```
+
+Remonter cette liste au serveur de gestion depuis la vérification de santé ou une tâche périodique permet de repérer, avant une
+mise à jour, les appareils où les nouveaux réglages « ne s'appliqueront pas » : ce sont exactement ceux qui gardent un fichier du
+même nom dans upper.
+
 ## Overlays volatils
 
 Tout ne doit pas persister. Un overlay dont l'upper est sur `tmpfs` donne un répertoire modifiable à

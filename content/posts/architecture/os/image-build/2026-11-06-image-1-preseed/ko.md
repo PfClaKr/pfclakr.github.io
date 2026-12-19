@@ -265,6 +265,26 @@ Ubuntu도 Debian 계열이지만 Server는 20.04부터, 데스크톱은 23.04부
 autoinstall(cloud-init 형식의 YAML)로 합니다. 최신 Ubuntu에서는 preseed가 동작하지 않습니다.
 :::
 
+## 다른 배포판의 자동 설치 방식
+
+preseed는 Debian 설치기(d-i)의 방식이고, 배포판마다 설치기가 다르니 자동 설치 방식도 다릅니다. 이름은 달라도 "설치기가 물어볼
+질문의 답을 미리 파일로 주고, 부팅 명령줄로 그 파일 위치를 알려 준다"는 구조는 거의 같습니다.
+
+| 배포판 | 설치기 | 자동 설치 파일 | 넘기는 방법 |
+|---|---|---|---|
+| Debian | debian-installer | `preseed.cfg` (debconf 형식) | `auto url=…` 또는 initrd에 포함 |
+| Ubuntu Server 20.04 이후 | Subiquity | `user-data`의 `autoinstall:` (YAML) | `autoinstall ds=nocloud…` |
+| RHEL, Fedora, Rocky | Anaconda | Kickstart (`ks.cfg`) | `inst.ks=…` |
+| openSUSE, SLES | YaST | AutoYaST 프로필 (XML) | `autoyast=…` |
+
+preseed가 다른 방식들과 가장 다른 점은 형식이 설치기 내부의 debconf 질문을 그대로 드러낸다는 것입니다. 그래서 질문 이름만 알면
+설치기의 거의 모든 동작을 바꿀 수 있지만, 반대로 이름을 하나만 틀려도 아무 오류 없이 무시되고 설치가 그 질문에서 멈추게 됩니다.
+YAML 기반의 autoinstall이나 Kickstart는 정해진 문법이 있어서 틀린 키를 비교적 일찍 알려 주는 편이고, 그 대신 설치기 내부를 그만큼
+자유롭게 건드리지는 못합니다.
+
+Packer는 이 모든 방식에서 같은 패턴으로 쓸 수 있습니다. `http_content`로 파일을 서빙하고 `boot_command`로 부팅 명령줄에 그 주소를
+넣는 것인데, 다음 글에서 Debian 기준으로 그 과정을 다룹니다.
+
 ## QEMU에서 돌려 본 결과
 
 이 환경에는 VirtualBox도 KVM도 없어서, 다음 글의 템플릿에서 빌더만 Packer의 QEMU 빌더로 바꿔 같은 preseed로 설치해 봤습니다.

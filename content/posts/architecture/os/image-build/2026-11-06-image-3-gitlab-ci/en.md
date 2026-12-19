@@ -320,6 +320,23 @@ Activated: rootfs.0 (A)
 A slot that never runs mark-good keeps `B_TRY=1`, and the selector skips it on the next boot. The device is back on
 slot A with 1.0.0, and RAUC reports B as bad. Nobody had to do anything for that to happen.
 
+## Running the pipeline for a long time
+
+A pipeline that works for its first few runs eventually starts failing for other reasons, mostly because of what image building
+is: it takes tens of minutes, produces large files, and with a shell executor the runner machine's state carries over between
+jobs.
+
+- Job timeout: GitLab's default job timeout is one hour, so a build whose install and export come close to that will sometimes end
+  in a timeout. Set `timeout: 2h` on the job, and make sure the runner's maximum is at least that.
+- Retrying transient failures: failures unrelated to the code, such as runner problems, only need one automatic retry with
+  `retry: { max: 1, when: [runner_system_failure, stuck_or_timeout_failure] }`. Retrying every failure would hide real errors too,
+  so keep the conditions narrow.
+- Leftover VMs and disks: a build that fails halfway can leave a VM or disk file in VirtualBox, and with a shell executor that turns
+  into a name clash on the next build. Checking `VBoxManage list vms` for this build's VM in `after_script` and removing it keeps
+  things clean.
+- Runner disk space: OVAs and rootfs images add several GB per build, so beyond the artifacts' `expire_in`, a periodic job that
+  cleans the runner's working directories and `packer_cache` is worth having.
+
 ## Summary
 
 The flow built over the three parts:

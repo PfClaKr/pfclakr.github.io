@@ -200,6 +200,36 @@ WantedBy=multi-user.target
 If `robot-healthcheck` fails, `mark-good` never runs; combined with a hardware watchdog for the hang
 cases, the bootloader eventually falls back to the previous slot on its own.
 
+## Refining the install with hooks
+
+When writing the image into the slot as it is is not enough, a bundle can carry a hook script. The manifest says at which points
+it runs, and RAUC calls the script at each point with the point's name as its first argument.
+
+```ini
+[hooks]
+filename=hook.sh
+hooks=install-check
+
+[image.rootfs]
+filename=rootfs.ext4
+hooks=post-install
+```
+
+| Hook | When it runs | Typical use |
+|---|---|---|
+| `install-check` | Before the installation starts | Extra checks that this device may take the bundle (a non-zero exit refuses it) |
+| `slot-pre-install` | Just before the slot is written | Preparation needed before writing |
+| `slot-post-install` | Just after the slot is written, with the new slot mounted | Adjusting files in the new slot for this device |
+| `slot-install` | Instead of the default write | Writing to unusual storage directly |
+
+The script works from environment variables such as `RAUC_MF_VERSION` (the bundle version), `RAUC_SYSTEM_COMPATIBLE` (the device's
+compatible string) and `RAUC_SLOT_MOUNT_POINT` (where the new slot is mounted during post-install). An `install-check` hook can,
+for example, compare the bundle version with the running one to refuse downgrades, and a `slot-post-install` hook can write
+device-specific values into the new slot.
+
+Once hooks come in, though, the property that "every device on the same version has bit-identical slots" starts to erode. It is
+better to keep device-specific values on the data partition and to use hooks only when really needed, and keep them short.
+
 ## Things that matter once there is a fleet
 
 - Keys. Keep separate development and release certificates, with the release key offline or in an

@@ -298,6 +298,27 @@ depuis 23.04) et les installations automatiques utilisent autoinstall (un fichie
 cloud-init). preseed ne fonctionne pas sur les Ubuntu récentes.
 :::
 
+## L'installation automatique dans les autres distributions
+
+Le preseed est le mécanisme de l'installateur Debian (d-i). Chaque distribution a son propre installateur, donc son propre format
+d'automatisation, mais la structure est presque toujours la même : donner à l'installateur les réponses à ses questions dans un
+fichier, et lui indiquer où trouver ce fichier sur la ligne de commande de démarrage.
+
+| Distribution | Installateur | Fichier de réponses | Comment le passer |
+|---|---|---|---|
+| Debian | debian-installer | `preseed.cfg` (format debconf) | `auto url=…` ou dans l'initrd |
+| Ubuntu Server 20.04 et après | Subiquity | `autoinstall:` dans `user-data` (YAML) | `autoinstall ds=nocloud…` |
+| RHEL, Fedora, Rocky | Anaconda | Kickstart (`ks.cfg`) | `inst.ks=…` |
+| openSUSE, SLES | YaST | Profil AutoYaST (XML) | `autoyast=…` |
+
+Ce qui distingue le preseed, c'est que son format expose directement les questions debconf internes de l'installateur. Connaître
+le nom d'une question permet de changer presque tout ce que fait l'installateur, mais un seul nom erroné est ignoré sans erreur et
+l'installation s'arrête sur cette question. L'autoinstall en YAML et Kickstart ont une syntaxe définie et signalent plutôt plus tôt
+une clé erronée, au prix d'une liberté moindre pour toucher aux entrailles de l'installateur.
+
+Packer s'utilise de la même façon avec tous : servir le fichier avec `http_content` et mettre son adresse sur la ligne de commande
+avec `boot_command`. L'article suivant détaille cela pour Debian.
+
 ## Essai dans QEMU
 
 Cet environnement n'a ni VirtualBox ni KVM : l'installation a donc tourné avec le modèle de l'article

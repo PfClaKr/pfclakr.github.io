@@ -158,6 +158,30 @@ services can be pointed at `/var` or `/data` for their mutable state, configurat
 shipped base plus a drop-in directory on the data partition, and runtime-generated files belong in
 `/run`. The fewer files the overlay has to carry, the smaller the allow-list and the trap.
 
+## Inspecting the upper layer
+
+With more devices you often need to answer "what has changed in this robot's `/etc` since it left the factory". The upper layer
+holds only the changes, so that is where to look, and the file type tells you what each entry means.
+
+```bash
+cd /data/overlay/etc/upper
+find . -type f                     # files created or modified
+find . -type c                     # whiteouts: files deleted from lower (char device 0,0)
+getfattr -R -d -m trusted.overlay . 2>/dev/null   # opaque directories (needs root)
+```
+
+To see how much an upper file actually differs from lower, you need to look at lower directly. The overlay on `/etc` hides it, but
+a non-recursive bind mount of the root somewhere else shows the slot's original `/etc` underneath.
+
+```bash
+mkdir -p /mnt/slot && mount --bind / /mnt/slot      # --bind, not --rbind
+diff -ru /mnt/slot/etc /etc | less                  # factory state versus now
+umount /mnt/slot
+```
+
+Reporting that list to the management server from the health check or a periodic job lets you find, before an update, the devices
+where new settings will "not apply": they are exactly the ones with a file of the same name left in upper.
+
 ## Volatile overlays
 
 Not everything should persist. An overlay whose upper is on `tmpfs` gives a directory that is writable

@@ -147,6 +147,31 @@ done
    `/data`에 두도록 설정할 수 있고, 설정은 배포되는 기본 파일과 데이터 파티션의 drop-in 디렉터리로 나눌 수 있으며, 실행 중에
    생성되는 파일은 `/run`에 두면 됩니다. overlay가 실어 나르는 파일이 적을수록 목록도 함정도 작아집니다.
 
+## upper 레이어 점검하기
+
+장비가 많아지면 "이 로봇의 `/etc`는 출고 상태에서 무엇이 바뀌었나"를 확인할 일이 자주 생깁니다. upper 레이어에는 바뀐 것만
+들어 있으니 그 내용을 보면 되는데, 파일 종류에 따라 의미가 다릅니다.
+
+```bash
+cd /data/overlay/etc/upper
+find . -type f                     # 새로 만들었거나 수정한 파일
+find . -type c                     # whiteout: lower에서 지운 파일 (문자 장치 0,0)
+getfattr -R -d -m trusted.overlay . 2>/dev/null   # opaque 디렉터리 (root 권한 필요)
+```
+
+upper에 있는 파일이 lower와 실제로 얼마나 다른지 보고 싶을 때는, lower를 직접 볼 수 있어야 합니다. `/etc`에는 overlay가 덮여
+있어서 lower가 가려져 있지만, 루트를 재귀하지 않는 bind 마운트로 다른 곳에 한 번 더 마운트하면 그 아래에 있는 슬롯의 원래
+`/etc`가 보입니다.
+
+```bash
+mkdir -p /mnt/slot && mount --bind / /mnt/slot      # --rbind가 아니라 --bind
+diff -ru /mnt/slot/etc /etc | less                  # 출고 상태와 지금의 차이
+umount /mnt/slot
+```
+
+이 목록을 헬스 체크나 정기 점검에서 관리 서버로 보고해 두면, 업데이트 후에 설정이 "적용되지 않는" 장비를 미리 찾을 수 있습니다.
+upper에 같은 이름의 파일이 남아 있는 장비가 바로 그 후보이기 때문입니다.
+
 ## 휘발성 overlay
 
 모든 것이 남아야 하는 건 아닙니다. upper를 `tmpfs`에 두면 실행 중에는 쓸 수 있고 부팅할 때마다 초기화되는 디렉터리가 되는데,

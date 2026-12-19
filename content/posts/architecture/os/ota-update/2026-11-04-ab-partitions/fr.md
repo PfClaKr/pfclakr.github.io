@@ -103,6 +103,43 @@ Deux détails font toute la différence :
   le produit a besoin (il joint le serveur de flotte, les capteurs répondent, le processus principal
   tient quelques minutes).
 
+## Une mise à jour du début à la fin
+
+En mettant les éléments vus jusqu'ici dans l'ordre d'une seule mise à jour, on obtient le tableau ci-dessous, avec l'état dans
+lequel l'appareil reste si chaque étape échoue. La propriété clé de l'A/B, c'est que quelle que soit l'étape interrompue, le
+résultat par défaut est « l'ancien système continue de tourner ».
+
+| Étape | Ce qui se passe | Si elle échoue |
+|---|---|---|
+| 1. Récupérer | Télécharger le fichier depuis le serveur de gestion ou une clé USB | Rien ne se passe, nouvel essai plus tard |
+| 2. Vérifier la signature | Contrôler que le fichier est signé avec ma clé | Installation refusée, ancien slot intact |
+| 3. Écrire | Écrire l'image dans le slot inactif | Seul le slot inactif est abîmé, ancien slot intact |
+| 4. Vérifier l'écriture | Relire le slot et comparer les empreintes | Pas de bascule |
+| 5. Basculer | Pointer l'état du bootloader vers le nouveau slot, remettre le compteur | Le bootloader démarre l'un ou l'autre état |
+| 6. Redémarrer et vérifier la santé | Démarrer le nouveau slot, contrôler les services | Le compteur s'épuise et l'appareil revient en arrière |
+| 7. Mark good et rapport | Valider le nouveau slot, envoyer le résultat au serveur | Nouvelle vérification au démarrage suivant |
+
+L'étape 5 est le seul moment délicat. L'état du bootloader ne fait en général que quelques dizaines d'octets, donc son écriture
+est très courte, et des mécanismes comme l'environnement redondant d'U-Boot ou le `grubenv` de taille fixe de GRUB garantissent
+qu'une copie survit même si cette courte écriture est interrompue.
+
+## Dimensionner les partitions
+
+Mieux vaut partir du principe que la table de partitions d'un appareil déployé ne changera jamais. Repartitionner n'est pas
+atomique, et le faire reviendrait à abandonner exactement la sécurité que l'A/B devait apporter. D'où l'importance de prévoir des
+slots généreux dès la conception.
+
+- Taille des slots : ne pas dimensionner pour l'image actuelle seulement. Il faut de la place pour les paquets, noyaux et firmwares
+  qui s'ajouteront dans les années à venir ; 1,5 à 2 fois la taille actuelle est un choix courant.
+- Partition de données : lui donner le reste de l'espace, et limiter la rotation des journaux pour que des logs pleins n'arrêtent
+  pas le système.
+- Trouver les slots : les noms de périphériques (`/dev/mmcblk0p2`) peuvent changer avec la configuration matérielle, il vaut donc
+  mieux désigner les slots par nom de partition GPT (`PARTLABEL=rootfs_A`) ou par UUID.
+
+L'usure du stockage mérite aussi un petit calcul. Chaque mise à jour réécrit un slot entier, mais avec une mise à jour toutes les
+quelques semaines, ce volume reste faible face à l'écriture totale qu'une eMMC peut supporter ; les écritures continues des
+journaux et des bases de données sur la partition de données comptent souvent davantage pour sa durée de vie.
+
 ## Garder les données hors des slots
 
 Les slots ne doivent contenir que ce que la mise à jour livre, et être montés en lecture seule.

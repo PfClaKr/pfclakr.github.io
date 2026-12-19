@@ -286,6 +286,27 @@ and unattended installs use autoinstall (a YAML file in cloud-init format). Pres
 current Ubuntu.
 :::
 
+## How other distributions automate installs
+
+preseeding is the Debian installer's (d-i) mechanism. Each distribution has its own installer, so the automation format differs
+too, but the structure is nearly the same everywhere: hand the installer the answers to its questions in a file, and tell it where
+that file is on the boot command line.
+
+| Distribution | Installer | Answer file | How it is passed |
+|---|---|---|---|
+| Debian | debian-installer | `preseed.cfg` (debconf format) | `auto url=…` or inside the initrd |
+| Ubuntu Server 20.04 and later | Subiquity | `autoinstall:` in `user-data` (YAML) | `autoinstall ds=nocloud…` |
+| RHEL, Fedora, Rocky | Anaconda | Kickstart (`ks.cfg`) | `inst.ks=…` |
+| openSUSE, SLES | YaST | AutoYaST profile (XML) | `autoyast=…` |
+
+What sets preseeding apart is that its format exposes the installer's internal debconf questions directly. Knowing a question's
+name lets you change almost anything the installer does, but getting one name wrong is silently ignored and the install stops at
+that question. YAML-based autoinstall and Kickstart have a defined syntax and tend to report a wrong key earlier, at the price of
+less freedom to reach into the installer's internals.
+
+Packer works the same way with all of them: serve the file with `http_content` and put its address on the boot command line with
+`boot_command`. The next post walks through that for Debian.
+
 ## Running it in QEMU
 
 There is no VirtualBox or KVM in this environment, so the install ran with the next post's template, with only

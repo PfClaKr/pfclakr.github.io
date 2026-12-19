@@ -545,6 +545,27 @@ resize2fs -M /data/rootfs.ext4
 Le provisionneur `file` la télécharge ensuite, et la dernière étape en ligne la supprime puis lance `fstrim` pour
 rendre les blocs vides : aucune trace d'un fichier image de 1 Go ne reste dans l'OVA.
 
+## Quand une construction échoue
+
+Une construction Packer est une longue chaîne d'installateur, de VirtualBox, de SSH et de scripts shell, donc le premier travail est
+de trouver où elle s'est arrêtée. Les outils habituels :
+
+| Option | Quand l'utiliser |
+|---|---|
+| `PACKER_LOG=1 packer build …` | Pour un journal détaillé de chaque étape ; `PACKER_LOG_PATH` l'enregistre dans un fichier |
+| `packer build -on-error=abort` | Pour garder la VM en échec et s'y connecter |
+| `packer build -debug` | Pour que Packer s'arrête à chaque étape et attende Entrée ; il laisse aussi la clé SSH dans le répertoire courant |
+| `headless = false` | Pour regarder l'écran de l'installateur et vérifier que `boot_command` est bien saisi |
+
+L'échec le plus courant est « timeout waiting for SSH », et c'est rarement un problème de Packer : cela veut presque toujours dire
+que l'installation est bloquée quelque part. Une question preseed mal nommée qui laisse l'installateur attendre à l'écran, une
+installation terminée sans serveur SSH, ou un mot de passe différent de celui de la configuration Packer expliquent la plupart des
+cas, donc regarder l'écran une fois avec `headless = false` est la vérification la plus rapide.
+
+L'ISO est téléchargée une fois et conservée avec sa somme de contrôle dans le répertoire `packer_cache`, et les constructions
+suivantes ne la retéléchargent pas. Quand chaque construction part d'un répertoire de travail neuf, comme en CI, fixer
+`PACKER_CACHE_DIR` sur un chemin stable évite de télécharger plusieurs centaines de Mo à chaque fois.
+
 ## Résultats
 
 Cet environnement n'a pas VirtualBox : le vrai modèle a été vérifié avec `packer init`, `packer fmt -check` et

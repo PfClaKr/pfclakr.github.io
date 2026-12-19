@@ -99,6 +99,40 @@ Two details make or break this:
   services that matter are up, and verifies what the product needs (it can talk to the fleet server,
   sensors answer, the main process stays up for a few minutes).
 
+## One update from start to finish
+
+Putting the pieces so far in the order of a single update gives the table below, with where the device is left if each step
+fails. The key property of A/B is that whichever step is interrupted, the default outcome is "keep running the old system".
+
+| Step | What happens | If it fails here |
+|---|---|---|
+| 1. Fetch | Get the update file from the management server or a USB stick | Nothing happens, try again later |
+| 2. Verify signature | Check that the file is signed with my key | Install refused, old slot untouched |
+| 3. Write | Write the image to the inactive slot | Only the inactive slot is damaged, old slot untouched |
+| 4. Verify what was written | Read the slot back and compare hashes | No switch |
+| 5. Switch | Point the bootloader state at the new slot, reset the counter | The bootloader boots one state or the other |
+| 6. Reboot and health check | Boot the new slot, check the services | The counter runs down and the device rolls back |
+| 7. Mark good and report | Confirm the new slot, send the result to the server | Health check again on the next boot |
+
+Step 5 is the only delicate moment. The bootloader state is usually a few dozen bytes, so writing it takes very little time, and
+designs such as U-Boot's redundant environment or GRUB's fixed-size `grubenv` make sure one copy survives even if that short write
+is interrupted.
+
+## Sizing the partitions
+
+It is best to assume that a deployed device's partition table can never change. Repartitioning is not atomic, so doing it would
+give up exactly the safety A/B was built for. That makes generous slot sizes at design time important.
+
+- Slot size: do not size for today's image only. Leave room for the packages, kernels and firmware files that will be added over
+  the next years; 1.5 to 2 times the current size is a common choice.
+- Data partition: give it the rest of the space, and cap log rotation so that full logs do not stop the system.
+- Finding the slots: device names (`/dev/mmcblk0p2`) can change with the hardware configuration, so refer to slots by GPT partition
+  name (`PARTLABEL=rootfs_A`) or UUID.
+
+Storage wear is worth a quick calculation too. Every update rewrites a whole slot, but with updates every few weeks that volume is
+small compared with the total writes an eMMC can endure; the constant log and database writes on the data partition often matter
+more for its lifetime.
+
 ## Keeping data out of the slots
 
 The slots should contain only what the update ships, and be mounted read-only. That has several

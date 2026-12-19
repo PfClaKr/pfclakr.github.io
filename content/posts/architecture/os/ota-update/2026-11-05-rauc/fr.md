@@ -203,6 +203,37 @@ WantedBy=multi-user.target
 Si `robot-healthcheck` échoue, `mark-good` ne s'exécute jamais ; avec un watchdog matériel pour les cas
 de blocage, le bootloader finit par revenir tout seul au slot précédent.
 
+## Affiner l'installation avec des hooks
+
+Quand écrire l'image telle quelle dans le slot ne suffit pas, un bundle peut contenir un script de hook. Le manifeste indique à
+quels moments il s'exécute, et RAUC appelle le script à chacun d'eux avec le nom du moment en premier argument.
+
+```ini
+[hooks]
+filename=hook.sh
+hooks=install-check
+
+[image.rootfs]
+filename=rootfs.ext4
+hooks=post-install
+```
+
+| Hook | Quand il s'exécute | Usage courant |
+|---|---|---|
+| `install-check` | Avant le début de l'installation | Vérifier en plus que l'appareil peut recevoir le bundle (un code de sortie non nul le refuse) |
+| `slot-pre-install` | Juste avant l'écriture du slot | Préparation nécessaire avant l'écriture |
+| `slot-post-install` | Juste après l'écriture, avec le nouveau slot monté | Adapter des fichiers du nouveau slot à l'appareil |
+| `slot-install` | À la place de l'écriture par défaut | Écrire directement sur un stockage particulier |
+
+Le script s'appuie sur des variables d'environnement comme `RAUC_MF_VERSION` (la version du bundle), `RAUC_SYSTEM_COMPATIBLE` (la
+chaîne compatible de l'appareil) et `RAUC_SLOT_MOUNT_POINT` (le point de montage du nouveau slot pendant le post-install). Un hook
+`install-check` peut par exemple comparer la version du bundle à celle en cours pour refuser les retours en arrière, et un hook
+`slot-post-install` peut écrire des valeurs propres à l'appareil dans le nouveau slot.
+
+Mais dès qu'on utilise des hooks, la propriété « tous les appareils d'une même version ont des slots identiques au bit près »
+commence à s'effriter. Mieux vaut garder les valeurs propres à chaque appareil sur la partition de données et réserver les hooks aux
+cas vraiment nécessaires, en les gardant courts.
+
 ## Ce qui compte une fois qu'il y a une flotte
 
 - Les clés. Séparez les certificats de développement et de production, avec la clé de production
