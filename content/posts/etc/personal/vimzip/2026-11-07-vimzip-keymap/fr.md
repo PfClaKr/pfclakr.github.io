@@ -9,11 +9,11 @@ Voici toutes les touches que [vimzip](/fr/posts/etc/personal/vimzip/vimzip/) ajo
 première page de l'aide de vimzip, `Space ?` (ou `F1`), pour que les deux disent toujours la même chose.
 Quelques règles couvrent l'essentiel :
 
-- **`Space` est la touche leader**, et les touches sont groupées sous elle par thème : `f` chercher, `g` git,
+- `Space` est la touche leader, et les touches sont groupées sous elle par thème : `f` chercher, `g` git,
   `c` code, `t` terminal, `d` débogage. Maintenez `Space` un instant et un menu montre ce qui peut suivre.
-- **Toutes les listes prennent les mêmes touches** : `Enter` ouvre, `Ctrl+v` à côté, `Ctrl+x` en dessous,
+- Toutes les listes prennent les mêmes touches : `Enter` ouvre, `Ctrl+v` à côté, `Ctrl+x` en dessous,
   `q` ferme.
-- **Les touches de Vim marchent toutes.** Elles sont sur la deuxième page de `Space ?`, et les commandes `:`
+- Les touches de Vim marchent toutes. Elles sont sur la deuxième page de `Space ?`, et les commandes `:`
   sur la troisième.
 
 Le [journal de vimzip](/fr/posts/etc/personal/vimzip/vimzip-log/log-1-vscode-look/) présente les fonctions derrière ces touches.

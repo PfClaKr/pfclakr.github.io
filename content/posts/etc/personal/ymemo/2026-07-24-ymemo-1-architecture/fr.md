@@ -16,11 +16,11 @@ entre dans le chiffrement et la fusion des modifications de plusieurs appareils.
 
 ## Quatre principes
 
-- **Local d'abord.** Chaque appareil a le coffre entier sur son disque. Ouvrir une note n'attend jamais le
+- Local d'abord. Chaque appareil a le coffre entier sur son disque. Ouvrir une note n'attend jamais le
   réseau.
-- **Pair à pair.** Les appareils se trouvent et se copient les modifications directement.
-- **Chiffrement de bout en bout.** Tout ce qui quitte un appareil est chiffré.
-- **Fusionner, pas écraser.** Deux appareils qui ont changé quelque chose en même temps gardent les deux
+- Pair à pair. Les appareils se trouvent et se copient les modifications directement.
+- Chiffrement de bout en bout. Tout ce qui quitte un appareil est chiffré.
+- Fusionner, pas écraser. Deux appareils qui ont changé quelque chose en même temps gardent les deux
   changements, pas l'un des deux.
 
 ## Les pièces
@@ -82,8 +82,8 @@ déjà chiffrés, et comme chaque fichier ne grandit que par un bout, il n'a jam
 Deux appareils se synchronisent dès que chacun connaît l'identifiant Syncthing de l'autre, une chaîne de
 56 caractères que personne ne veut taper. Il y a deux façons de l'échanger :
 
-- **Un QR code** : l'appareil affiche `YMEMO1:` suivi de son identifiant, en QR code ou en texte à coller.
-- **Un code à six chiffres sur le réseau local** : chaque appareil affiche un code qui change toutes les
+- Un QR code : l'appareil affiche `YMEMO1:` suivi de son identifiant, en QR code ou en texte à coller.
+- Un code à six chiffres sur le réseau local : chaque appareil affiche un code qui change toutes les
   minutes. Taper le code de l'autre appareil diffuse une demande en UDP sur le réseau local ; l'appareil à qui
   appartient le code répond, et chacun apprend l'identifiant de l'autre.
 

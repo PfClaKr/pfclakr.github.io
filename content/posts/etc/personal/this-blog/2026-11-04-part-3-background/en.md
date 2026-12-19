@@ -42,17 +42,17 @@ isn't counted as the layout shifting.
 
 ## Three simulations
 
-**ripple** is the wave equation on two buffers. Each cell becomes the average of its four neighbors
+ripple is the wave equation on two buffers. Each cell becomes the average of its four neighbors
 times two, minus its own previous value, damped by 0.965 so waves fade. The pointer adds height under it
 (more on a click), a random drop falls now and then, and the height picks a character from
 `" .:-=+*oO#@"`.
 
-**life** is Conway's game of life on a board that wraps around its edges. Moving the pointer draws live
+life is Conway's game of life on a board that wraps around its edges. Moving the pointer draws live
 cells and a click drops a glider. Cells count their age, so young ones show as `o` and older ones as `#`,
 and dead cells leave a trace (`:` then `.`) for a few generations. A generation runs every fifth frame,
 and when the board gets too quiet a small random patch is seeded again.
 
-**field** is a quiver plot. Four charges drift and bounce around the grid, and every third column of
+field is a quiver plot. Four charges drift and bounce around the grid, and every third column of
 every second row shows the direction of their combined field as `-`, `|`, `/` or `\`, or a dot where it's
 weak. The pointer adds a vortex that bends the arrows around it, and a click reverses its spin. Since a
 character cell is taller than it is wide, the vertical distances are scaled by the cell's aspect ratio so

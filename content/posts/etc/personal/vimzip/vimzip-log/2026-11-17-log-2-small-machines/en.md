@@ -29,7 +29,7 @@ if l =~# '^\d\+$' && str2float(l) < 1.0e15   " a real limit, not 'max' or v1's "
 ```
 
 Two things follow from those numbers. `rg` gets as many threads as the CPUs vimzip may use, not every
-core of the host. And under 2 CPUs or 1 GB free, vimzip runs **light**: line blame starts off (`Space gb`
+core of the host. And under 2 CPUs or 1 GB free, vimzip runs light: line blame starts off (`Space gb`
 turns it on), files are checked on save rather than also on open, the git marks refresh less often, the
 completion word list is built the first time it's used, clangd runs without its background index, and
 under 1 GB free the language servers start off. `:VimzipInfo` shows what it found and chose, and
@@ -49,19 +49,19 @@ be traced back to their file, so they only age out.
 
 Some things are only slow on real projects, so vimzip watches for them:
 
-- **A 6 MB line.** In minified or generated files (one line of JSON, a bundled `.js`), word wrap and the
+- A 6 MB line. In minified or generated files (one line of JSON, a bundled `.js`), word wrap and the
   bracket match would walk the whole line on every redraw, and every key would take seconds. vimzip turns
   both off in such files.
-- **Many symbols.** The outline asks ctags for the file's symbols, and a file with thousands of them takes
+- Many symbols. The outline asks ctags for the file's symbols, and a file with thousands of them takes
   seconds each time. The outline shows at most 1,000, and none for files over 3 MB, which ctags alone takes
   seconds to read.
-- **Reopening a big session.** gitgutter diffs every listed buffer when it starts, including a restored
+- Reopening a big session. gitgutter diffs every listed buffer when it starts, including a restored
   session's files that aren't loaded yet. Those read as empty, so each diff would be the whole file, and
   30 big files would hold vim for 4 seconds. vimzip diffs only the visible ones, and the rest when they're
   shown.
-- **A big commit.** `git show --stat` diffs every file, which takes 12 seconds on a commit that imports
+- A big commit. `git show --stat` diffs every file, which takes 12 seconds on a commit that imports
   190,000 files. The commit popup (`Space gc`) lists only the first files.
-- **A held arrow key.** Beside the file tree, Vim scrolls one line by redrawing the whole window, five
+- A held arrow key. Beside the file tree, Vim scrolls one line by redrawing the whole window, five
   times the output of a plain scroll, and the terminal falls behind while a key is held. vimzip asks
   whether the terminal supports left/right margins, so it can scroll only the editor's columns.
 

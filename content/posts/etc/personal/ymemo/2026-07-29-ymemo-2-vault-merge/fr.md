@@ -88,10 +88,10 @@ Syncthing, voyant deux `vault.json` différents, en garde un et renomme l'autre 
 
 Deux choses l'empêchent et le réparent :
 
-- **Le premier écran demande.** Tant qu'aucun `vault.json` n'existe, l'écran de verrouillage propose deux choix
+- Le premier écran demande. Tant qu'aucun `vault.json` n'existe, l'écran de verrouillage propose deux choix
   explicites : créer un nouveau coffre, ou se connecter à un appareil existant. Choisir de se connecter interdit de
   créer quoi que ce soit avant l'arrivée du coffre.
-- **Ouvrir un coffre répare un journal divergent.** Si le journal de cet appareil ne se déchiffre pas avec la clé
+- Ouvrir un coffre répare un journal divergent. Si le journal de cet appareil ne se déchiffre pas avec la clé
   dérivée du `vault.json` restant, le coffre cherche le sel dans les copies de conflit de Syncthing, dérive
   l'ancienne clé avec le même mot de passe, et rechiffre le journal de l'appareil avec la bonne clé. Des appareils
   qui ont déjà divergé se retrouvent au déverrouillage suivant.

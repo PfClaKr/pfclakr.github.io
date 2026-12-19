@@ -15,19 +15,19 @@ Chaque enregistrement d'un journal est une longueur suivie d'autant d'octets chi
 ([partie 2](/fr/posts/etc/personal/ymemo/ymemo-2-vault-merge/)). Trois choses peuvent mal tourner, et chacune demande
 une réponse différente.
 
-**Une fin déchirée.** L'application est tuée pendant l'écriture d'un enregistrement, et le fichier s'arrête au milieu.
+Une fin déchirée. L'application est tuée pendant l'écriture d'un enregistrement, et le fichier s'arrête au milieu.
 Sur le journal de cet appareil, le demi-enregistrement est coupé à la prochaine ouverture du coffre : il n'a jamais été
 écrit, donc le retirer ne perd rien, et le prochain ajout repart sur une frontière propre. Sur le journal d'un autre
 appareil, la même chose signifie en général que Syncthing est en train de livrer le fichier, et ce journal n'est pas
 à nous : la lecture s'arrête au dernier enregistrement complet et reprend la suite plus tard.
 
-**Une suite de zéros.** Une coupure peut laisser un fichier dont la taille a grandi mais dont les données n'ont jamais
+Une suite de zéros. Une coupure peut laisser un fichier dont la taille a grandi mais dont les données n'ont jamais
 été écrites, et le système de fichiers renvoie des zéros. Des zéros se lisent comme une longueur nulle, qui ressemble
 à un enregistrement vide parfaitement délimité, et quand il échouait au déchiffrement il pouvait emporter toutes les
 notes du journal. Un enregistrement plus court que le plus petit que puisse écrire `append` (un nonce et une étiquette
 d'authentification autour d'un clair vide) n'est donc pas considéré comme un enregistrement.
 
-**Un enregistrement abîmé au milieu.** Quand la structure d'un enregistrement semble saine mais qu'il ne se déchiffre
+Un enregistrement abîmé au milieu. Quand la structure d'un enregistrement semble saine mais qu'il ne se déchiffre
 pas, le lecteur n'abandonne pas le journal. Il cherche le prochain endroit où un enregistrement commence vraiment et ne
 fait confiance qu'à celui qui se déchiffre : l'étiquette d'authentification rend un faux départ pratiquement
 impossible, et une longueur brouillée n'est jamais suivie aveuglément.
@@ -78,16 +78,16 @@ Une image glissée depuis un gestionnaire de fichiers sur une note en devient pa
 
 Le reste de ces semaines est allé à l'apparence de l'application, sur les deux plateformes à la fois :
 
-- **Pretendard** sur le bureau et le téléphone, pour que le coréen et le latin partagent une même police bien dessinée
+- Pretendard sur le bureau et le téléphone, pour que le coréen et le latin partagent une même police bien dessinée
   plutôt que le repli choisi par chaque système.
-- **Une nouvelle icône**, deux notes autocollantes or et bleue, dessinée une fois à partir d'un seul jeu de
+- Une nouvelle icône, deux notes autocollantes or et bleue, dessinée une fois à partir d'un seul jeu de
   coordonnées et utilisée par la zone de notification, les fenêtres, les installateurs et le lanceur.
-- **Le mode sombre**, qui suit le système, les notes gardant la couleur de leur papier au lieu d'être inversées.
-- **L'or** pour les actions principales, des interrupteurs pour les réglages oui/non, les boutons principaux à droite
+- Le mode sombre, qui suit le système, les notes gardant la couleur de leur papier au lieu d'être inversées.
+- L'or pour les actions principales, des interrupteurs pour les réglages oui/non, les boutons principaux à droite
   partout, et un premier écran qui accueille au lieu d'interroger.
-- **La liste** montre un aperçu de chaque note et son heure, et **la recherche** montre le passage qui correspond,
+- La liste montre un aperçu de chaque note et son heure, et la recherche montre le passage qui correspond,
   commençant sur un mot et sans les clôtures de code.
-- **Le bureau dit si la synchro atteint quelqu'un**, ou qu'elle est coupée ; un nouveau mot de passe demande huit
+- Le bureau dit si la synchro atteint quelqu'un, ou qu'elle est coupée ; un nouveau mot de passe demande huit
   caractères ; une note peut se supprimer depuis elle-même.
 
 ## Sortir les notes, et en faire entrer

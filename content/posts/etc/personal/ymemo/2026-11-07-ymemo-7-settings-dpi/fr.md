@@ -29,8 +29,8 @@ Sur un écran à 150 %, une note fermée à 300×220 peut revenir à 450×330, p
 redémarrage, déverrouillage ou réouverture. La cause est une confusion d'unités qui n'apparaît qu'à une échelle autre
 que 100 %.
 
-La **position** d'une fenêtre ne se donne qu'en pixels physiques, l'unité dans laquelle les écrans sont décrits. La
-**taille** d'une nouvelle fenêtre, elle, se donne avant que la fenêtre existe, et tant que la couche de fenêtrage ne
+La position d'une fenêtre ne se donne qu'en pixels physiques, l'unité dans laquelle les écrans sont décrits. La
+taille d'une nouvelle fenêtre, elle, se donne avant que la fenêtre existe, et tant que la couche de fenêtrage ne
 l'a pas créée, Slint ne connaît aucun facteur d'échelle et lit toute taille à 1,0. Enregistrer la taille en pixels
 physiques et la restaurer comme taille logique la multiplie donc par l'échelle à chaque fois. Les tailles sont donc
 retenues en pixels logiques et les positions en pixels physiques, ce qui garde aussi une note de la même taille à lire
@@ -64,13 +64,13 @@ redimensionnement ne suit, parce qu'après un Bureau à distance il peut n'y en 
 
 Les deux concernent quelque chose qui finit plus tard qu'on ne l'a demandé.
 
-**Enregistrer pendant la frappe.** L'éditeur écrit une note de façon asynchrone. Considérer comme enregistré ce que
+Enregistrer pendant la frappe. L'éditeur écrit une note de façon asynchrone. Considérer comme enregistré ce que
 contient le champ *après* le retour de l'écriture marquerait comme enregistrées des lettres tapées pendant l'écriture
 sans qu'elles aient jamais été écrites ; chaque enregistrement suivant ne trouverait rien de changé, et ces lettres
 seraient perdues à la fermeture de l'application. Ce qui est considéré comme enregistré est donc ce qui a été pris avant
 le début de l'écriture.
 
-**Des résultats de recherche dans le désordre.** La liste se recharge depuis plusieurs endroits à la fois (la minuterie
+Des résultats de recherche dans le désordre. La liste se recharge depuis plusieurs endroits à la fois (la minuterie
 de fusion, la surveillance du journal, le rattrapage au retour, chaque frappe d'une recherche), et chaque rechargement
 est une série d'appels au cœur qui peuvent finir dans n'importe quel ordre. Un rechargement plus ancien et plus lent
 pourrait arriver en dernier, laissant à l'écran les résultats de « br » sous « bre ». Chaque rechargement porte donc un

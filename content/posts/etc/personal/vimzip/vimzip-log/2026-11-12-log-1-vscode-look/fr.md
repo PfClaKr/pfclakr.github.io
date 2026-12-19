@@ -17,7 +17,7 @@ VS Code : mode, branche et nombre d'erreurs et d'avertissements à gauche ; `Ln,
 encodage, fins de ligne et langage à droite. Elle existe en sept thèmes (`gray` par défaut, puis
 `vimgreen`, `vscode`, `gruvbox`, `nord`, `tokyonight`, `minimal`), et `:Theme nord` en essaie un.
 
-La difficulté, c'est que VS Code a **une seule** barre pour toute la fenêtre, et pas Vim. Neovim a
+La difficulté, c'est que VS Code a une seule barre pour toute la fenêtre, et pas Vim. Neovim a
 `laststatus=3` pour exactement ça ; Vim donne à chaque fenêtre sa propre ligne d'état. vimzip dessine donc
 une barre avec plusieurs : les lignes d'état le long du bord inférieur de l'écran travaillent ensemble. La
 plus à gauche dessine la moitié gauche de la barre, la plus à droite la moitié droite, et celles du milieu
@@ -53,8 +53,8 @@ sous l'arbre de fichiers. `Enter` sur l'un d'eux ouvre ce que le commit a chang�
 
 ## Toutes les touches, groupées par thème
 
-Les touches ajoutées par vimzip sont groupées sous `Space` par thème : **`f` chercher, `g` git, `c` code,
-`t` terminal, `d` débogage**. Là où Vim a déjà une touche pour quelque chose, vimzip l'utilise au lieu d'en
+Les touches ajoutées par vimzip sont groupées sous `Space` par thème : `f` chercher, `g` git, `c` code,
+`t` terminal, `d` débogage. Là où Vim a déjà une touche pour quelque chose, vimzip l'utilise au lieu d'en
 inventer une.
 
 `Space ?` ouvre une page avec toutes les touches. Elle se divise en deux, les touches ajoutées par vimzip

@@ -82,10 +82,10 @@ From then on, the two devices write logs the other can't decrypt, and Syncthing,
 
 Two things prevent and repair it:
 
-- **The first screen asks.** When no `vault.json` exists yet, the lock screen offers two explicit choices:
+- The first screen asks. When no `vault.json` exists yet, the lock screen offers two explicit choices:
   create a new vault, or connect to an existing device. Choosing to connect doesn't allow creating anything until
   the vault arrives.
-- **Opening a vault heals a divergent log.** If this device's own log doesn't decrypt with the key derived from
+- Opening a vault heals a divergent log. If this device's own log doesn't decrypt with the key derived from
   the surviving `vault.json`, the vault looks for the salt in Syncthing's conflict copies, derives the old key
   from the same password, and re-encrypts the device's log with the right key. Devices that already diverged
   come back together the next time they're unlocked.

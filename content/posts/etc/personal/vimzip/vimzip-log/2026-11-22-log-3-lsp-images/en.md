@@ -31,7 +31,7 @@ catches a single `Sample` passed where a `list[Sample]` is expected, and `Space 
 Opening `logo.png` in Vim normally gives a screen of binary. In vimzip, pictures and PDFs open like any
 file (from the tree, `Ctrl+p`, `:e`) in a read-only tab. Vim can't draw pixels, so a small Go program,
 `vimzip-view`, does the decoding. It fits the picture into the window's cells and prints each row as
-runs of **half blocks**: the `▀` character with its foreground set to the upper pixel and its background
+runs of half blocks: the `▀` character with its foreground set to the upper pixel and its background
 to the lower one, two square pixels per cell. Vim turns those runs into highlights and redraws the
 picture whenever the window changes size. A PDF opens as its text (through `pdftotext` when it's
 installed), so you can read, search and copy it. `o` hands the file to the system viewer.

@@ -15,19 +15,19 @@ Each record in a log is a length followed by that many bytes of ciphertext
 ([part 2](/posts/etc/personal/ymemo/ymemo-2-vault-merge/)). Three things can go wrong with that, and each needs a
 different answer.
 
-**A torn tail.** The app is killed in the middle of writing a record, and the file ends partway through it. On this
+A torn tail. The app is killed in the middle of writing a record, and the file ends partway through it. On this
 device's own log, the half record is cut off the next time the vault opens: it was never written, so nothing is lost
 by removing it, and the next append starts on a clean boundary. On another device's log, the same thing is usually
 Syncthing in the middle of delivering the file, and that log isn't ours to change, so reading just stops at the last
 whole record and picks up the rest next time.
 
-**A run of zeros.** A power cut can leave a file whose size has grown but whose data was never written, and the file
+A run of zeros. A power cut can leave a file whose size has grown but whose data was never written, and the file
 system hands back zeros. Zeros read as a length of 0, which looks like a perfectly framed empty record, and when it
 fails to decrypt it could take every note in the log down with it. So a record shorter than the
 smallest thing `append` can write (a nonce and an authentication tag around an empty plaintext) isn't treated as a
 record at all.
 
-**A damaged record in the middle.** When a record's framing looks sound but it won't decrypt, the reader doesn't give
+A damaged record in the middle. When a record's framing looks sound but it won't decrypt, the reader doesn't give
 up on the log. It looks for the next place a record really begins and only trusts one that decrypts: the
 authentication tag makes a false start practically impossible, and a garbled length is never followed blindly.
 
@@ -76,16 +76,16 @@ A picture dragged from a file manager onto a note becomes part of it the same wa
 
 The rest of these weeks went into how the app looks, on both platforms at once:
 
-- **Pretendard** on the desktop and the phone, so Korean and Latin text share one well-drawn face instead of whatever
+- Pretendard on the desktop and the phone, so Korean and Latin text share one well-drawn face instead of whatever
   fallback each system picks.
-- **A new icon**, two sticky notes in gold and blue, drawn once from one set of coordinates and used by the tray, the
+- A new icon, two sticky notes in gold and blue, drawn once from one set of coordinates and used by the tray, the
   windows, the installers and the launcher.
-- **Dark mode**, following the system, with notes kept on their own paper colour rather than inverted.
-- **Gold** for main actions, switches for on/off settings, main buttons on the right everywhere, and a first-run
+- Dark mode, following the system, with notes kept on their own paper colour rather than inverted.
+- Gold for main actions, switches for on/off settings, main buttons on the right everywhere, and a first-run
   screen that welcomes instead of interrogates.
-- **The list** shows a preview of each note and its time, and **search** shows the part of a note that matched, starting
+- The list shows a preview of each note and its time, and search shows the part of a note that matched, starting
   on a word and leaving out code fences.
-- **The desk says whether sync is reaching anyone**, or that it's switched off; a new password needs eight characters;
+- The desk says whether sync is reaching anyone, or that it's switched off; a new password needs eight characters;
   a note can be deleted from itself.
 
 ## Taking notes out, and in

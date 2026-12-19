@@ -5,9 +5,9 @@ tags = ["rust", "tools"]
 date = 2026-11-02T20:00:00
 +++
 
-This blog is a small static site generator written for it, plus a folder of Markdown. Nothing runs on a
-server: a build turns the folder into plain HTML, and GitHub Pages serves the files. This series goes
-through how it works, in three parts:
+This blog is a small static site generator I wrote for it, plus a folder of Markdown. Nothing runs on a
+server: a build turns the folder into plain HTML, and GitHub Pages serves the files. In this series I explain
+how it works, in three parts:
 
 1. from folders to HTML (this part)
 2. [three languages, search and feeds](/posts/etc/personal/this-blog/part-2-languages/)
@@ -78,7 +78,7 @@ footnotes, task lists, strikethrough, heading attributes and GitHub alerts turne
 a stream of events (start of a heading, some text, end of a heading...), and the generator rewrites some
 of them on the way to HTML.
 
-**Code blocks** are collected whole and handed to [`syntect`](https://github.com/trishume/syntect), with
+Code blocks are collected whole and handed to [`syntect`](https://github.com/trishume/syntect), with
 the extra grammars from `two-face` (TOML, TypeScript, Dockerfile...). It writes CSS classes, not colors:
 
 ```html
@@ -89,18 +89,18 @@ The build generates the matching stylesheet from two themes, One Half Light by d
 under `[data-theme="dark"]`, so switching the theme recolors the code without touching the HTML, and no
 JavaScript highlighter is loaded.
 
-**Headings** get an id from their text. The slug keeps letters of any script, so a Korean heading gets a
+Headings get an id from their text. The slug keeps letters of any script, so a Korean heading gets a
 Korean anchor (`러스트 소유권 이해하기` → `#러스트-소유권-이해하기`) and a French one keeps its accents.
 Repeated headings get `-1`, `-2`. Each heading gets a `#` link, and the `h2` and `h3` headings make the
 table of contents.
 
-**Images** with a relative path are rewritten to the post's asset folder and get `loading="lazy"`, so a
+Images with a relative path are rewritten to the post's asset folder and get `loading="lazy"`, so a
 picture sits next to the text that uses it and only downloads when it's scrolled to. The generator also
 reads the file's header (PNG, WebP, JPEG or GIF) and writes its `width` and `height`, so the browser keeps
 the right space for it and the text doesn't jump when it arrives. The screenshots are lossless WebP,
 about a third of the size of the same PNG.
 
-**Alerts** can be written GitHub's way or Docusaurus's way:
+Alerts can be written GitHub's way or Docusaurus's way:
 
 ```markdown
 > [!WARNING]
@@ -115,7 +115,7 @@ The `:::` blocks are expanded before parsing, line by line: only at the start of
 code fence, and they can nest. Both forms produce the same box, and without a title it says "Warning",
 "Attention" or "주의" depending on the post's language.
 
-**Mermaid** blocks are kept as text in a `<pre class="mermaid">`, and the page loads `mermaid.js` only if
+Mermaid blocks are kept as text in a `<pre class="mermaid">`, and the page loads `mermaid.js` only if
 it has one, and only once a diagram comes near the screen. On a phone, a left-to-right flowchart is often too wide for the column, so the script also
 draws it top-to-bottom and keeps whichever is narrower. It draws again when the theme changes.
 
@@ -123,10 +123,10 @@ draws it top-to-bottom and keeps whichever is narrower. It draws again when the 
 
 While the events go by, the generator also collects plain text:
 
-- the **first paragraph**, cut to 160 characters, which becomes the description when the front matter
+- the first paragraph, cut to 160 characters, which becomes the description when the front matter
   has none;
-- the **whole text** without code, for the search index;
-- a **word count**, which gives the reading time at 220 words a minute.
+- the whole text without code, for the search index;
+- a word count, which gives the reading time at 220 words a minute.
 
 So one pass over each file produces its HTML, its table of contents, its summary and its search text. The
 next part puts that into pages in three languages:

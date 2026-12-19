@@ -1,19 +1,20 @@
 +++
 title = "vimzip 단축키 전부, 스크린샷과 함께"
-description = "vimzip이 vim에 더한 모든 키를 Space ? 도움말 페이지와 똑같이 주제별로 정리하고, 검색·패널·타임라인·디버거 스크린샷을 붙였습니다. Space가 리더 키이고, vim 자체의 키는 모두 그대로 동작합니다."
+description = "vimzip이 vim에 더한 키를 Space ? 도움말 페이지와 똑같이 주제별로 정리하고, 검색, 패널, 타임라인, 디버거 스크린샷을 같이 붙였습니다. Space가 리더 키이고, vim 자체의 키는 모두 그대로 동작합니다."
 tags = ["vim", "linux", "tools", "cheatsheet"]
 updated = 2026-11-29
 +++
 
-[vimzip](/ko/posts/etc/personal/vimzip/vimzip/)이 vim에 더한 키를 11월 27일 기준으로 전부 모았습니다. vimzip 자체 도움말
-`Space ?`(또는 `F1`)의 첫 페이지와 똑같이 맞춰서, 둘은 항상 같은 내용입니다. 규칙 몇 가지만 알면 대부분 끝납니다.
+[vimzip](/ko/posts/etc/personal/vimzip/vimzip/)이 vim에 더한 키를 11월 27일 기준으로 전부 모아 봤습니다. vimzip 자체 도움말인
+`Space ?`(또는 `F1`)의 첫 페이지와 똑같이 맞춰 두었기 때문에 둘은 항상 같은 내용이고, 규칙 몇 가지만 알고 나면 대부분은
+금방 손에 익습니다.
 
-- **`Space`가 리더 키**이고, 키는 그 아래 주제별로 묶여 있습니다. `f` 찾기, `g` git, `c` 코드, `t` 터미널,
-  `d` 디버그. `Space`를 잠깐 누르고 있으면 뒤에 올 키 메뉴가 뜹니다.
-- **모든 목록이 같은 키를 받습니다.** `Enter`는 열기, `Ctrl+v`는 옆에, `Ctrl+x`는 아래에, `q`는 닫기.
-- **vim 자체의 키는 모두 동작합니다.** `Space ?`의 두 번째 페이지에 있고, `:` 명령은 세 번째 페이지에 있습니다.
+- `Space`가 리더 키이고, 그 아래에 키가 주제별로 묶여 있습니다. `f`는 찾기, `g`는 git, `c`는 코드, `t`는 터미널, `d`는
+  디버그이고, `Space`를 잠깐 누르고 있으면 뒤에 올 수 있는 키 메뉴가 뜹니다.
+- 모든 목록이 같은 키를 받습니다. `Enter`는 열기, `Ctrl+v`는 옆에 열기, `Ctrl+x`는 아래에 열기, `q`는 닫기입니다.
+- vim 자체의 키는 모두 그대로 동작합니다. 그 목록은 `Space ?`의 두 번째 페이지에, `:` 명령은 세 번째 페이지에 있습니다.
 
-이 키 뒤의 기능들은 [vimzip 개발 일지](/ko/posts/etc/personal/vimzip/vimzip-log/log-1-vscode-look/)에서 설명합니다.
+이 키들 뒤에 있는 기능들은 [vimzip 개발 일지](/ko/posts/etc/personal/vimzip/vimzip-log/log-1-vscode-look/)에서 자세히 설명했습니다.
 
 ![vim .: 트리, 에러와 줄 blame이 보이는 편집기, 오른쪽 끝의 git 표시](layout.webp)
 
@@ -201,6 +202,6 @@ updated = 2026-11-29
 
 ## 참고
 
-- `Ctrl+Shift+…`와 `Ctrl+Alt+…` 키는 터미널이 그대로 넘겨줄 때만 동작합니다. 키마다 옆에 `Space`로 시작하는 대안이
-  적혀 있습니다.
-- 설정은 마지막에 읽는 `~/.config/vimzip/vimrc`에 넣습니다. `install.sh`가 처음 고른 답을 거기에 써 둡니다.
+- `Ctrl+Shift+…`와 `Ctrl+Alt+…` 키는 터미널이 그대로 넘겨줄 때만 동작하기 때문에, 키마다 옆에 `Space`로 시작하는 대안을
+  적어 두었습니다.
+- 개인 설정은 마지막에 읽히는 `~/.config/vimzip/vimrc`에 넣으시면 되고, `install.sh`가 처음 설치할 때 고른 답도 거기에 써 둡니다.

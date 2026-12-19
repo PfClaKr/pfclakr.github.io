@@ -15,10 +15,10 @@ into the encryption and how two devices' edits merge.
 
 ## Four principles
 
-- **Local-first.** Every device has the whole vault on its disk. Opening a note never waits for the network.
-- **Peer to peer.** Devices find each other and copy changes directly.
-- **End-to-end encryption.** Anything that leaves a device is ciphertext.
-- **Merge, don't overwrite.** Two devices that changed things at the same time end up with both changes, not
+- Local-first. Every device has the whole vault on its disk. Opening a note never waits for the network.
+- Peer to peer. Devices find each other and copy changes directly.
+- End-to-end encryption. Anything that leaves a device is ciphertext.
+- Merge, don't overwrite. Two devices that changed things at the same time end up with both changes, not
   one of them.
 
 ## The pieces
@@ -76,8 +76,8 @@ encrypted, and since every file only ever grows at one end, it never has to deci
 Two devices sync once each knows the other's Syncthing device ID, a 56-character string nobody wants to type.
 There are two ways to exchange it:
 
-- **A QR code**: the device shows `YMEMO1:` followed by its device ID, as a QR code or as text to paste.
-- **A six-digit code on the local network**: each device shows a code that changes every minute. Typing the
+- A QR code: the device shows `YMEMO1:` followed by its device ID, as a QR code or as text to paste.
+- A six-digit code on the local network: each device shows a code that changes every minute. Typing the
   other device's code broadcasts a request over UDP on the local network; the device whose code it is answers,
   and both learn each other's ID.
 

@@ -33,7 +33,7 @@ en entier :
 Ouvrir `logo.png` dans Vim affiche d'habitude un écran de binaire. Dans vimzip, images et PDF s'ouvrent
 comme n'importe quel fichier (depuis l'arbre, `Ctrl+p`, `:e`) dans un onglet en lecture seule. Vim ne sait
 pas dessiner de pixels, alors un petit programme en Go, `vimzip-view`, s'occupe du décodage. Il ajuste
-l'image aux cellules de la fenêtre et sort chaque rangée en suites de **demi-blocs** : le caractère `▀`,
+l'image aux cellules de la fenêtre et sort chaque rangée en suites de demi-blocs : le caractère `▀`,
 avec sa couleur de texte réglée sur le pixel du haut et son fond sur celui du bas, soit deux pixels carrés
 par cellule. Vim transforme ces suites en couleurs et redessine l'image quand la fenêtre change de taille.
 Un PDF s'ouvre en texte (via `pdftotext` s'il est installé), qu'on peut lire, chercher et copier. `o`

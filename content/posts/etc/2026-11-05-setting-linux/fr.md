@@ -6,8 +6,8 @@ tags = ["linux", "vim", "bash", "zsh", "shell", "dotfiles"]
 
 Les fichiers que je copie en premier sur chaque nouvelle machine Linux sont rassemblés dans le dépôt
 [setting_linux](https://github.com/PfClaKr/setting_linux). L'essentiel tient en un vimrc et un prompt bash, appliqués par
-un seul script d'installation. Comme il ne faut que bash, le même environnement fonctionne sur les serveurs et les
-conteneurs, et un thème zsh au même aspect est fourni pour les machines qui utilisent oh-my-zsh.
+un seul script d'installation. Comme il ne faut que bash, je peux utiliser le même environnement sur les serveurs et les
+conteneurs, et j'ai ajouté un thème zsh au même aspect pour les machines qui utilisent oh-my-zsh.
 
 ```text
 setting_linux/
@@ -19,15 +19,15 @@ setting_linux/
 └── .zshrc
 ```
 
-Cet article parcourt la liste pour une machine neuve, le script d'installation, puis les fichiers du dépôt
-(vimrc, prompt bash, `extras.bash`, thème zsh). Tout a été vérifié sous Ubuntu 24.04 avec Vim 9.1, bash 5.2 et zsh 5.9.
+Dans cet article, je passe en revue la liste pour une machine neuve, le script d'installation, puis les fichiers du dépôt
+(vimrc, prompt bash, `extras.bash`, thème zsh). J'ai tout vérifié sous Ubuntu 24.04 avec Vim 9.1, bash 5.2 et zsh 5.9.
 
 ## Sur une nouvelle machine Linux
 
 C'est pour Debian et Ubuntu. Poste de travail ou serveur, c'est presque pareil ; les étapes propres aux serveurs
 sont signalées.
 
-**1. Mettre les paquets à jour et installer les outils de base.**
+1. Mettre les paquets à jour et installer les outils de base.
 
 ```bash
 sudo apt update && sudo apt full-upgrade -y
@@ -36,7 +36,7 @@ sudo apt install -y git vim curl wget build-essential htop tmux tree unzip ripgr
 
 Sur la famille Debian, l'exécutable de `fd-find` s'appelle `fdfind`, pas `fd`.
 
-**2. Régler le nom d'hôte, le fuseau horaire et les locales.**
+2. Régler le nom d'hôte, le fuseau horaire et les locales.
 
 ```bash
 sudo hostnamectl set-hostname robot-dev        # corriger aussi la ligne 127.0.1.1 de /etc/hosts
@@ -48,7 +48,7 @@ sudo update-locale LANG=en_US.UTF-8
 Les messages restent en anglais, mais générer aussi `ko_KR.UTF-8` évite les soucis avec les noms de fichiers et
 les programmes en coréen.
 
-**3. Faire de vim l'éditeur par défaut.** `visudo`, `crontab -e`, `git commit` et d'autres suivent ce réglage.
+3. Faire de vim l'éditeur par défaut. `visudo`, `crontab -e`, `git commit` et d'autres suivent ce réglage.
 
 ```bash
 sudo update-alternatives --config editor       # pour tout le système (choisir vim.basic)
@@ -56,7 +56,7 @@ sudo update-alternatives --config editor       # pour tout le système (choisir 
 
 Par utilisateur, ce sont les variables `EDITOR`/`VISUAL`, que règle `extras.bash` via le script d'installation.
 
-**4. Donner un nom et quelques réglages à git.**
+4. Donner un nom et quelques réglages à git.
 
 ```bash
 git config --global user.name "PfClaKr"
@@ -65,7 +65,7 @@ git config --global init.defaultBranch main
 git config --global push.autoSetupRemote true  # plus besoin de -u au premier push d'une branche (git 2.37+)
 ```
 
-**5. Créer une clé SSH et l'ajouter à GitHub.**
+5. Créer une clé SSH et l'ajouter à GitHub.
 
 ```bash
 ssh-keygen -t ed25519 -C "me@example.com"
@@ -73,7 +73,7 @@ cat ~/.ssh/id_ed25519.pub                       # à coller dans GitHub → Sett
 ssh -T git@github.com                           # « Hi PfClaKr! ... » : ça marche
 ```
 
-**6. (Serveur) N'accepter que les connexions SSH par clé.** Plutôt que de modifier `/etc/ssh/sshd_config`, on
+6. (Serveur) N'accepter que les connexions SSH par clé. Plutôt que de modifier `/etc/ssh/sshd_config`, on
 ajoute un fichier dans le répertoire d'inclusion :
 
 ```bash
@@ -85,7 +85,7 @@ EOF
 sudo sshd -t && sudo systemctl restart ssh
 ```
 
-Quand une option apparaît plusieurs fois, `sshd_config` retient la **première** valeur. Les images cloud d'Ubuntu
+Quand une option apparaît plusieurs fois, `sshd_config` retient la première valeur. Les images cloud d'Ubuntu
 contiennent parfois un `50-cloud-init.conf` avec `PasswordAuthentication yes` : le nom du fichier doit donc être
 trié avant (`10-`).
 
@@ -94,7 +94,7 @@ Avant de redémarrer, vérifiez depuis un autre terminal que la connexion par cl
 Les sessions déjà ouvertes ne sont pas coupées.
 :::
 
-**7. (Serveur) Activer le pare-feu et les mises à jour de sécurité automatiques.**
+7. (Serveur) Activer le pare-feu et les mises à jour de sécurité automatiques.
 
 ```bash
 sudo ufw allow OpenSSH && sudo ufw enable
@@ -105,7 +105,7 @@ sudo apt install -y unattended-upgrades && sudo dpkg-reconfigure -plow unattende
 Lancer `ufw enable` avant d'autoriser SSH coupe immédiatement une session distante.
 :::
 
-**8. Appliquer setting_linux.**
+8. Appliquer setting_linux.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/PfClaKr/setting_linux/main/install.sh | bash
@@ -141,14 +141,14 @@ unset f
 # <<< setting_linux <<<
 ```
 
-- **Sauvegardes :** un fichier existant au contenu différent est conservé avec un horodatage, sous la forme
+- Sauvegardes : un fichier existant au contenu différent est conservé avec un horodatage, sous la forme
   `fichier.bak.20261105-141235`.
-- **Relançable sans risque :** les fichiers sont simplement recopiés, et les lignes de marquage limitent
+- Relançable sans risque : les fichiers sont simplement recopiés, et les lignes de marquage limitent
   `~/.bashrc` à un seul bloc.
-- **Pas besoin de cloner :** lancé par `curl … | bash`, le script n'a aucun fichier à côté de lui ; il les
+- Pas besoin de cloner : lancé par `curl … | bash`, le script n'a aucun fichier à côté de lui ; il les
   télécharge depuis GitHub dans un répertoire temporaire, les installe puis supprime ce répertoire.
   `SETTING_LINUX_RAW` permet de pointer vers un autre emplacement.
-- **Les réglages de la distribution restent :** `~/.bashrc` n'est pas remplacé, seulement complété ; seul le
+- Les réglages de la distribution restent : `~/.bashrc` n'est pas remplacé, seulement complété ; seul le
   nécessaire est redéfini par-dessus le `.bashrc` par défaut d'Ubuntu.
 
 Je l'ai vérifié dans des HOME vides ne contenant que le `.bashrc` par défaut d'Ubuntu : une première installation,
@@ -203,7 +203,7 @@ set fileencodings=utf-8,cp949   " cp949 also covers EUC-KR files
 
 ### Pourquoi charger defaults.vim explicitement
 
-Quand il n'y a **aucun** vimrc utilisateur, Vim charge `$VIMRUNTIME/defaults.vim` : coloration syntaxique
+Quand il n'y a aucun vimrc utilisateur, Vim charge `$VIMRUNTIME/defaults.vim` : coloration syntaxique
 (`syntax on`), plugins et indentation par type de fichier (`filetype plugin indent on`), recherche pendant la frappe
 (`incsearch`), cinq lignes de contexte autour du curseur (`scrolloff=5`), `showcmd`, `wildmenu`, retour à la dernière
 position à la réouverture d'un fichier, etc. Mais dès que `~/.vimrc` existe, ce fichier n'est plus chargé
@@ -240,10 +240,10 @@ Avec la valeur par défaut de Vim (`ucs-bom,utf-8,default,latin1`), un fichier q
 et, si les octets ne sont pas de l'UTF-8 valide, relit le fichier en CP949. L'enregistrement le réécrit dans son
 encodage d'origine.
 
-- **L'ordre :** les règles d'octets de l'UTF-8 sont assez strictes pour qu'un fichier dans un autre encodage ne soit
+- L'ordre : les règles d'octets de l'UTF-8 sont assez strictes pour qu'un fichier dans un autre encodage ne soit
   presque jamais pris pour de l'UTF-8 : l'encodage strict passe en premier. Un fichier purement ASCII est détecté
   comme UTF-8.
-- **CP949 plutôt qu'EUC-KR :** EUC-KR ne couvre que 2 350 syllabes hangûl précomposées. Les fichiers coréens créés
+- CP949 plutôt qu'EUC-KR : EUC-KR ne couvre que 2 350 syllabes hangûl précomposées. Les fichiers coréens créés
   sous Windows sont généralement en CP949, son sur-ensemble, et lus en EUC-KR, une syllabe comme « 똠 » devient
   `<8c>c`. CP949 étant un sur-ensemble d'EUC-KR, les fichiers EUC-KR se lisent aussi.
 
@@ -287,11 +287,11 @@ hi
 | première ligne, à droite | le code de sortie et `↵` si la commande précédente a échoué, et l'heure d'affichage du prompt |
 | seconde ligne | les commandes se tapent après `➤` |
 
-- **En root**, le nom d'utilisateur et `➤` sont en rouge : difficile d'oublier qu'on est dans un shell root ouvert
+- En root, le nom d'utilisateur et `➤` sont en rouge : difficile d'oublier qu'on est dans un shell root ouvert
   avec `sudo -i`.
-- **Dans un shell atteint par SSH** (`SSH_CONNECTION` ou `SSH_CLIENT` définis), le nom d'hôte est en rouge : on
+- Dans un shell atteint par SSH (`SSH_CONNECTION` ou `SSH_CLIENT` définis), le nom d'hôte est en rouge : on
   distingue facilement un terminal local d'un terminal connecté à un serveur.
-- **La branche git** apparaît en jaune, `‹main›`, ou `‹main*›` avec des modifications non commitées. Sans branche
+- La branche git apparaît en jaune, `‹main›`, ou `‹main*›` avec des modifications non commitées. Sans branche
   (HEAD détachée), elle affiche une étiquette ou un hachage de commit court.
 - L'heure est celle de l'affichage du prompt, c'est-à-dire la fin de la commande précédente : pratique pour savoir
   quand une longue commande s'est terminée.
@@ -299,7 +299,7 @@ hi
 
 ### Comment ça marche
 
-**Les valeurs sont calculées dans `PROMPT_COMMAND` ; `PS1` ne fait que se référer à des variables.** bash exécute
+Les valeurs sont calculées dans `PROMPT_COMMAND` ; `PS1` ne fait que se référer à des variables. bash exécute
 le contenu de `PROMPT_COMMAND` juste avant d'afficher le prompt. Le thème y place `__ychun_prompt` en tête :
 
 ```bash
@@ -313,10 +313,10 @@ PROMPT_COMMAND="__ychun_prompt${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
 ```
 
 Le code de sortie de la commande précédente, `$?`, est écrasé par n'importe quelle commande : il est récupéré à la
-**première ligne** de la fonction. Renvoyer la même valeur à la fin permet aux autres `PROMPT_COMMAND` qui suivent
+première ligne de la fonction. Renvoyer la même valeur à la fin permet aux autres `PROMPT_COMMAND` qui suivent
 (celui ajouté par le terminal, par exemple) de voir eux aussi le `$?` d'origine.
 
-**Le nom de branche n'entre jamais dans `PS1` comme du texte.** Si `PS1` était reconstruit à chaque fois avec le nom
+Le nom de branche n'entre jamais dans `PS1` comme du texte. Si `PS1` était reconstruit à chaque fois avec le nom
 de branche collé dedans, bash exécuterait aussi les `$(…)` qu'il contient en développant `PS1` (`promptvars`). Et
 git accepte une branche nommée `$(id)` :
 
@@ -331,11 +331,11 @@ $ git check-ref-format --branch '$(id)' && git checkout -q -b '$(id)'
 Il suffirait de cloner le dépôt de quelqu'un d'autre et d'y entrer pour exécuter une commande. Avec un nom de
 variable comme `${__ychun_git}` dans `PS1`, bash développe la valeur une fois et n'interprète pas son contenu.
 
-**Les codes de couleur sont entourés de `\[ \]`.** readline compte les caractères du prompt pour placer le curseur
+Les codes de couleur sont entourés de `\[ \]`. readline compte les caractères du prompt pour placer le curseur
 et couper les lignes. Des codes de couleur invisibles non entourés de `\[` et `\]` sont comptés aussi, et les longues
 commandes ou la navigation dans l'historique coupent alors au mauvais endroit et écrasent du texte.
 
-**La partie droite est dessinée en déplaçant le curseur.** bash n'a pas de prompt à droite comme le `RPROMPT` de
+La partie droite est dessinée en déplaçant le curseur. bash n'a pas de prompt à droite comme le `RPROMPT` de
 zsh. Avant d'afficher la première ligne, le prompt sauvegarde donc le curseur (`\e7`), se place dans la colonne de
 droite (`\e[colG`), affiche le code de sortie et l'heure, puis restaure le curseur (`\e8`). Le tout est entre
 `\[ \]`, donc readline lui attribue une largeur nulle. Quand la partie gauche est assez longue pour chevaucher, la
@@ -359,7 +359,7 @@ ouch f
 ╰─➤ ls  # typing here
 ```
 
-**Les informations git viennent de trois commandes git.**
+Les informations git viennent de trois commandes git.
 
 ```bash
 __ychun_git_info() {
@@ -482,7 +482,7 @@ ZSH_THEME_RUBY_PROMPT_SUFFIX="›%f"
 | `%*` | heure sur 24 heures avec les secondes |
 
 Les guillemets comptent. `PROMPT` est défini entre guillemets doubles : `${user_host}`, `${current_dir}` et
-`$PR_PROMPT` sont donc remplacés par leur valeur **au moment de la définition**, ce qui explique que les variables
+`$PR_PROMPT` sont donc remplacés par leur valeur au moment de la définition, ce qui explique que les variables
 `PR_*` puissent être `local` à la fonction anonyme `() { … }`. `$(git_prompt_info)`, en revanche, est inséré depuis
 une chaîne entre apostrophes et `\$(ruby_prompt_info)` est protégé par un antislash : les deux restent tels quels dans
 `PROMPT`. Avec `setopt prompt_subst`, zsh exécute ces `$(…)` à chaque affichage du prompt.

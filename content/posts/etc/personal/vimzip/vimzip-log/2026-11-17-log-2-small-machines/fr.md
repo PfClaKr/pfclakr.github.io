@@ -29,7 +29,7 @@ if l =~# '^\d\+$' && str2float(l) < 1.0e15   " une vraie limite, pas 'max' ni le
 ```
 
 Deux choses découlent de ces chiffres. `rg` reçoit autant de threads que de CPU utilisables par vimzip,
-pas tous les cœurs de l'hôte. Et sous 2 CPU ou 1 Go libre, vimzip passe en mode **léger** : le blame de
+pas tous les cœurs de l'hôte. Et sous 2 CPU ou 1 Go libre, vimzip passe en mode léger : le blame de
 ligne démarre éteint (`Space gb` l'allume), les fichiers sont vérifiés à l'enregistrement plutôt qu'aussi
 à l'ouverture, les marques git se rafraîchissent moins souvent, la liste de mots de complétion se construit
 à la première utilisation, clangd tourne sans son index d'arrière-plan, et sous 1 Go libre les serveurs de
@@ -51,19 +51,19 @@ un hash, impossible à relier à leur fichier : ceux-là ne font que vieillir.
 
 Certaines choses ne sont lentes que sur de vrais projets, alors vimzip les surveille :
 
-- **Une ligne de 6 Mo.** Dans les fichiers minifiés ou générés (une ligne de JSON, un `.js` empaqueté), le
+- Une ligne de 6 Mo. Dans les fichiers minifiés ou générés (une ligne de JSON, un `.js` empaqueté), le
   retour à la ligne par mots et la recherche de la parenthèse correspondante parcourraient toute la ligne à
   chaque affichage, et chaque touche prendrait des secondes. vimzip coupe les deux dans ces fichiers.
-- **Beaucoup de symboles.** Le plan demande à ctags les symboles du fichier, et un fichier qui en compte
+- Beaucoup de symboles. Le plan demande à ctags les symboles du fichier, et un fichier qui en compte
   des milliers prend des secondes à chaque fois. Le plan en montre 1 000 au plus, et aucun pour les
   fichiers de plus de 3 Mo, que ctags met déjà des secondes à lire.
-- **Rouvrir une grosse session.** Au démarrage, gitgutter fait le diff de chaque buffer listé, y compris
+- Rouvrir une grosse session. Au démarrage, gitgutter fait le diff de chaque buffer listé, y compris
   les fichiers d'une session restaurée qui ne sont pas encore chargés. Ceux-là se lisent vides, donc chaque
   diff couvrirait tout le fichier, et 30 gros fichiers bloqueraient vim 4 secondes. vimzip ne compare que
   les visibles, et les autres quand ils s'affichent.
-- **Un gros commit.** `git show --stat` calcule le diff de chaque fichier, soit 12 secondes pour un commit
+- Un gros commit. `git show --stat` calcule le diff de chaque fichier, soit 12 secondes pour un commit
   qui importe 190 000 fichiers. La popup de commit (`Space gc`) ne liste que les premiers fichiers.
-- **Une flèche maintenue.** À côté de l'arbre de fichiers, Vim défile d'une ligne en redessinant toute la
+- Une flèche maintenue. À côté de l'arbre de fichiers, Vim défile d'une ligne en redessinant toute la
   fenêtre, cinq fois la sortie d'un défilement normal, et le terminal prend du retard tant que la touche
   reste enfoncée. vimzip demande si le terminal gère les marges gauche/droite, pour ne faire défiler que
   les colonnes de l'éditeur.

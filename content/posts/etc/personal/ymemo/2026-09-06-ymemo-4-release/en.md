@@ -31,7 +31,7 @@ name in its heading, which helps when one person ends up with a work vault and a
 ## Notes that behave like notes
 
 A desk with eight notes on it isn't eight applications, so notes stay out of the taskbar, and they sit among other
-windows rather than always on top, since a note you have to move to read what's under it is in the way. A **pin** on
+windows rather than always on top, since a note you have to move to read what's under it is in the way. A pin on
 the title bar puts the one you're keeping in view above everything; the tray brings the rest forward. Keeping
 windows off the taskbar needs Windows or X11: a native Wayland session has no way to ask for it, so there notes keep
 their taskbar buttons.
@@ -82,7 +82,7 @@ per folder, and it syncs, which is harder than it sounds. A position number does
 the same folder: moving one note renumbers every note after it, so two devices write conflicting numbers for notes
 neither of them touched, and one arrangement silently loses.
 
-So the order is a **fractional index**: each note has a key, a string compared alphabetically, and there's always
+So the order is a fractional index: each note has a key, a string compared alphabetically, and there's always
 room for another key between any two. Moving a note writes one new key for that note only. Two devices that drop
 something into the same gap produce two different keys, both survive, and every device agrees on the result; when
 two keys happen to be equal, the note's ID breaks the tie so they don't swap places from one device to the next.

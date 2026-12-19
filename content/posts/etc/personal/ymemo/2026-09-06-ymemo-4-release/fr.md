@@ -35,7 +35,7 @@ personnel.
 
 Un bureau avec huit notes n'est pas huit applications, donc les notes restent hors de la barre des tâches, et elles
 se placent parmi les autres fenêtres plutôt que toujours au-dessus, puisqu'une note qu'il faut déplacer pour lire ce
-qu'il y a dessous gêne. Une **épingle** dans la barre de titre place au-dessus de tout celle qu'on veut garder sous
+qu'il y a dessous gêne. Une épingle dans la barre de titre place au-dessus de tout celle qu'on veut garder sous
 les yeux ; la zone de notification ramène les autres au premier plan. Retirer des fenêtres de la barre des tâches
 demande Windows ou X11 : une session Wayland native n'a aucun moyen de le demander, donc les notes y gardent leur
 bouton.
@@ -90,7 +90,7 @@ n'y paraît. Un numéro de position ne survit pas à deux appareils qui réorgan
 renumérote toutes celles qui suivent, donc deux appareils écrivent des numéros contradictoires pour des notes que ni
 l'un ni l'autre n'a touchées, et un des rangements disparaît sans bruit.
 
-L'ordre est donc un **index fractionnaire** : chaque note a une clé, une chaîne comparée alphabétiquement, et il y a
+L'ordre est donc un index fractionnaire : chaque note a une clé, une chaîne comparée alphabétiquement, et il y a
 toujours de la place pour une autre clé entre deux. Déplacer une note n'écrit qu'une nouvelle clé, pour cette note
 seule. Deux appareils qui déposent quelque chose dans le même intervalle produisent deux clés différentes, les deux
 survivent, et tous les appareils s'accordent sur le résultat ; quand deux clés sont égales, l'identifiant de la note

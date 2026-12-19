@@ -13,9 +13,9 @@ images, des touches qu'on trouve sans rien lire d'abord, et un défilement qui p
 Les demi-blocs, deux pixels par cellule, marchent dans n'importe quel terminal. Les terminaux capables de
 dessiner de vrais pixels en reçoivent :
 
-- **sixel**, dans les terminaux qui annoncent à Vim qu'ils le gèrent : Windows Terminal, Konsole, WezTerm,
+- sixel, dans les terminaux qui annoncent à Vim qu'ils le gèrent : Windows Terminal, Konsole, WezTerm,
   foot, xterm, et GNOME Terminal ou Terminator quand leur VTE est compilé avec ;
-- **le protocole graphique de kitty**, dans kitty et Ghostty.
+- le protocole graphique de kitty, dans kitty et Ghostty.
 
 `vimzip-view` encode l'image pour la taille de cellule annoncée par le terminal. Le plus dur est côté Vim :
 une image sixel est dessinée *par-dessus* l'écran de Vim, qui ne sait pas qu'elle est là. Le moindre
@@ -23,7 +23,7 @@ redessin l'effacerait, donc vimzip la redessine dès que les fenêtres, leur dé
 par-dessus changent. Les PDF fonctionnent de la même façon : avec `pdftoppm` (poppler) installé, leurs
 pages s'affichent comme des images, `n` / `p` tournent les pages et `t` passe au texte.
 
-Les terminaux sans pixels ont aussi une option plus fine. Unicode 16 ajoute les **octants**, des caractères
+Les terminaux sans pixels ont aussi une option plus fine. Unicode 16 ajoute les octants, des caractères
 qui divisent une cellule en 2 × 4 parties, quatre fois plus fins que les demi-blocs. VTE 0.80 est la
 première version qui les dessine elle-même au lieu de compter sur la police, donc GNOME Terminal et
 Terminator ont des octants. Tout le reste, tmux compris, garde les demi-blocs. L'aperçu Markdown utilise
@@ -85,16 +85,16 @@ embarque un patch pour chacune :
 +#define OUT_SIZE	65535
 ```
 
-- **Une écriture par image.** Le tampon de sortie de Vim fait 8 Ko, donc une mise à jour complète de
+- Une écriture par image. Le tampon de sortie de Vim fait 8 Ko, donc une mise à jour complète de
   l'écran part en morceaux sur plusieurs millisecondes, et Konsole fusionne deux images en une. Le patch
   le porte à 64 Ko.
-- **Rien envoyé pour rien.** Un mapping ou un timer qui cache puis réaffiche le curseur sans rien dessiner
+- Rien envoyé pour rien. Un mapping ou un timer qui cache puis réaffiche le curseur sans rien dessiner
   entre les deux produit quand même de la sortie, 100 fois par seconde avec un pavé tactile, ce qui fait
   attendre Konsole 40 ms par image : 25 images par seconde. Avec le patch, Vim n'envoie rien dans ce cas.
-- **Les crans dans une seule image.** Les crans arrivant plus vite qu'une image (un pavé tactile toutes les
+- Les crans dans une seule image. Les crans arrivant plus vite qu'une image (un pavé tactile toutes les
   7 ms) déclenchent chacun un redessin. Le patch les additionne en un seul, ce qui divise par deux la
   sortie et le CPU.
-- **Défiler à côté de l'arbre et sous les popups.** Vim redessine chaque ligne quand une fenêtre voisine
+- Défiler à côté de l'arbre et sous les popups. Vim redessine chaque ligne quand une fenêtre voisine
   d'une autre défile, ou quand des popups (lignes collantes, marques git) la recouvrent. Le patch lui fait
   déplacer les lignes à la place : deux à trois fois moins de sortie par cran dans les terminaux sans marges
   gauche/droite, comme Konsole.

@@ -5,9 +5,9 @@ tags = ["rust", "tools"]
 date = 2026-11-02T20:00:00
 +++
 
-Ce blog, c'est un petit générateur de site statique écrit pour lui, plus un dossier de Markdown. Rien ne
+Ce blog, c'est un petit générateur de site statique que j'ai écrit pour lui, plus un dossier de Markdown. Rien ne
 tourne sur un serveur : une construction transforme le dossier en HTML ordinaire, et GitHub Pages sert les
-fichiers. Cette série explique comment ça marche, en trois parties :
+fichiers. Dans cette série, j'explique comment ça marche, en trois parties :
 
 1. des dossiers au HTML (cette partie)
 2. [trois langues, recherche et flux](/fr/posts/etc/personal/this-blog/part-2-languages/)
@@ -81,7 +81,7 @@ tableaux, les notes de bas de page, les listes de tâches, le barré, les attrib
 GitHub activés. L'analyseur produit un flux d'événements (début d'un titre, du texte, fin du titre...), et
 le générateur en réécrit certains en route vers le HTML.
 
-**Les blocs de code** sont récupérés en entier et confiés à
+Les blocs de code sont récupérés en entier et confiés à
 [`syntect`](https://github.com/trishume/syntect), avec les grammaires supplémentaires de `two-face`
 (TOML, TypeScript, Dockerfile...). Il écrit des classes CSS, pas des couleurs :
 
@@ -93,18 +93,18 @@ La construction génère la feuille de style correspondante à partir de deux th
 défaut et One Half Dark sous `[data-theme="dark"]` : changer de thème recolore le code sans toucher au
 HTML, et aucun colorateur JavaScript n'est chargé.
 
-**Les titres** reçoivent un id tiré de leur texte. Le slug garde les lettres de toutes les écritures, donc
+Les titres reçoivent un id tiré de leur texte. Le slug garde les lettres de toutes les écritures, donc
 un titre coréen a une ancre coréenne (`러스트 소유권 이해하기` → `#러스트-소유권-이해하기`) et un titre
 français garde ses accents. Les titres répétés reçoivent `-1`, `-2`. Chaque titre a son lien `#`, et les
 `h2` et `h3` forment le sommaire.
 
-**Les images** à chemin relatif sont réécrites vers le dossier de ressources de l'article et reçoivent
+Les images à chemin relatif sont réécrites vers le dossier de ressources de l'article et reçoivent
 `loading="lazy"` : une image reste à côté du texte qui l'utilise et ne se télécharge qu'au moment où on y
 arrive. Le générateur lit aussi l'en-tête du fichier (PNG, WebP, JPEG ou GIF) et écrit sa `width` et sa
 `height`, pour que le navigateur réserve la place et que le texte ne saute pas à son arrivée. Les
 captures d'écran sont en WebP sans perte, environ un tiers de la taille du même PNG.
 
-**Les encadrés** s'écrivent à la manière de GitHub ou de Docusaurus :
+Les encadrés s'écrivent à la manière de GitHub ou de Docusaurus :
 
 ```markdown
 > [!WARNING]
@@ -119,7 +119,7 @@ Les blocs `:::` sont développés avant l'analyse, ligne par ligne : seulement e
 un bloc de code, et ils peuvent s'imbriquer. Les deux formes donnent la même boîte, et sans titre elle
 affiche « Attention », « Warning » ou « 주의 » selon la langue de l'article.
 
-**Les blocs Mermaid** restent en texte dans un `<pre class="mermaid">`, et la page ne charge `mermaid.js`
+Les blocs Mermaid restent en texte dans un `<pre class="mermaid">`, et la page ne charge `mermaid.js`
 que si elle en contient un, et seulement quand un diagramme approche de l'écran. Sur un téléphone, un organigramme de gauche à droite est souvent trop large
 pour la colonne : le script le dessine aussi de haut en bas et garde le plus étroit. Il redessine quand le
 thème change.
@@ -128,10 +128,10 @@ thème change.
 
 Pendant que les événements défilent, le générateur recueille aussi du texte brut :
 
-- le **premier paragraphe**, coupé à 160 caractères, qui devient la description quand le front matter
+- le premier paragraphe, coupé à 160 caractères, qui devient la description quand le front matter
   n'en a pas ;
-- le **texte entier** sans le code, pour l'index de recherche ;
-- un **nombre de mots**, qui donne le temps de lecture à 220 mots par minute.
+- le texte entier sans le code, pour l'index de recherche ;
+- un nombre de mots, qui donne le temps de lecture à 220 mots par minute.
 
 Un seul passage sur chaque fichier produit donc son HTML, son sommaire, son résumé et son texte de
 recherche. La partie suivante en fait des pages en trois langues :

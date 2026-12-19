@@ -17,7 +17,7 @@ and error/warning counts on the left; `Ln, Col`, tab size, encoding, line ending
 right. It comes in seven themes (`gray` by default, then `vimgreen`, `vscode`, `gruvbox`, `nord`,
 `tokyonight`, `minimal`), and `:Theme nord` tries one.
 
-The hard part is that VS Code has **one** bar for the whole window, and Vim doesn't. Neovim has
+The hard part is that VS Code has one bar for the whole window, and Vim doesn't. Neovim has
 `laststatus=3` for exactly this; Vim gives every window its own status line. So vimzip draws one bar out
 of several: the status lines along the bottom edge of the screen work together. The leftmost one draws the
 bar's left half, the rightmost one draws the right half, and the ones in between draw plain bar. A window
@@ -51,8 +51,8 @@ tree. `Enter` on one opens what that commit changed as a side-by-side diff, and 
 
 ## Every key, grouped by topic
 
-The keys vimzip adds are grouped under `Space` by topic: **`f` find, `g` git, `c` code, `t` terminal,
-`d` debug**. Where Vim already has a key for something, vimzip uses that key rather than inventing one.
+The keys vimzip adds are grouped under `Space` by topic: `f` find, `g` git, `c` code, `t` terminal,
+`d` debug. Where Vim already has a key for something, vimzip uses that key rather than inventing one.
 
 `Space ?` opens one page with every key. It's split into two parts, the keys vimzip adds and Vim's own
 keys, each grouped by topic, and it also lists the `:` commands of Vim and the plugins. The help and the

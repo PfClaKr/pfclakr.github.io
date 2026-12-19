@@ -45,14 +45,14 @@ vault/
 
 Three properties make that work with the rest of the design:
 
-- **Blobs are immutable**, because their name is the hash of their content. Like the logs, they can't conflict,
+- Blobs are immutable, because their name is the hash of their content. Like the logs, they can't conflict,
   and the same photo attached on two devices becomes one file.
-- **Encryption is convergent**: the nonce is derived from the plaintext's hash instead of drawn at random. The
+- Encryption is convergent: the nonce is derived from the plaintext's hash instead of drawn at random. The
   same photo therefore encrypts to the same bytes on every device. With a random nonce, two devices adding the same
   photo would write two different files under one name, and Syncthing would turn that into conflict copies.
   Different photos hash differently, so nonces are never reused. The cost is that someone holding the vault can see
   that two blobs are the same photo, without being able to see the photo.
-- **Nothing is ever deleted.** Removing a photo from a note leaves its blob on disk. In an append-only system a
+- Nothing is ever deleted. Removing a photo from a note leaves its blob on disk. In an append-only system a
   device can't know whether another device's note still refers to it, and a wrong delete would make a photo vanish
   elsewhere. Disk space is the price of never losing a picture.
 
@@ -62,7 +62,7 @@ On the desktop a photo shows on the sticky and can be resized; on the phone it c
 
 If the master password derived the key that encrypts everything, changing the password would be expensive (every
 log re-encrypted, on every device) and a forgotten password would be final. So the vault has a random 32-byte
-**data key** that encrypts the logs and blobs, and the password only wraps it:
+data key that encrypts the logs and blobs, and the password only wraps it:
 
 ```mermaid
 flowchart TB
@@ -74,7 +74,7 @@ flowchart TB
 ```
 
 Changing the password rewrites one wrapper in `vault.json`: instant, whatever the size of the vault, and nothing
-else on any device changes. A **recovery code** wraps the same data key a second time. It's shown exactly once,
+else on any device changes. A recovery code wraps the same data key a second time. It's shown exactly once,
 right after the vault is created: eight groups of four characters from an alphabet without the pairs people
 confuse when copying by hand (`I`/`1`, `O`/`0`), which is 160 bits of entropy. With it, a forgotten password
 becomes a new password instead of a lost vault. It's also a second key to the vault, so it deserves the same care
@@ -110,10 +110,10 @@ rotating shared secret, and it already completes both halves.
 
 ## The rest
 
-- **Locking**: lock now, lock after a period idle, or stay unlocked for a set number of days.
-- **One instance per user**, and `ymemo --quit` to close it; installers close a running app before replacing it,
+- Locking: lock now, lock after a period idle, or stay unlocked for a set number of days.
+- One instance per user, and `ymemo --quit` to close it; installers close a running app before replacing it,
   and uninstalling removes the device's local data.
-- **An update check**, the only request Ymemo makes to anyone's server: about once a day, a plain request to
+- An update check, the only request Ymemo makes to anyone's server: about once a day, a plain request to
   GitHub's API for the latest release, carrying no identifier. It only tells the user; nothing is downloaded or
   installed, and it can be switched off.
 

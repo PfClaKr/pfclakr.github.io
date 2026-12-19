@@ -8,10 +8,10 @@ updated = 2026-11-29
 This is every key [vimzip](/posts/etc/personal/vimzip/vimzip/) adds to Vim, as of November 27. It mirrors the first page of
 vimzip's own help, `Space ?` (or `F1`), so the two always say the same thing. A few rules cover most of it:
 
-- **`Space` is the leader**, and the keys are grouped under it by topic: `f` find, `g` git, `c` code,
+- `Space` is the leader, and the keys are grouped under it by topic: `f` find, `g` git, `c` code,
   `t` terminal, `d` debug. Hold `Space` a moment and a menu shows what can follow.
-- **Every list takes the same keys**: `Enter` opens, `Ctrl+v` opens beside, `Ctrl+x` below, `q` closes.
-- **Vim's own keys all work.** They're on the second page of `Space ?`, and the `:` commands on the third.
+- Every list takes the same keys: `Enter` opens, `Ctrl+v` opens beside, `Ctrl+x` below, `q` closes.
+- Vim's own keys all work. They're on the second page of `Space ?`, and the `:` commands on the third.
 
 The [vimzip devlog](/posts/etc/personal/vimzip/vimzip-log/log-1-vscode-look/) covers the features behind these keys.
 
