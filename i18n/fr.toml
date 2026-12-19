@@ -5,6 +5,9 @@ site_title = "PfClaKr · Blog Tech"
 site_description = "Notes sur Rust, les systèmes et le génie logiciel."
 tagline = "Ingénieur logiciel · Passionné de Rust"
 
+# Folder page description. {dir} = folder, {n} = count, {titles} = post titles
+dir_description = "{n} articles dans {dir} : {titles}"
+
 nav_home = "Accueil"
 nav_posts = "Articles"
 nav_tags = "Étiquettes"

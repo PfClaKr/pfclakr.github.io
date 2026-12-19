@@ -30,6 +30,9 @@ og_image = "/img/og-default.png"
 # Optional: Google Search Console / Naver Search Advisor verification codes.
 google_site_verification = ""
 naver_site_verification = ""
+# IndexNow key (any 8–128 hex chars). Served as /<key>.txt; on deploy,
+# changed pages are sent to Naver and Bing (tools/indexnow.py).
+indexnow_key = "e297cbcbd9844c557c9694a6dbad82a2"
 
 # Comments are powered by giscus (GitHub Discussions).
 # 1. Enable Discussions on the repository.

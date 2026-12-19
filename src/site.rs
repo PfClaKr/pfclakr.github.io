@@ -199,6 +199,8 @@ struct PageMeta {
     canonical: String,
     og_type: &'static str,
     og_image: String,
+    og_image_width: Option<u32>,
+    og_image_height: Option<u32>,
     json_ld: String,
     has_mermaid: bool,
     noindex: bool,
@@ -321,6 +323,9 @@ impl Site {
     }
     fn feed_url(&self, lang: &str) -> String {
         format!("{}/atom.xml", self.cfg.prefix(lang))
+    }
+    fn rss_url(&self, lang: &str) -> String {
+        format!("{}/rss.xml", self.cfg.prefix(lang))
     }
     fn search_url(&self, lang: &str) -> String {
         format!("{}/search.json", self.cfg.prefix(lang))
@@ -562,6 +567,7 @@ impl Site {
         ctx.insert("comments_enabled", &self.cfg.comments.enabled());
         ctx.insert("home_url", &self.home_url(lang));
         ctx.insert("feed_url", &self.feed_url(lang));
+        ctx.insert("rss_url", &self.rss_url(lang));
         ctx.insert("search_url", &self.search_url(lang));
         ctx.insert(
             "year",
@@ -655,6 +661,9 @@ impl Site {
             canonical: self.abs(url),
             og_type: "website",
             og_image: self.abs(&self.cfg.seo.og_image),
+            // The default card is 1200×630.
+            og_image_width: Some(1200),
+            og_image_height: Some(630),
             json_ld: String::new(),
             has_mermaid: false,
             noindex: false,
@@ -688,7 +697,7 @@ impl Site {
         meta.json_ld = ld(json!({
             "@context": "https://schema.org",
             "@graph": [
-                { "@type": "WebSite", "name": t.site_title, "url": self.abs(&url), "inLanguage": lang, "description": t.site_description },
+                { "@type": "WebSite", "name": t.site_title, "alternateName": self.cfg.author.name, "url": self.abs(&url), "inLanguage": lang, "description": t.site_description },
                 self.person_ld(),
             ]
         }));
@@ -729,7 +738,7 @@ impl Site {
         ctx.insert("top_tags", &tags);
 
         self.render_to("home.html", &ctx, &url)?;
-        self.add_sitemap(&url, None, &alternates);
+        self.add_sitemap(&url, newest(&self.listing(lang)), &alternates);
         Ok(())
     }
 
@@ -750,7 +759,7 @@ impl Site {
         ctx.insert("posts", &posts);
         ctx.insert("tree", &self.tree(lang, ""));
         self.render_to("posts.html", &ctx, &url)?;
-        self.add_sitemap(&url, None, &alternates);
+        self.add_sitemap(&url, newest(&self.listing(lang)), &alternates);
         Ok(())
     }
 
@@ -762,20 +771,24 @@ impl Site {
             let mut ctx = self.base_context(lang, "posts", &alternates);
             let t = self.t(lang);
             let title = self.dir_title(lang, dir);
-            let meta = self.page_meta(lang, Some(&title), &t.site_description, &url);
+            let docs = self.listing_in(lang, dir);
+            // Each folder gets its own description instead of the site's.
+            let titles: Vec<&str> = docs.iter().map(|d| d.meta.title.as_str()).collect();
+            let description = t
+                .get("dir_description")
+                .replace("{dir}", &title)
+                .replace("{n}", &docs.len().to_string())
+                .replace("{titles}", &join_capped(&titles, 160));
+            let meta = self.page_meta(lang, Some(&title), &description, &url);
             ctx.insert("page", &meta);
             ctx.insert("heading", &title);
             ctx.insert("dir", dir);
             ctx.insert("crumbs", &self.crumbs(lang, dir));
             ctx.insert("tree", &self.tree(lang, dir));
-            let posts: Vec<PostView> = self
-                .listing_in(lang, dir)
-                .into_iter()
-                .map(|d| self.post_view(d, lang))
-                .collect();
+            let posts: Vec<PostView> = docs.iter().map(|d| self.post_view(d, lang)).collect();
             ctx.insert("posts", &posts);
             self.render_to("posts.html", &ctx, &url)?;
-            self.add_sitemap(&url, None, &alternates);
+            self.add_sitemap(&url, newest(&docs), &alternates);
         }
         Ok(())
     }
@@ -900,8 +913,13 @@ impl Site {
         let mut meta = self.page_meta(lang, Some(&doc.meta.title), doc.description(), &url);
         meta.og_type = "article";
         meta.has_mermaid = doc.rendered.has_mermaid;
+        // Own image, else the post's first picture, else the default card.
         if let Some(img) = &doc.meta.image {
             meta.og_image = self.abs(img);
+            (meta.og_image_width, meta.og_image_height) = (None, None);
+        } else if let Some((src, w, h)) = first_image(&doc.rendered.html) {
+            meta.og_image = self.abs(&src);
+            (meta.og_image_width, meta.og_image_height) = (w, h);
         }
         let t = self.t(lang);
         let mut crumbs = vec![
@@ -1074,11 +1092,13 @@ impl Site {
             url: String,
             published: String,
             updated: String,
+            pub_date: String,
             summary: String,
             content: String,
             tags: Vec<String>,
         }
         let rfc = |d: NaiveDate| format!("{}T00:00:00Z", d.format("%Y-%m-%d"));
+        let rfc822 = |d: NaiveDate| d.format("%a, %d %b %Y 00:00:00 +0000").to_string();
         let own: Vec<&Doc> = self
             .content
             .posts
@@ -1095,16 +1115,15 @@ impl Site {
                     url: self.abs(&self.post_url(d)),
                     published: rfc(date),
                     updated: rfc(d.updated.unwrap_or(date)),
+                    pub_date: rfc822(date),
                     summary: d.description().to_string(),
-                    content: d.rendered.html.clone(),
+                    content: absolutize(&d.rendered.html, &self.cfg.base_url),
                     tags: d.meta.tags.clone(),
                 }
             })
             .collect();
-        let updated = own
-            .iter()
-            .filter_map(|d| d.updated.or(d.date))
-            .max()
+        let newest_date = newest(&own);
+        let updated = newest_date
             .map(rfc)
             .unwrap_or_else(|| "1970-01-01T00:00:00Z".into());
 
@@ -1123,6 +1142,16 @@ impl Site {
             .render("atom.xml", &ctx)
             .context("rendering atom.xml")?;
         let path = self.feed_url(lang);
+        self.write_file(path.trim_start_matches('/'), &xml)?;
+
+        // RSS 2.0 copy: Naver Search Advisor takes RSS feeds.
+        ctx.insert("feed_url", &self.abs(&self.rss_url(lang)));
+        ctx.insert("build_date", &newest_date.map(rfc822).unwrap_or_default());
+        let xml = self
+            .tera
+            .render("rss.xml", &ctx)
+            .context("rendering rss.xml")?;
+        let path = self.rss_url(lang);
         self.write_file(path.trim_start_matches('/'), &xml)
     }
 
@@ -1235,7 +1264,13 @@ impl Site {
             "User-agent: *\nAllow: /\n\nSitemap: {}\n",
             self.abs("/sitemap.xml")
         );
-        self.write_file("robots.txt", &robots)
+        self.write_file("robots.txt", &robots)?;
+        // IndexNow proves site ownership with a file named after its key.
+        let key = &self.cfg.seo.indexnow_key;
+        if !key.is_empty() {
+            self.write_file(&format!("{key}.txt"), key)?;
+        }
+        Ok(())
     }
 
     // ── Output ──
@@ -1316,7 +1351,6 @@ impl Site {
     }
 }
 
-/// Serializes JSON-LD so it is safe inside a `<script>` element.
 /// `title` without the words every title in `all` starts with, so a series
 /// reads "1: …", "2: …" in a narrow tree. Only whole words are cut, and only
 /// when at least two titles share them.
@@ -1345,8 +1379,52 @@ fn strip_shared_prefix<'a>(title: &'a str, all: &[&str]) -> &'a str {
     }
 }
 
+/// Serializes JSON-LD so it is safe inside a `<script>` element.
 fn ld(v: serde_json::Value) -> String {
     v.to_string().replace("</", "<\\/")
+}
+
+/// Newest publish/update date among `docs` (sitemap `lastmod`).
+fn newest(docs: &[&Doc]) -> Option<NaiveDate> {
+    docs.iter().filter_map(|d| d.updated.or(d.date)).max()
+}
+
+/// `a, b, c…` cut at a whole item so it stays under `max` characters.
+fn join_capped(items: &[&str], max: usize) -> String {
+    let mut out = String::new();
+    for (i, it) in items.iter().enumerate() {
+        let sep = if i == 0 { "" } else { ", " };
+        if out.chars().count() + sep.len() + it.chars().count() > max {
+            if i == 0 {
+                out.extend(it.chars().take(max));
+            }
+            out.push('…');
+            break;
+        }
+        out.push_str(sep);
+        out.push_str(it);
+    }
+    out
+}
+
+/// Root-relative `href`/`src` made absolute, for feeds read off-site.
+fn absolutize(html: &str, base: &str) -> String {
+    let base = base.trim_end_matches('/');
+    html.replace("href=\"/", &format!("href=\"{base}/"))
+        .replace("src=\"/", &format!("src=\"{base}/"))
+}
+
+/// First `<img>` of rendered HTML: (src, width, height).
+fn first_image(html: &str) -> Option<(String, Option<u32>, Option<u32>)> {
+    let tag = &html[html.find("<img ")?..];
+    let tag = &tag[..tag.find('>')?];
+    let attr = |name: &str| -> Option<String> {
+        let key = format!(" {name}=\"");
+        let start = tag.find(&key)? + key.len();
+        Some(tag[start..start + tag[start..].find('"')?].to_string())
+    };
+    let src = attr("src").filter(|s| s.starts_with('/') || s.starts_with("http"))?;
+    Some((src, attr("width").and_then(|w| w.parse().ok()), attr("height").and_then(|h| h.parse().ok())))
 }
 
 /// Percent-encodes a URL path (keeps `/`), so non-ASCII slugs become valid URLs.
@@ -1394,6 +1472,30 @@ mod tests {
         let mixed = ["vimzip: overview", "vimzip keymap"];
         assert_eq!(strip_shared_prefix(mixed[1], &mixed), "vimzip keymap");
         assert_eq!(strip_shared_prefix("alone", &["alone"]), "alone");
+    }
+
+    #[test]
+    fn caps_joined_titles() {
+        assert_eq!(join_capped(&["ab", "cd", "ef"], 6), "ab, cd…");
+        assert_eq!(join_capped(&["ab", "cd"], 20), "ab, cd");
+        assert_eq!(join_capped(&["abcdef"], 3), "abc…");
+    }
+
+    #[test]
+    fn finds_first_image() {
+        let html = r#"<p>x</p><img src="/a/b.webp" alt="b" width="20" height="10"><img src="/c.png">"#;
+        assert_eq!(first_image(html), Some(("/a/b.webp".into(), Some(20), Some(10))));
+        assert_eq!(first_image("<p>none</p>"), None);
+        assert_eq!(first_image(r#"<img src="data:x">"#), None);
+    }
+
+    #[test]
+    fn absolutizes_links() {
+        let html = r#"<a href="/ko/x/">x</a><img src="/i.png"><a href="https://e.com/">e</a>"#;
+        assert_eq!(
+            absolutize(html, "https://s.io/"),
+            r#"<a href="https://s.io/ko/x/">x</a><img src="https://s.io/i.png"><a href="https://e.com/">e</a>"#
+        );
     }
 
     #[test]

@@ -8,7 +8,7 @@ Rust로 직접 만든 다국어(🇬🇧 English · 🇫🇷 Français · 🇰�
 - **GFM**: 표, 각주, 체크리스트, 취소선, 헤딩 앵커 + 목차(TOC)
 - **알림 상자**: Docusaurus식 `:::warning 제목` … `:::`과 GitHub식 `> [!WARNING]`을 같은 모양으로 렌더링, 기본 제목은 글의 언어로
 - **댓글**: [giscus](https://giscus.app) (GitHub Discussions) — 번역본끼리 같은 스레드 공유
-- **SEO**: canonical, `hreflang` + `x-default`, Open Graph / Twitter Card, JSON-LD (`BlogPosting`, `BreadcrumbList`, `Person`), 다국어 `sitemap.xml`, `robots.txt`, 언어별 Atom 피드
+- **SEO**: canonical, `hreflang` + `x-default`, Open Graph / Twitter Card, JSON-LD (`BlogPosting`, `BreadcrumbList`, `Person`), 다국어 `sitemap.xml`(폴더 페이지까지 `lastmod`), `robots.txt`, 언어별 Atom·RSS 피드(`/atom.xml`, `/rss.xml`), 글 첫 이미지를 OG 이미지로, 배포 때 바뀐 페이지를 IndexNow(네이버·Bing)로 알림
 - **다크 모드**, 모바일 대응, 코드 복사 버튼, 이전/다음 글 내비게이션
 - **검색**: 빌드 때 언어별 인덱스(`/search.json`, `/fr/search.json`, `/ko/search.json`) 생성, 헤더 버튼이나 `/`, `Ctrl/⌘+K`로 전체 글 검색 (외부 서비스 없음)
 - **폰트**: [Pretendard](https://github.com/orioncactus/pretendard)와 [JetBrains Mono](https://www.jetbrains.com/lp/mono/) 자체 호스팅 (`static/fonts`, SIL OFL 1.1). Pretendard는 가변 폰트를 사이트에 쓰인 글자와 굵기 400–800만 남겨 파일 하나(약 160KB)로 씁니다(`tools/subset-font.py`, 배포 때 자동 실행). 아직 잘라 넣지 않은 새 한글은 공식 subset 파일이 그 글자만 대신 그립니다
@@ -146,6 +146,10 @@ URL 규칙 (기본 언어 = `en`, 루트에 배치):
 
 - [ ] `config.toml`의 `[author]`(이름, LinkedIn, 이메일)와 `i18n/*.toml`의 `site_title`, `tagline` 수정
 - [ ] `static/img/avatar.svg`를 실제 사진으로 교체 (`config.toml`의 `avatar` 경로도)
-- [ ] [Google Search Console](https://search.google.com/search-console)에 사이트 등록 → `google_site_verification` 입력 → `https://pfclakr.github.io/sitemap.xml` 제출
-- [ ] [네이버 서치어드바이저](https://searchadvisor.naver.com)에 등록 → `naver_site_verification` 입력 → 사이트맵/RSS 제출
+- [ ] [Google Search Console](https://search.google.com/search-console)에 **URL 접두어** 속성으로 `https://pfclakr.github.io/` 등록 → HTML 태그 방식의 `content` 값을 `google_site_verification`에 입력 → 배포 후 확인 → Sitemaps에 `sitemap.xml` 제출
+- [ ] [네이버 서치어드바이저](https://searchadvisor.naver.com) → 웹마스터 도구에 `https://pfclakr.github.io` 등록 → HTML 태그의 `content` 값을 `naver_site_verification`에 입력 → 배포 후 확인
+  - 요청 → 사이트맵 제출: `sitemap.xml`
+  - 요청 → RSS 제출: `https://pfclakr.github.io/ko/rss.xml` (네이버는 RSS를 받으므로 Atom이 아닌 RSS 주소)
+  - 검증 → 웹 페이지 수집에서 새 글을 바로 요청할 수도 있음
+- [ ] IndexNow: `config.toml`의 `indexnow_key`로 `/<key>.txt`가 생성되고, `main` 배포 때 라이브 사이트맵과 비교해 새 글·`lastmod`가 바뀐 페이지만 네이버와 Bing에 보냄. 글을 고쳤다면 `updated`를 올려야 다시 보내짐 (구글은 IndexNow를 받지 않음)
 - [ ] 글마다 `description`을 직접 쓰기 (120–160자 권장)
