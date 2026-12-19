@@ -84,3 +84,28 @@ layers of defence, which is the real lesson of the project:
 
 Each mitigation raises the bar; none is sufficient alone, which is why they're layered. Having had to
 defeat their *absence* by hand makes it obvious what each one is actually buying you.
+
+## Checking that your own program has the protections on
+
+Most of the defences above are switched on by compiler and linker options, so it is a good habit to check that they actually made it
+into a program you built. Distribution defaults often enable them, but a hand-written Makefile overriding the flags and quietly
+dropping them is common too.
+
+| Protection | How to check | When it is on |
+|---|---|---|
+| NX | `readelf -lW prog \| grep GNU_STACK` | Flags are `RW` (not `RWE`) |
+| PIE | `readelf -h prog \| grep Type` | `DYN` |
+| Stack canary | `readelf -sW prog \| grep __stack_chk_fail` | The symbol is there |
+| Full RELRO | `readelf -lW prog \| grep GNU_RELRO` and `readelf -d prog \| grep BIND_NOW` | Both show up |
+| FORTIFY | `readelf -sW prog \| grep _chk@` | Symbols such as `__memcpy_chk` are there |
+| ASLR (system) | `cat /proc/sys/kernel/randomize_va_space` | `2` |
+
+On Debian-based systems, `hardening-check` from the `devscripts` package shows all of this at once, and switching them on yourself
+usually takes options like these.
+
+```sh
+cc -O2 -D_FORTIFY_SOURCE=2 -fstack-protector-strong -fPIE -pie \
+   -Wformat -Wformat-security -Wl,-z,relro,-z,now prog.c -o prog
+```
+
+`_FORTIFY_SOURCE` only works with optimisation on (`-O1` or higher), so its absence from a debug build is nothing unusual.

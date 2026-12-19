@@ -86,3 +86,21 @@ programme :
 - L'anti-débogage et le filtrage de syscalls sont de l'obfuscation, utile pour ralentir l'analyse mais
   jamais une frontière de sécurité ; l'isolation réelle, c'est seccomp, les namespaces et le moindre
   privilège.
+
+## Trouver ces bugs en premier
+
+Les protections sont la dernière ligne de défense une fois qu'un bug a déjà été livré, donc il vaut la peine d'y ajouter des outils
+qui trouvent ce genre de bug avant qu'il ne soit écrit, ou avant la publication.
+
+- Les avertissements du compilateur : `-Wall -Wextra -Wformat=2` signale à la compilation le code qui passe une entrée utilisateur
+  comme chaîne de format, ou les copies aux tailles incohérentes.
+- L'analyse statique : des outils comme `clang --analyze` et `cppcheck` trouvent les accès hors limites et les utilisations après
+  libération possibles sans rien exécuter.
+- Les sanitizers : compilez et lancez les tests avec `-fsanitize=address,undefined`, et les lectures et écritures hors limites
+  s'arrêtent à l'endroit même où elles se produisent.
+- Le fuzzing : libFuzzer ou AFL++ modifie sans cesse les entrées et relance le programme, réveillant les sanitizers avec des entrées
+  auxquelles personne n'avait pensé. C'est particulièrement efficace sur du code qui analyse des entrées.
+
+Côté service déployé, il vaut la peine d'appliquer réellement l'isolation évoquée plus haut. Pour un service systemd, quelques lignes
+comme `NoNewPrivileges=yes`, `SystemCallFilter=@system-service` et `ProtectSystem=strict` réduisent beaucoup ce qu'on peut faire d'un
+bug resté en place.

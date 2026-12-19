@@ -87,3 +87,29 @@ des couches de défense, et c'est la vraie leçon du projet :
 
 Chaque protection relève la barre ; aucune ne suffit seule, d'où leur empilement. Avoir dû vaincre leur
 *absence* à la main rend évident ce que chacune apporte vraiment.
+
+## Vérifier que son propre programme a les protections activées
+
+La plupart des défenses ci-dessus s'activent par des options du compilateur et de l'éditeur de liens, donc il vaut mieux prendre
+l'habitude de vérifier qu'elles sont bien présentes dans un programme qu'on a compilé. Les réglages par défaut des distributions les
+activent souvent, mais il arrive aussi qu'un Makefile écrit à la main écrase les options et les fasse disparaître sans bruit.
+
+| Protection | Comment vérifier | Quand elle est active |
+|---|---|---|
+| NX | `readelf -lW prog \| grep GNU_STACK` | Les drapeaux valent `RW` (pas `RWE`) |
+| PIE | `readelf -h prog \| grep Type` | `DYN` |
+| Canari de pile | `readelf -sW prog \| grep __stack_chk_fail` | Le symbole est présent |
+| Full RELRO | `readelf -lW prog \| grep GNU_RELRO` et `readelf -d prog \| grep BIND_NOW` | Les deux apparaissent |
+| FORTIFY | `readelf -sW prog \| grep _chk@` | Des symboles comme `__memcpy_chk` sont présents |
+| ASLR (système) | `cat /proc/sys/kernel/randomize_va_space` | `2` |
+
+Sur les systèmes dérivés de Debian, `hardening-check` du paquet `devscripts` montre tout cela d'un coup, et pour les activer soi-même
+on utilise en général des options comme celles-ci.
+
+```sh
+cc -O2 -D_FORTIFY_SOURCE=2 -fstack-protector-strong -fPIE -pie \
+   -Wformat -Wformat-security -Wl,-z,relro,-z,now prog.c -o prog
+```
+
+`_FORTIFY_SOURCE` ne fonctionne qu'avec l'optimisation activée (`-O1` ou plus), donc son absence dans une compilation de débogage n'a
+rien d'anormal.

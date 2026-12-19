@@ -75,3 +75,21 @@ Every technique here exists because one defence was deployed without the others.
 - GOT overwrites motivated RELRO (`-Wl,-z,relro,-z,now`), which maps the GOT read-only after startup.
 - Anti-debugging and syscall screening are obfuscation, useful to slow analysis but never a security
   boundary; real isolation is seccomp, namespaces, and least privilege.
+
+## Finding these bugs first
+
+Mitigations are the last line of defence once a bug has already shipped, so it is worth adding tools that find the same kinds of
+bug before they are written, or before they are released.
+
+- Compiler warnings: `-Wall -Wextra -Wformat=2` flags code that passes user input as a format string, or copies with mismatched
+  sizes, at compile time.
+- Static analysis: tools such as `clang --analyze` and `cppcheck` find possible out-of-bounds accesses and use-after-free without
+  running anything.
+- Sanitizers: build and run the tests with `-fsanitize=address,undefined`, and out-of-bounds reads and writes stop right where they
+  happen.
+- Fuzzing: libFuzzer or AFL++ keeps mutating inputs and running the program, waking the sanitizers with inputs no person thought of.
+  It is especially effective on code that parses input.
+
+On the deployed service, it is worth actually applying the isolation mentioned above. For a systemd service, a few lines such as
+`NoNewPrivileges=yes`, `SystemCallFilter=@system-service` and `ProtectSystem=strict` greatly reduce what a remaining bug can be used
+for.

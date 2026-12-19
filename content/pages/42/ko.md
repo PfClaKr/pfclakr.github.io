@@ -1,18 +1,22 @@
 +++
 title = "42 Paris"
-description = "École 42 Paris에서 완료한 모든 프로젝트 — C로 만든 libft부터 Rust 커널, BGP-EVPN 실습, 쿠버네티스까지 — 코드와 상세 글 모음."
+description = "École 42 Paris에서 통과한 프로젝트를 주제별로 모아 두었습니다. C로 만든 libft에서 시작해서 Rust 커널, BGP-EVPN 실습, Kubernetes까지, 각 프로젝트의 코드와 상세 글로 이어집니다."
 in_menu = true
 +++
 
-[École 42](https://42.fr)에는 교수도 강의도 없습니다. 프로젝트를 직접 만들면서 배우고,
-모든 프로젝트는 다른 학생들이 대면으로 평가합니다.
-아래는 제가 **42 Paris**(로그인 `ychun`)에서 통과한 프로젝트를 주제별로 정리한 것입니다.
-이름을 누르면 해당 저장소로 이동하고, 전체 목록은
-[PfClaKr/Ecole42Paris](https://github.com/PfClaKr/Ecole42Paris)에 있습니다.
+[École 42](https://42.fr)에는 교수도 강의도 없고, 학생들이 프로젝트를 직접 만들면서 배우고, 모든 프로젝트는 다른 학생들이
+얼굴을 맞대고 평가하는 방식으로 돌아갑니다. 학비가 없는 대신 입학 전에 4주 동안 매일 과제를 푸는 피신(Piscine)이라는 선발 과정을
+거쳐야 하고, 들어간 뒤에는 모두가 같은 순서로 밟는 공통 과정(common core)을 마치고 나서 관심 분야별 심화 과정(outer core)으로
+넘어가게 됩니다.
+
+아래는 제가 42 Paris(로그인 `ychun`)에서 통과한 프로젝트를 주제별로 정리한 것입니다. 이름을 누르면 해당 저장소로 이동하고, 전체
+목록은 [PfClaKr/Ecole42Paris](https://github.com/PfClaKr/Ecole42Paris)에 있습니다.
 
 <p class="stats-42"><a href="https://42cv.dev/ychun" rel="noopener"><img src="https://42cv.dev/api/badge/cmp1jhhsl00020jt1xrx8atv5/stats?cursusId=21&amp;coalitionId=48" alt="ychun의 42 통계" loading="lazy" decoding="async"></a></p>
 
 ## C 기초
+
+표준 라이브러리 없이 메모리와 문자열을 직접 다루는 단계로, 여기서 만든 `libft`를 이후 C 프로젝트에서 쭉 가져다 쓰게 됩니다.
 
 | 프로젝트 | 내용 | 기술 |
 |---|---|---|
@@ -24,6 +28,8 @@ in_menu = true
 
 ## 유닉스 프로세스와 동시성
 
+시그널, `fork`와 파이프, 스레드와 뮤텍스처럼 운영체제가 프로세스를 다루는 방식을 직접 부딪히면서 배우는 과제들입니다.
+
 | 프로젝트 | 내용 | 기술 |
 |---|---|---|
 | [minitalk](https://github.com/PfClaKr/Ecole42Paris_Minitalk) | `SIGUSR1`/`SIGUSR2` 시그널만으로 문자열을 비트 단위로 주고받는 클라이언트/서버 · [상세 글](/ko/posts/42/common-core/minitalk/) | C, 시그널 |
@@ -32,11 +38,15 @@ in_menu = true
 
 ## 그래픽스
 
+창을 띄우는 MiniLibX 말고는 따로 기대는 것 없이, 벡터 계산부터 조명까지 레이 트레이서를 처음부터 만드는 과제입니다.
+
 | 프로젝트 | 내용 | 기술 |
 |---|---|---|
 | [miniRT](https://github.com/PfClaKr/Ecole42Paris_miniRT) | 레이 트레이서: 구·평면·원기둥·원뿔, 퐁(Phong) 조명과 그림자. 보너스로 체커보드·범프·이미지 텍스처 · [상세 글](/ko/posts/42/common-core/minirt/) | C, MiniLibX |
 
 ## C++
+
+C++98 기준으로 클래스, 상속, 템플릿, STL을 차례로 익히고, 마지막에는 그걸로 실제로 동작하는 HTTP 서버를 만들게 됩니다.
 
 | 프로젝트 | 내용 | 기술 |
 |---|---|---|
@@ -44,6 +54,8 @@ in_menu = true
 | [webserv](https://github.com/PfClaKr/Ecole42Paris_Webserv) | nginx 스타일 설정, 논블로킹 I/O, 정적 파일, 업로드, CGI를 지원하는 HTTP/1.1 서버 (팀 프로젝트) · [상세 글](/ko/posts/42/common-core/webserv/) | C++98 |
 
 ## 저수준과 커널
+
+어셈블리와 호출 규약에서 시작해서 Linux 커널 모듈, 그리고 아무것도 없는 상태에서 부팅하는 커널까지 내려가는 과제들입니다.
 
 | 프로젝트 | 내용 | 기술 |
 |---|---|---|
@@ -53,6 +65,8 @@ in_menu = true
 
 ## 보안
 
+격리된 가상 머신 안에서 취약한 바이너리와 백도어가 어떻게 동작하는지 들여다보고, 그걸 막는 방법을 이해하는 과제들입니다.
+
 | 프로젝트 | 내용 | 기술 |
 |---|---|---|
 | [RainFall](https://github.com/PfClaKr/Ecole42Paris_Rainfall) | 바이너리 익스플로잇 14단계: 리버스 엔지니어링, 스택·힙 오버플로, 포맷 스트링 · [상세 글](/ko/posts/42/outer-core/security/rainfall/) | GDB, Python |
@@ -61,12 +75,16 @@ in_menu = true
 
 ## 네트워크
 
+패킷을 직접 만들어 보내는 것부터 데이터센터에서 쓰는 오버레이 네트워크 구성까지 다룹니다.
+
 | 프로젝트 | 내용 | 기술 |
 |---|---|---|
 | [ft_ping](https://github.com/PfClaKr/Ecole42Paris_ft_ping) | raw ICMP 소켓으로 `ping` 재구현: 체크섬, TTL, 타임아웃, RTT 통계 · [상세 글](/ko/posts/42/outer-core/system-administration/ft-ping-raw-sockets/) | C |
 | [BADASS](https://github.com/PfClaKr/Ecole42Paris_BADASS) | FRRouting을 쓴 GNS3 실습: 정적·멀티캐스트 VXLAN, 그리고 Route Reflector를 둔 BGP-EVPN 스파인-리프 구조 · [상세 글](/ko/posts/42/outer-core/system-administration/badass-bgp-evpn-vxlan/) | GNS3, FRR, Docker |
 
 ## DevOps와 웹
+
+컨테이너, Kubernetes, GitOps로 서비스를 띄우는 방법과, 여럿이 함께 만든 실시간 웹 서비스가 들어 있습니다.
 
 | 프로젝트 | 내용 | 기술 |
 |---|---|---|

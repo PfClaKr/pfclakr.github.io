@@ -75,3 +75,26 @@ RainFall의 VM은 보호 기능을 일부러 꺼 뒀습니다. 요즘 시스템�
 
 완화 기법마다 문턱을 높이지만 하나만으로는 충분하지 않아서 겹겹이 쌓는 것이고, 이것들이 없는 상태를 손으로 뚫어 봐야 각각이
 실제로 무엇을 막아 주는지가 분명해집니다.
+
+## 내 프로그램에 보호가 켜져 있는지 확인하기
+
+위의 방어들은 대부분 컴파일러와 링커 옵션으로 켜지기 때문에, 직접 만든 프로그램에 실제로 들어갔는지 확인해 보는 습관을 들이는 게
+좋습니다. 배포판의 기본 설정이 켜 주는 경우가 많지만, 직접 쓴 Makefile이 옵션을 덮어쓰면서 조용히 빠지는 일도 흔합니다.
+
+| 보호 | 확인 방법 | 켜져 있을 때 |
+|---|---|---|
+| NX | `readelf -lW prog \| grep GNU_STACK` | 플래그가 `RW` (`RWE`가 아님) |
+| PIE | `readelf -h prog \| grep Type` | `DYN` |
+| 스택 카나리 | `readelf -sW prog \| grep __stack_chk_fail` | 심볼이 있음 |
+| Full RELRO | `readelf -lW prog \| grep GNU_RELRO`와 `readelf -d prog \| grep BIND_NOW` | 둘 다 나옴 |
+| FORTIFY | `readelf -sW prog \| grep _chk@` | `__memcpy_chk` 같은 심볼이 있음 |
+| ASLR (시스템) | `cat /proc/sys/kernel/randomize_va_space` | `2` |
+
+Debian 계열이라면 `devscripts` 패키지의 `hardening-check`가 이걸 한 번에 보여 주고, 직접 켤 때는 보통 아래 정도의 옵션을 씁니다.
+
+```sh
+cc -O2 -D_FORTIFY_SOURCE=2 -fstack-protector-strong -fPIE -pie \
+   -Wformat -Wformat-security -Wl,-z,relro,-z,now prog.c -o prog
+```
+
+`_FORTIFY_SOURCE`는 최적화(`-O1` 이상)가 켜져 있을 때만 동작하기 때문에, 디버그 빌드에서는 빠져 있어도 이상한 게 아닙니다.
