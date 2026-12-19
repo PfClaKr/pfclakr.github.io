@@ -5,14 +5,14 @@ tags = ["linux", "boot", "uefi", "firmware", "embedded"]
 date = 2026-11-05T10:00:00
 +++
 
-Quand un noyau Linux démarre, plusieurs programmes se sont déjà exécutés l'un après l'autre. Cette série
-couvre ce terrain en trois parties. Cet article décrit le déroulement général, de la mise sous tension au
+Quand un noyau Linux démarre, plusieurs programmes se sont déjà exécutés l'un après l'autre. Dans cette série, je
+reprends ce chemin en trois parties. Cet article décrit le déroulement général, de la mise sous tension au
 saut du chargeur d'amorçage dans le noyau ; la [partie 2](/fr/posts/unix/boot/boot-2-u-boot/) traite
 d'U-Boot, qui occupe la place du chargeur sur les cartes embarquées ; la
 [partie 3](/fr/posts/unix/boot/boot-3-initramfs/) de l'initramfs, qui s'exécute avant que le noyau ait
 trouvé son système de fichiers racine.
 
-Les journaux sont la sortie réelle du démarrage, dans QEMU (q35 avec le micrologiciel UEFI OVMF), de l'image
+Les journaux de cet article viennent d'un vrai démarrage, dans QEMU (q35 avec le micrologiciel UEFI OVMF), de l'image
 disque construite dans l'[article sur GRUB et l'A/B](/fr/posts/unix/boot/grub-ab/).
 
 ## Vue d'ensemble
@@ -39,7 +39,7 @@ s'exécuter, trouver cette étape, la charger en mémoire, puis y sauter.** La r
 
 Au reset, un CPU va chercher sa première instruction à une adresse fixe, le vecteur de reset.
 
-- **Sur x86**, c'est l'adresse physique `0xFFFFFFF0`, 16 octets sous les 4 Gio. La carte mère y projette la
+- Sur x86, c'est l'adresse physique `0xFFFFFFF0`, 16 octets sous les 4 Gio. La carte mère y projette la
   flash SPI qui contient le micrologiciel. On en voit la trace vers la fin de la carte mémoire du journal QEMU :
 
   ```text
@@ -48,7 +48,7 @@ Au reset, un CPU va chercher sa première instruction à une adresse fixe, le ve
 
   Les 4 Mio juste sous les 4 Gio sont réservés : c'est là qu'est projetée l'image du micrologiciel OVMF
   (`OVMF_CODE_4M.fd`), le vecteur de reset se trouvant tout à sa fin.
-- **Les SoC ARM** démarrent dans la ROM masquée (ROM de démarrage) intégrée à la puce. Le fabricant grave ce
+- Les SoC ARM démarrent dans la ROM masquée (ROM de démarrage) intégrée à la puce. Le fabricant grave ce
   code ; il est impossible à modifier et son source n'est généralement pas publié.
 
 À ce stade, la DRAM n'est pas encore utilisable. Il faut configurer son contrôleur mémoire et calibrer ses
@@ -127,20 +127,20 @@ ignorent GPT de prendre le disque pour un disque vide et de l'écraser.
 Les SoC embarqués n'ont souvent pas de micrologiciel généraliste en flash SPI. La ROM de démarrage assure
 une partie de ce rôle :
 
-1. **Choisir le support de démarrage.** La ROM lit les broches de mode de démarrage de la carte ou les eFuses
+1. Choisir le support de démarrage. La ROM lit les broches de mode de démarrage de la carte ou les eFuses
    de la puce pour choisir entre eMMC, carte SD, flash SPI NOR ou un mode de récupération USB.
-2. **Charger un chargeur de premier niveau en SRAM.** Elle lit un petit programme à un emplacement fixe (par
+2. Charger un chargeur de premier niveau en SRAM. Elle lit un petit programme à un emplacement fixe (par
    exemple le début d'une partition boot de l'eMMC) dans la SRAM interne du SoC. Cette SRAM fait
    typiquement de quelques dizaines à quelques centaines de Ko : le programme doit être petit. Sur les puces
    où le démarrage sécurisé est activé, c'est ici que sa signature est vérifiée avec un hachage de clé
    publique gravé dans les eFuses.
-3. **Le chargeur de premier niveau initialise la DRAM** et y charge l'étape suivante.
+3. Le chargeur de premier niveau initialise la DRAM et y charge l'étape suivante.
 
-Un chargeur de premier niveau courant est **U-Boot SPL** (Secondary Program Loader). U-Boot complet est trop
+Un chargeur de premier niveau courant est U-Boot SPL (Secondary Program Loader). U-Boot complet est trop
 gros pour la SRAM : une petite version compilée à partir des mêmes sources ne fait que l'initialisation de
 la DRAM et le chargement de l'étape suivante.
 
-Sur ARM 64 bits (ARMv8-A), **TF-A** (Trusted Firmware-A) s'intercale souvent. ARM sépare les privilèges en
+Sur ARM 64 bits (ARMv8-A), TF-A (Trusted Firmware-A) s'intercale souvent. ARM sépare les privilèges en
 EL3 (micrologiciel), EL2 (hyperviseur), EL1 (noyau) et EL0 (utilisateur), et du code doit rester résident en EL3 :
 
 | Étape TF-A | Rôle |
@@ -169,7 +169,7 @@ Le contrat arm64 est décrit dans `Documentation/arch/arm64/booting.rst` du noya
 dans `x0`, MMU et cache de données désactivés, saut au point d'entrée du noyau, de préférence en EL2. Pour
 x86, `Documentation/arch/x86/boot.rst` définit le format de `boot_params` (la « zero page »).
 
-Sur x86 UEFI, **le noyau est lui-même une application EFI** (le stub EFI). GRUB 2.12 lance le noyau comme
+Sur x86 UEFI, le noyau est lui-même une application EFI (le stub EFI). GRUB 2.12 lance le noyau comme
 image EFI et lui transmet l'initramfs via un protocole EFI. Le noyau récupère la carte mémoire auprès des
 services du micrologiciel, y met fin avec `ExitBootServices` et passe à son propre code. La ligne qui
 précède le premier message du noyau dans le journal QEMU vient de ce stub EFI :

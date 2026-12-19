@@ -5,17 +5,17 @@ tags = ["bash", "awk", "unix", "shell"]
 +++
 
 L'[article sur sed](/fr/posts/unix/bash/sed/) se terminait par « utilisez awk quand il s'agit de
-champs ». Celui-ci reprend à partir de là, et ajoute les autres commandes présentes dans tout
-pipeline sérieux mais rarement expliquées : `xargs`, `find -exec`, et une poignée de petits outils
+champs ». Celui-ci reprend à partir de là, avec les autres commandes qu'on retrouve dans presque
+tous les pipelines mais qu'on explique rarement : `xargs`, `find -exec`, et une poignée de petits outils
 qui remplacent chacun une boucle qu'on écrirait sinon à la main.
 
-Les exemples ont été exécutés avec GNU coreutils/findutils et `mawk` ; ce qui est propre à une
-implémentation est signalé.
+J'ai lancé les exemples avec GNU coreutils, findutils et `mawk`, et je signale ce qui n'existe que dans
+une seule implémentation.
 
 ## awk : motifs et actions
 
 Un programme awk est une liste de règles `motif { action }`. Pour chaque ligne d'entrée (un
-**enregistrement**), awk la découpe en **champs** `$1`, `$2`, … `$NF`, puis exécute chaque action dont
+enregistrement), awk la découpe en champs `$1`, `$2`, … `$NF`, puis exécute chaque action dont
 le motif correspond. Un motif absent correspond à toutes les lignes ; une action absente affiche la ligne.
 
 ```bash
@@ -55,9 +55,8 @@ awk '$9 == 404 { print $7 }' access.log                   # chemins qui ont renv
 awk '{ bytes[$1] += $10 } END { for (ip in bytes) print bytes[ip], ip }' access.log | sort -rn
 ```
 
-Deux idiomes méritent d'être retenus, parce qu'on les croise partout.
-
-**Supprimer les doublons sans trier** (garde la première occurrence, dans l'ordre) :
+Il y a deux idiomes qu'on croise partout et qui valent la peine d'être retenus. Le premier supprime les
+doublons sans trier, en gardant la première occurrence dans l'ordre :
 
 ```bash
 printf 'b\na\nb\nc\na\n' | awk '!seen[$0]++'
@@ -69,7 +68,7 @@ printf 'b\na\nb\nc\na\n' | awk '!seen[$0]++'
 `seen[$0]++` renvoie l'ancien compteur, qui vaut 0 (faux) la première fois qu'une ligne apparaît ;
 `!` le rend vrai, et un motif sans action affiche la ligne.
 
-**Filtrer un fichier par les clés d'un autre :**
+Le second filtre un fichier à partir des clés d'un autre :
 
 ```bash
 awk -F: 'NR == FNR { ok[$1]; next } $1 in ok' utilisateurs-autorises.txt /etc/passwd
@@ -81,8 +80,8 @@ règle mémorise chaque clé et `next` saute le reste. Pour le second fichier ce
 
 ## xargs : transformer des lignes en arguments
 
-Beaucoup de commandes prennent des noms de fichiers en arguments, pas sur l'entrée standard. La
-solution tentante, `rm $(find . -name '*.log')`, casse dès qu'un nom contient une espace, et peut
+Beaucoup de commandes prennent des noms de fichiers en arguments, pas sur l'entrée standard. On a
+donc vite envie d'écrire `rm $(find . -name '*.log')`, mais ça casse dès qu'un nom contient une espace, et peut
 dépasser la longueur maximale de la ligne de commande sur une grosse arborescence :
 
 ```bash
@@ -115,8 +114,8 @@ find . -name '*.png' -print0 | xargs -0 -P 4 -n 16 optipng   # 4 processus, 16 f
 ```
 
 :::warning
-La ligne `-r` compte plus qu'il n'y paraît : GNU xargs lance la commande une fois même sans entrée,
-donc `... | xargs rm` avec une liste vide exécute un `rm` nu. Ajoutez `-r`, ou utilisez `find -exec`.
+L'option `-r` compte plus qu'il n'y paraît : GNU xargs lance la commande une fois même sans entrée,
+donc `... | xargs rm` avec une liste vide exécute un `rm` nu. J'ajoute toujours `-r`, ou bien j'utilise `find -exec`.
 :::
 
 ## find -exec : `\;` ou `+`
@@ -147,23 +146,24 @@ le `-print` explicite, le répertoire élagué serait lui aussi affiché.
 
 ## Les petits outils qui remplacent une boucle
 
-Chacun fait une seule chose, et chacun évite régulièrement d'écrire une boucle `while read`.
+Chacun de ces outils ne fait qu'une seule chose, mais ensemble, ils m'évitent très souvent d'écrire une
+boucle `while read`.
 
-**`tr`** remplace ou supprime des caractères :
+`tr` remplace ou supprime des caractères :
 
 ```bash
 echo 'Hello   World' | tr -s ' ' | tr 'a-z' 'A-Z'   # HELLO WORLD
 tr -d '\r' < windows.txt > unix.txt                 # retirer les fins de ligne CRLF
 ```
 
-**`cut`** extrait des colonnes par délimiteur ou par position :
+`cut` extrait des colonnes par délimiteur ou par position :
 
 ```bash
 cut -d: -f1,7 /etc/passwd     # utilisateur:shell
 cut -c1-8 fichier             # 8 premiers caractères de chaque ligne
 ```
 
-**`comm`** compare deux fichiers **triés** ligne par ligne, sur trois colonnes : seulement dans le
+`comm` compare deux fichiers triés ligne par ligne, sur trois colonnes : seulement dans le
 premier, seulement dans le second, dans les deux. On masque des colonnes avec `-1`, `-2`, `-3`. Avec
 la substitution de processus `<(…)`, aucun fichier temporaire n'est nécessaire :
 
@@ -172,14 +172,14 @@ comm -12 <(sort a.txt) <(sort b.txt)     # lignes présentes dans les deux
 comm -23 <(sort a.txt) <(sort b.txt)     # lignes seulement dans a.txt
 ```
 
-**`paste`** fusionne des lignes : côte à côte, ou toutes les lignes d'un fichier en une seule :
+`paste` fusionne des lignes : côte à côte, ou toutes les lignes d'un fichier en une seule :
 
 ```bash
 paste noms.txt tailles.txt    # nom<TAB>taille
 paste -sd, liste.txt          # a,b,c
 ```
 
-**`sort -k`**, **`uniq -c`**, **`column -t`** terminent la plupart des rapports :
+`sort -k`, `uniq -c`, `column -t` terminent la plupart des rapports :
 
 ```bash
 sort -t, -k2,2n data.csv      # tri numérique sur le 2e champ séparé par des virgules
@@ -190,7 +190,7 @@ column -t rapport.txt         # aligner des colonnes séparées par des blancs
 `-k2,2n` signifie « la clé commence et finit au champ 2, comparer comme des nombres » ; un simple
 `-k2` comparerait du champ 2 jusqu'à la fin de la ligne.
 
-**`tee`** écrit son entrée dans un fichier et sur la sortie standard. C'est aussi la façon standard
+`tee` écrit son entrée dans un fichier et sur la sortie standard. C'est aussi la façon standard
 d'écrire dans un fichier appartenant à root depuis un pipeline, car dans `sudo cmd > fichier` la
 redirection est faite par votre shell, pas par `sudo` :
 

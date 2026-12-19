@@ -1,5 +1,5 @@
 +++
-title = "Le démarrage 2 : U-Boot — environnement, bootcmd, FIT et un script A/B"
+title = "Le démarrage 2 : l'environnement d'U-Boot, bootcmd, FIT et un script A/B"
 description = "Ce que fait vraiment U-Boot, le chargeur d'amorçage du Linux embarqué, exécuté sur QEMU arm64 : l'environnement et fw_setenv côté Linux, le standard boot et extlinux.conf, un démarrage à la main avec booti, des images FIT vérifiées par hachage, et le choix d'un slot A/B dans un script de démarrage."
 tags = ["linux", "u-boot", "boot", "embedded", "arm64"]
 date = 2026-11-05T11:00:00
@@ -7,10 +7,10 @@ date = 2026-11-05T11:00:00
 
 La [partie 1](/fr/posts/unix/boot/boot-1-firmware/) s'arrêtait sur la ROM de démarrage d'un SoC ARM qui charge
 un petit chargeur de premier niveau (U-Boot SPL ou équivalent) en SRAM, ce chargeur initialisant la DRAM puis
-chargeant l'étape suivante. Cette étape suivante est le plus souvent U-Boot. Cet article décrit ce que fait
+chargeant l'étape suivante. Cette étape suivante est le plus souvent U-Boot. Dans cet article, je regarde ce que fait
 U-Boot jusqu'à avoir trouvé le noyau, l'avoir chargé et y avoir sauté.
 
-L'environnement de test : la machine `virt` de QEMU (Cortex-A57), U-Boot 2025.10 du paquet `u-boot-qemu`
+Pour les tests, j'ai utilisé la machine `virt` de QEMU (Cortex-A57), U-Boot 2025.10 du paquet `u-boot-qemu`
 d'Ubuntu 24.04, et le noyau arm64 6.8 d'Ubuntu. L'initramfs est un busybox minimal qui affiche ce qu'il a reçu
 du chargeur puis éteint la machine.
 
@@ -77,7 +77,7 @@ séparées par des octets NUL, puis du remplissage jusqu'à une taille fixe :
 
 Cette version QEMU utilise les 256 Kio (`0x40000`) du début de la deuxième banque de flash. La dernière ligne
 de `printenv`, `Environment size: 514/262140 bytes`, donne 256 Kio moins les 4 octets du CRC. Certaines
-configurations utilisent un **environnement redondant** : deux copies écrites en alternance, avec un octet de
+configurations utilisent un environnement redondant : deux copies écrites en alternance, avec un octet de
 drapeau en plus, pour qu'une copie intacte survive à une coupure de courant pendant une écriture.
 
 Sous Linux, `fw_printenv` et `fw_setenv` de `libubootenv` (ou de `tools/env` dans les sources d'U-Boot) lisent
@@ -218,7 +218,7 @@ chosen {
 ## Les images FIT
 
 Avec le noyau, l'initramfs et le DTB en fichiers séparés, des fichiers incompatibles peuvent se retrouver
-ensemble, et rien ne permet de vérifier leur intégrité. **FIT** (Flattened Image Tree) les regroupe dans un
+ensemble, et rien ne permet de vérifier leur intégrité. FIT (Flattened Image Tree) les regroupe dans un
 seul fichier au format arbre de périphériques, avec un hachage (et éventuellement une signature) pour chacun.
 La source est un fichier `.its` :
 
@@ -311,7 +311,7 @@ ERROR -2: can't get kernel image!
 
 :::warning Hachages et signatures
 Les hachages ne protègent que contre la corruption accidentelle : un attaquant n'a qu'à les recalculer. Contre
-la falsification, le FIT reçoit une **signature** : `mkimage -k répertoire_clés -K u-boot.dtb -r` le signe et
+la falsification, le FIT reçoit une signature : `mkimage -k répertoire_clés -K u-boot.dtb -r` le signe et
 intègre la clé publique dans le DTB d'U-Boot comme clé *obligatoire*, et U-Boot refuse de démarrer toute
 configuration qu'il ne peut pas vérifier avec cette clé. U-Boot lui-même, clé publique comprise, est protégé
 par la vérification de signature de la ROM de démarrage vue en partie 1. On obtient ainsi une chaîne de

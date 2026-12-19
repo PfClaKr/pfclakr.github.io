@@ -1,21 +1,21 @@
 +++
 title = "awk, xargs and find: the commands that take a while to click"
-description = "The pipeline tools people copy from Stack Overflow without quite understanding them: awk's pattern–action model, xargs and filenames with spaces, find -exec with ; vs +, and the small helpers tr, cut, comm, paste and column."
+description = "The pipeline tools we all copy from Stack Overflow without quite understanding them: awk's pattern–action model, xargs and filenames with spaces, find -exec with ; vs +, and the small helpers tr, cut, comm, paste and column."
 tags = ["bash", "awk", "unix", "shell"]
 +++
 
 The [sed post](/posts/unix/bash/sed/) ended with "use awk when the job is about fields". This one
-picks up from there, and adds the other commands that show up in every serious pipeline but rarely
+picks up from there, with the other commands that show up in almost every pipeline but rarely
 get explained: `xargs`, `find -exec`, and a handful of small tools that each replace a loop you would
 otherwise write by hand.
 
-Examples were run with GNU coreutils/findutils and `mawk`; anything specific to one implementation
-is pointed out.
+I ran the examples with GNU coreutils, findutils and `mawk`, and I point out anything that only one
+implementation has.
 
 ## awk: patterns and actions
 
-An awk program is a list of `pattern { action }` rules. For every input line (a **record**), awk
-splits it into **fields** `$1`, `$2`, … `$NF`, then runs each action whose pattern matches. A missing
+An awk program is a list of `pattern { action }` rules. For every input line (a record), awk
+splits it into fields `$1`, `$2`, … `$NF`, then runs each action whose pattern matches. A missing
 pattern matches every line; a missing action prints the line.
 
 ```bash
@@ -53,9 +53,8 @@ awk '$9 == 404 { print $7 }' access.log                   # paths that returned 
 awk '{ bytes[$1] += $10 } END { for (ip in bytes) print bytes[ip], ip }' access.log | sort -rn
 ```
 
-Two idioms are worth memorising because you will see them everywhere.
-
-**Remove duplicate lines without sorting** (keeps the first occurrence, in order):
+There are two idioms you will see everywhere, and they are worth memorising. The first removes
+duplicate lines without sorting, keeping the first occurrence in order:
 
 ```bash
 printf 'b\na\nb\nc\na\n' | awk '!seen[$0]++'
@@ -67,7 +66,7 @@ printf 'b\na\nb\nc\na\n' | awk '!seen[$0]++'
 `seen[$0]++` returns the old count, which is 0 (false) the first time a line appears; `!` makes it
 true, and a pattern with no action prints the line.
 
-**Filter one file by the keys of another:**
+The second filters one file by the keys of another:
 
 ```bash
 awk -F: 'NR == FNR { ok[$1]; next } $1 in ok' allowed-users.txt /etc/passwd
@@ -79,8 +78,8 @@ the lines whose key was seen. It is a join without sorting either input.
 
 ## xargs: turning lines into arguments
 
-Many commands take file names as arguments, not on standard input. The tempting fix,
-`rm $(find . -name '*.log')`, breaks as soon as a name contains a space, and can exceed the maximum
+Many commands take file names as arguments, not on standard input. So it is tempting to write
+`rm $(find . -name '*.log')`, but that breaks as soon as a name contains a space, and can exceed the maximum
 argument length on big trees:
 
 ```bash
@@ -113,8 +112,8 @@ find . -name '*.png' -print0 | xargs -0 -P 4 -n 16 optipng   # 4 workers, 16 fil
 ```
 
 :::warning
-The `-r` row matters more than it looks: GNU xargs runs the command once even with no input, so
-`... | xargs rm` with an empty list runs a bare `rm`. Add `-r`, or use `find -exec`.
+The `-r` option matters more than it looks: GNU xargs runs the command once even with no input, so
+`... | xargs rm` with an empty list runs a bare `rm`. I would always add `-r`, or use `find -exec`.
 :::
 
 ## find -exec: `\;` versus `+`
@@ -145,23 +144,24 @@ the pruned directory itself would be printed too.
 
 ## Small tools that replace a loop
 
-Each of these does one thing, and each one regularly saves writing a `while read` loop.
+Each of these tools does just one thing, but together they save me from writing a `while read` loop
+more often than I can count.
 
-**`tr`** translates or deletes characters:
+`tr` translates or deletes characters:
 
 ```bash
 echo 'Hello   World' | tr -s ' ' | tr 'a-z' 'A-Z'   # HELLO WORLD
 tr -d '\r' < windows.txt > unix.txt                 # strip CRLF line endings
 ```
 
-**`cut`** picks columns by delimiter or by character position:
+`cut` picks columns by delimiter or by character position:
 
 ```bash
 cut -d: -f1,7 /etc/passwd     # user:shell
 cut -c1-8 file                # first 8 characters of each line
 ```
 
-**`comm`** compares two **sorted** files line by line, in three columns: only in the first, only in
+`comm` compares two sorted files line by line, in three columns: only in the first, only in
 the second, in both. You hide columns with `-1`, `-2`, `-3`. Combined with process substitution
 `<(…)` it needs no temporary files:
 
@@ -170,14 +170,14 @@ comm -12 <(sort a.txt) <(sort b.txt)     # lines in both
 comm -23 <(sort a.txt) <(sort b.txt)     # lines only in a.txt
 ```
 
-**`paste`** merges lines: side by side, or all lines of one file into one:
+`paste` merges lines: side by side, or all lines of one file into one:
 
 ```bash
 paste names.txt sizes.txt     # name<TAB>size
 paste -sd, list.txt           # a,b,c
 ```
 
-**`sort -k`**, **`uniq -c`**, **`column -t`** finish most reports:
+`sort -k`, `uniq -c`, `column -t` finish most reports:
 
 ```bash
 sort -t, -k2,2n data.csv      # sort by the 2nd comma-separated field, numerically
@@ -188,7 +188,7 @@ column -t report.txt          # align whitespace-separated columns
 `-k2,2n` means "key starts and ends at field 2, compare as numbers"; a bare `-k2` would compare from
 field 2 to the end of the line.
 
-**`tee`** writes its input to a file and to standard output, which is also the standard way to write
+`tee` writes its input to a file and to standard output, which is also the standard way to write
 to a root-owned file from a pipeline, because the redirection in `sudo cmd > file` is done by your
 shell, not by `sudo`:
 

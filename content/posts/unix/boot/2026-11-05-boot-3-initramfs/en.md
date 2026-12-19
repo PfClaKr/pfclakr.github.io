@@ -1,5 +1,5 @@
 +++
-title = "Boot process 3: the initramfs — how the kernel gets to the real root"
+title = "Boot process 3: the initramfs, or how the kernel gets to the real root"
 description = "What the initramfs does between the kernel and the real root filesystem: the cpio format and how the kernel unpacks it, when you can boot without one and when you can't, a hand-made busybox /init with switch_root, the structure of Ubuntu's initramfs-tools and break= debugging, and customising it with hooks and scripts."
 tags = ["linux", "initramfs", "boot", "embedded", "kernel"]
 date = 2026-11-05T12:00:00
@@ -9,14 +9,14 @@ In [part 1](/posts/unix/boot/boot-1-firmware/) and [part 2](/posts/unix/boot/boo
 loaded an initramfs into memory along with the kernel and told the kernel where it was. Once the kernel has
 initialised the hardware, it has to mount the root filesystem and run `/sbin/init`. But if the driver for the
 root disk is built as a module, or the root sits on LVM, RAID or LUKS, or on the network (NFS), the kernel can't
-do that alone. The initramfs fills the gap: **a small root filesystem in memory**.
+do that alone. The initramfs is what fills that gap, a small root filesystem that lives in memory.
 
-The experiments ran on x86 QEMU with Ubuntu's 6.8 kernel, using the disk image (ESP, `rootfs_A`, `rootfs_B`) built
+I ran the experiments on x86 QEMU with Ubuntu's 6.8 kernel, using the disk image (ESP, `rootfs_A`, `rootfs_B`) built
 in the [GRUB A/B post](/posts/unix/boot/grub-ab/).
 
 ## How the kernel handles an initramfs
 
-An initramfs file is a **cpio archive** (newc format), usually compressed with gzip or zstd. An uncompressed
+An initramfs file is a cpio archive (newc format), usually compressed with gzip or zstd. An uncompressed
 archive starts with newc's six-byte magic number:
 
 ```text
@@ -24,19 +24,19 @@ $ head -c 6 initrd.img-6.8.0-147-generic
 070701
 ```
 
-Early in boot the kernel unpacks the archive into **rootfs**, a tmpfs (or ramfs) instance, and runs its `/init`
+Early in boot the kernel unpacks the archive into rootfs, a tmpfs (or ramfs) instance, and runs its `/init`
 as PID 1. `rdinit=` on the command line names a different program. A few details:
 
-- Several archives can be **concatenated**. The kernel unpacks them in order, later files overwriting earlier
+- Several archives can be concatenated. The kernel unpacks them in order, later files overwriting earlier
   ones at the same path. Compressed and uncompressed archives can be mixed.
 - The kernel image carries an initramfs of its own (`CONFIG_INITRAMFS_SOURCE`). By default it is a minimal
   archive with just `/dev`, `/dev/console` and `/root`, and the one from the bootloader is unpacked on top of it.
   Embedded systems sometimes put their whole initramfs there and ship a single kernel file.
-- If there is **no** `/init` after unpacking, the kernel falls back to the old way: it mounts the `root=` device
+- If there is no `/init` after unpacking, the kernel falls back to the old way: it mounts the `root=` device
   itself and runs `/sbin/init` (or `init=`).
 
 :::info
-The older mechanism was **initrd**, a block-device image (a RAM disk). The file name `initrd.img` and the
+The older mechanism was initrd, a block-device image (a RAM disk). The file name `initrd.img` and the
 bootloader command `initrd` are leftovers from that era; nearly everything uses cpio now.
 :::
 
@@ -67,7 +67,7 @@ Naming the same partition by filesystem label (`root=LABEL=rootA`) panics:
 
 The difference is where the information lives. The only `root=` forms the kernel understands itself are device
 names such as `/dev/vda2`, plus `PARTUUID=` and `PARTLABEL=` from the partition table. `LABEL=` and `UUID=` are
-stored **inside the filesystem**, so each device has to be opened and its superblock read. That is the job of
+stored inside the filesystem, so each device has to be opened and its superblock read. That is the job of
 `blkid` and udev in user space, hence the initramfs. The value next to each partition in the panic message is
 its PARTUUID.
 
@@ -128,7 +128,7 @@ exec switch_root /newroot /sbin/init
    too, so values such as `rauc.slot=` are read here as well.
 3. Find the root device. Each partition's `/sys/class/block/*/uevent` has a `PARTNAME=` (the GPT partition
    name), so no udev is needed.
-4. Mount the root on `/newroot`, move `/dev` under it, and **`switch_root`**.
+4. Mount the root on `/newroot`, move `/dev` under it, and `switch_root`.
 
 ```text
 initramfs: pid 1, cmdline: BOOT_IMAGE=/boot/vmlinuz-6.8.0-147-generic root=PARTLABEL=rootfs_A ro rauc.slot=A console=ttyS0
@@ -145,7 +145,7 @@ mounted over it. That is also why `switch_root` only works as PID 1.
 ## A distribution's initramfs: initramfs-tools
 
 Distributions don't build initramfs images by hand; they use a generator. Debian and Ubuntu use
-**initramfs-tools**, Fedora and RHEL **dracut**, Arch Linux **mkinitcpio**. On Ubuntu, installing a kernel
+initramfs-tools, Fedora and RHEL dracut, Arch Linux mkinitcpio. On Ubuntu, installing a kernel
 package runs `update-initramfs`, which creates `/boot/initrd.img-<version>` with `mkinitramfs` doing the work.
 
 Here is an initramfs for the 6.8 kernel built with Ubuntu 24.04's `mkinitramfs`:
@@ -267,8 +267,8 @@ Other useful arguments:
 
 initramfs-tools has two kinds of extension points:
 
-- **hooks** (`/etc/initramfs-tools/hooks/`) run when `mkinitramfs` **builds** the image and decide what goes in;
-- **scripts** (`/etc/initramfs-tools/scripts/<stage>/`) go into the initramfs and run at that stage **during boot**.
+- hooks (`/etc/initramfs-tools/hooks/`) run when `mkinitramfs` builds the image and decide what goes in;
+- scripts (`/etc/initramfs-tools/scripts/<stage>/`) go into the initramfs and run at that stage during boot.
 
 As an example, a hook that adds `blkid`, and a script that prints slot information right after the root is mounted:
 

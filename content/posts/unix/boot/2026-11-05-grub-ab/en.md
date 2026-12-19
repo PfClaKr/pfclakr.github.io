@@ -8,15 +8,15 @@ date = 2026-11-05T09:00:00
 The [A/B partitions post](/posts/architecture/os/ota-update/ab-partitions/) used U-Boot. On x86 UEFI
 machines GRUB usually sits in that spot. The principle is the same: the bootloader has a small state store
 it can read and write, recording which slot to try first and whether an attempt is pending. In GRUB that
-store is **grubenv**.
+store is grubenv.
 
-This post answers:
+In this post I try to answer three questions:
 
 - how GRUB finds `grub.cfg` on a normal install, and why that doesn't fit A/B as is;
-- where the shared, **primary GRUB** lives and how it chooses a slot;
-- how each slot keeps **its own kernel and its own grub.cfg**, and how to change `update-grub` for that.
+- where the shared, primary GRUB lives and how it chooses a slot;
+- how each slot keeps its own kernel and its own grub.cfg, and how to change `update-grub` for that.
 
-Everything below was booted for real in QEMU (OVMF UEFI firmware) with an Ubuntu 6.8 kernel. GRUB is
+I booted everything below for real in QEMU (OVMF UEFI firmware) with an Ubuntu 6.8 kernel. GRUB is
 2.12 from Ubuntu 24.04.
 
 ## How GRUB finds grub.cfg on a normal install
@@ -39,12 +39,12 @@ Installing Debian or Ubuntu on a UEFI machine gives this boot path:
 
 In an A/B setup this breaks in three places:
 
-- **The pointer names one filesystem.** Switching slots means rewriting a file on the ESP, a write with no
+- The pointer names one filesystem. Switching slots means rewriting a file on the ESP, a write with no
   automatic way back if the new slot doesn't boot.
-- **Both slots can have the same UUID.** Image-based updates write the same filesystem image to both
+- Both slots can have the same UUID. Image-based updates write the same filesystem image to both
   slots, so `search.fs_uuid` and the `root=UUID=…` that `update-grub` emits both pick whichever copy is
   found first.
-- **Packages overwrite the ESP.** Ubuntu's `grub-efi-amd64-signed` re-runs `grub-install` from its postinst
+- Packages overwrite the ESP. Ubuntu's `grub-efi-amd64-signed` re-runs `grub-install` from its postinst
   on upgrade whenever `/boot/grub/x86_64-efi/core.efi` exists. Upgrading packages in slot B rewrites the
   shared ESP's GRUB and pointer in terms of slot B.
 
@@ -67,10 +67,10 @@ rootfs_B (ext4, GPT name rootfs_B)
 └── boot/ …                 same layout
 ```
 
-- The **primary GRUB** (ESP) only chooses a slot. It knows nothing about kernels or command lines.
-- A **slot's grub.cfg** only boots that slot's kernel. It is updated with the slot, and upgrading the
+- The primary GRUB (ESP) only chooses a slot. It knows nothing about kernels or command lines.
+- A slot's grub.cfg only boots that slot's kernel. It is updated with the slot, and upgrading the
   kernel inside a slot makes that slot's `update-grub` regenerate its own file and nothing else.
-- Slots are identified by **GPT partition name** (`rootfs_A`, `rootfs_B`), not UUID. The name lives in the
+- Slots are identified by GPT partition name (`rootfs_A`, `rootfs_B`), not UUID. The name lives in the
   partition table, so writing the same image to both slots doesn't change it.
 
 ## grubenv: the only file GRUB can write
@@ -98,7 +98,7 @@ A_TRY=0
 ```
 
 The fixed 1024-byte size is deliberate. GRUB has no filesystem write support, so `save_env` finds the disk
-blocks the file already occupies and **overwrites them in place**. It cannot grow the file or allocate
+blocks the file already occupies and overwrites them in place. It cannot grow the file or allocate
 blocks, so the file is created at a fixed size. For the same reason the filesystem must expose plain block
 locations: FAT and ext4 work, while LVM or RAID, btrfs, ZFS and SquashFS are refused (Ubuntu's
 `/etc/grub.d/00_header` checks exactly this list). The ESP is FAT, which makes it a good home for grubenv.
@@ -159,15 +159,15 @@ configfile /boot/grub/grub.cfg
 
 Line by line:
 
-- **Defaults first, then `load_env`.** If grubenv is empty or a variable is missing, the script still runs
+- Defaults first, then `load_env`. If grubenv is empty or a variable is missing, the script still runs
   on known values. Passing a list to `load_env` reads only these five, whatever else grubenv contains.
-- **In `ORDER`**, pick the first slot with `OK=1` and `TRY=0`.
-- **Save `TRY=1`, then boot.** If the kernel hangs or the power goes, the next boot finds the attempt
+- In `ORDER`, pick the first slot with `OK=1` and `TRY=0`.
+- Save `TRY=1`, then boot. If the kernel hangs or the power goes, the next boot finds the attempt
   already spent and skips the slot. The slot keeps being chosen only if Linux comes up and sets `TRY=0`.
-- **Flags instead of a counter** because GRUB's scripting has no arithmetic: `$((n-1))` is a syntax error,
+- Flags instead of a counter because GRUB's scripting has no arithmetic: `$((n-1))` is a syntax error,
   and there is neither `expr` nor `setexpr`. A countdown like U-Boot's `BOOT_A_LEFT=3` can't be written
   directly, so the scheme allows a single attempt.
-- **Set `root`, then `configfile`.** The slot's partition becomes `root` and its `/boot/grub/grub.cfg` is
+- Set `root`, then `configfile`. The slot's partition becomes `root` and its `/boot/grub/grub.cfg` is
   read. `search --label` would work instead of partition numbers, but only if each slot's filesystem label
   differs.
 
@@ -186,13 +186,13 @@ checked it with grub-emu:
 | variables changed in the slot | don't come back to the chooser |
 
 The unchanged `$prefix` matters. If the slot's grub.cfg calls `load_env` or `save_env` without a file, it
-reads and writes **the ESP's grubenv**, not something in its own directory. That is why the stock
+reads and writes the ESP's grubenv, not something in its own directory. That is why the stock
 `update-grub` output can't be used as is.
 
 ## The slot side: customising update-grub
 
 `update-grub` is a three-line script calling `grub-mkconfig -o /boot/grub/grub.cfg`. `grub-mkconfig` reads
-`/etc/default/grub`, runs every **executable** script in `/etc/grub.d/` in name order, and concatenates
+`/etc/default/grub`, runs every executable script in `/etc/grub.d/` in name order, and concatenates
 their output into grub.cfg. So customising means removing the execute bit from scripts and adding new ones.
 
 The scripts disabled inside the slot image, and why:
@@ -236,7 +236,7 @@ EOF
 ```
 
 - `grub-mkconfig` exports `pkgdatadir`; `version_sort` from `grub-mkconfig_lib` sorts the kernel versions.
-- **`\$SLOT` is escaped** so the shell leaves it alone. The generated file contains a literal `$SLOT`, which
+- `\$SLOT` is escaped so the shell leaves it alone. The generated file contains a literal `$SLOT`, which
   GRUB replaces at boot with the value exported by the chooser. Both slots can therefore carry **the exact
   same grub.cfg** and still boot with the right `root=` and `rauc.slot=`. The image never needs to know
   whether it is A or B.

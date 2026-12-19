@@ -1,5 +1,5 @@
 +++
-title = "Boot process 2: U-Boot — environment, bootcmd, FIT and an A/B script"
+title = "Boot process 2: U-Boot's environment, bootcmd, FIT and an A/B script"
 description = "What U-Boot, the embedded Linux bootloader, actually does, run on QEMU arm64: the environment and fw_setenv on the Linux side, standard boot and extlinux.conf, booting by hand with booti, FIT images verified by hashes, and A/B slot selection in a boot script."
 tags = ["linux", "u-boot", "boot", "embedded", "arm64"]
 date = 2026-11-05T11:00:00
@@ -7,10 +7,10 @@ date = 2026-11-05T11:00:00
 
 [Part 1](/posts/unix/boot/boot-1-firmware/) ended with an ARM SoC's boot ROM loading a small first-stage
 loader (U-Boot SPL or similar) into SRAM, and that loader initialising DRAM and loading the next stage. That
-next stage is most often U-Boot. This post covers what U-Boot does until it has found the kernel, loaded it
+next stage is most often U-Boot. In this post I go through what U-Boot does until it has found the kernel, loaded it
 and jumped to it.
 
-The test setup is QEMU's `virt` machine (Cortex-A57), U-Boot 2025.10 from Ubuntu 24.04's `u-boot-qemu`
+For the tests I used QEMU's `virt` machine (Cortex-A57), U-Boot 2025.10 from Ubuntu 24.04's `u-boot-qemu`
 package, and Ubuntu's arm64 6.8 kernel. The initramfs is a minimal busybox one that prints what it received
 from the bootloader and powers off.
 
@@ -76,7 +76,7 @@ then padding up to a fixed size:
 
 This QEMU build uses the first 256 KiB (`0x40000`) of the second flash bank. The last line of `printenv`,
 `Environment size: 514/262140 bytes`, shows 256 KiB minus the 4-byte CRC. Some configurations use a
-**redundant environment**: two copies written alternately, with an extra flag byte, so one intact copy
+redundant environment: two copies written alternately, with an extra flag byte, so one intact copy
 survives a power cut in the middle of a write.
 
 On Linux, `fw_printenv` and `fw_setenv` from `libubootenv` (or U-Boot's own `tools/env`) read and write the
@@ -114,7 +114,7 @@ experiments the environment was always written with the Linux-side tools.
 
 ## bootcmd and standard boot
 
-Older U-Boot `bootcmd`s were long, board-specific scripts. Today **standard boot** (bootstd) is the default
+Older U-Boot `bootcmd`s were long, board-specific scripts. Today standard boot (bootstd) is the default
 and `bootcmd=bootflow scan -lb` is one line. It walks the boot devices (bootdevs) in `boot_targets` order,
 looks on each for something a boot method (bootmeth) recognises (`-l` lists, `-b` boots as soon as one is
 found), and boots the first that works.
@@ -213,7 +213,7 @@ chosen {
 ## FIT images
 
 With the kernel, initramfs and DTB as separate files, mismatched files can end up together, and there is no
-way to check integrity. **FIT** (Flattened Image Tree) bundles them into a single file in device tree format,
+way to check integrity. FIT (Flattened Image Tree) bundles them into a single file in device tree format,
 with a hash (and optionally a signature) for each. The source is an `.its` file:
 
 ```dts
@@ -304,7 +304,7 @@ ERROR -2: can't get kernel image!
 
 :::warning Hashes vs signatures
 Hashes only catch accidental corruption; an attacker just recomputes them. Against forgery, the FIT gets a
-**signature**: `mkimage -k keydir -K u-boot.dtb -r` signs it and embeds the public key into U-Boot's DTB as a
+signature: `mkimage -k keydir -K u-boot.dtb -r` signs it and embeds the public key into U-Boot's DTB as a
 *required* key, and U-Boot refuses to boot any configuration it can't verify with that key. U-Boot itself,
 public key included, is protected by the boot ROM's signature check from part 1. That makes a chain of trust
 from the boot ROM to the kernel.

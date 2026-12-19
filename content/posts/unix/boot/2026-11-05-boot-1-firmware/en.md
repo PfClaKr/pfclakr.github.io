@@ -5,13 +5,13 @@ tags = ["linux", "boot", "uefi", "firmware", "embedded"]
 date = 2026-11-05T10:00:00
 +++
 
-By the time a Linux kernel starts, several programs have already run one after another. This series covers
-that ground in three parts. This post is the overall flow from power-on to the bootloader's jump into the
+By the time a Linux kernel starts, several programs have already run one after another. In this series I go
+through that part in three posts. This one covers the overall flow from power-on to the bootloader's jump into the
 kernel; [part 2](/posts/unix/boot/boot-2-u-boot/) is U-Boot, which holds the bootloader spot on embedded
 boards; [part 3](/posts/unix/boot/boot-3-initramfs/) is the initramfs, which runs before the kernel has found
 its root filesystem.
 
-The logs are real output from booting the disk image built in the [GRUB A/B post](/posts/unix/boot/grub-ab/)
+The logs in this post are real output I got from booting the disk image built in the [GRUB A/B post](/posts/unix/boot/grub-ab/)
 in QEMU (q35 with the OVMF UEFI firmware).
 
 ## The big picture
@@ -38,7 +38,7 @@ at first there is almost no usable memory.
 
 On reset a CPU fetches its first instruction from a fixed address, the reset vector.
 
-- **x86** starts at physical address `0xFFFFFFF0`, 16 bytes below 4 GiB. The board maps the SPI flash
+- x86 starts at physical address `0xFFFFFFF0`, 16 bytes below 4 GiB. The board maps the SPI flash
   holding the firmware into that region. Its trace is visible near the end of the memory map in the QEMU log:
 
   ```text
@@ -47,7 +47,7 @@ On reset a CPU fetches its first instruction from a fixed address, the reset vec
 
   The 4 MiB just below 4 GiB are reserved: that is where the OVMF firmware image (`OVMF_CODE_4M.fd`) is
   mapped, with the reset vector at its very end.
-- **ARM SoCs** start in the mask ROM (boot ROM) built into the chip. The vendor burns that code; it cannot be
+- ARM SoCs start in the mask ROM (boot ROM) built into the chip. The vendor burns that code; it cannot be
   changed and its source is usually not published.
 
 DRAM isn't usable yet at this point. It needs its memory controller configured and its timings trained,
@@ -76,7 +76,7 @@ BdsDxe: loading Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x3,0x0)
 BdsDxe: starting Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x3,0x0)
 ```
 
-Under UEFI a bootloader is not a "boot sector" but **a PE/COFF executable on the ESP (a FAT partition)**. The
+Under UEFI a bootloader is not a "boot sector" but a PE/COFF executable on the ESP (a FAT partition). The
 firmware reads FAT, so the bootloader is just a file, and it runs calling the services the firmware provides
 (disk, console, memory allocation).
 
@@ -123,18 +123,18 @@ GPT from mistaking the disk for an empty one and overwriting it.
 
 Embedded SoCs often have no general-purpose firmware in SPI flash. The boot ROM does part of that job instead:
 
-1. **Choose the boot medium.** The boot ROM reads the board's boot-mode pins or the chip's eFuses to decide
+1. Choose the boot medium. The boot ROM reads the board's boot-mode pins or the chip's eFuses to decide
    between eMMC, SD card, SPI NOR flash or a USB recovery mode.
-2. **Load a first-stage loader into SRAM.** It reads a small program from a fixed location (for example the
+2. Load a first-stage loader into SRAM. It reads a small program from a fixed location (for example the
    start of an eMMC boot partition) into the SoC's internal SRAM. That SRAM is typically tens to hundreds of KB,
    so the program must be small. On chips with secure boot enabled, this is where its signature is checked
    against a public-key hash burnt into eFuses.
-3. **The first-stage loader initialises DRAM** and loads the next stage into it.
+3. The first-stage loader initialises DRAM and loads the next stage into it.
 
-A common first-stage loader is **U-Boot SPL** (Secondary Program Loader). U-Boot proper is too big for SRAM,
+A common first-stage loader is U-Boot SPL (Secondary Program Loader). U-Boot proper is too big for SRAM,
 so a small build of the same source does only DRAM initialisation and loading of the next stage.
 
-On 64-bit ARM (ARMv8-A), **TF-A** (Trusted Firmware-A) often sits in between. ARM splits privilege into EL3
+On 64-bit ARM (ARMv8-A), TF-A (Trusted Firmware-A) often sits in between. ARM splits privilege into EL3
 (firmware), EL2 (hypervisor), EL1 (kernel) and EL0 (user), and some code has to stay resident at EL3:
 
 | TF-A stage | Role |
@@ -163,7 +163,7 @@ The arm64 contract is in the kernel's `Documentation/arch/arm64/booting.rst`: ph
 `x0`, MMU and data cache off, and a jump to the kernel entry point, preferably at EL2. For x86,
 `Documentation/arch/x86/boot.rst` defines the `boot_params` ("zero page") format.
 
-On x86 UEFI the **kernel is itself an EFI application** too (the EFI stub). GRUB 2.12 runs the kernel as an EFI
+On x86 UEFI the kernel is itself an EFI application too (the EFI stub). GRUB 2.12 runs the kernel as an EFI
 image and hands it the initramfs through an EFI protocol. The kernel gets the memory map from the firmware
 services, ends them with `ExitBootServices` and moves on to its own code. The line before the first kernel
 message in the QEMU log is that EFI stub talking:
