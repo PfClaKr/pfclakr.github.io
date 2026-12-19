@@ -44,6 +44,9 @@ pub struct Seo {
     pub google_site_verification: String,
     #[serde(default)]
     pub naver_site_verification: String,
+    /// IndexNow key, served as `/<key>.txt` (Naver, Bing).
+    #[serde(default)]
+    pub indexnow_key: String,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]

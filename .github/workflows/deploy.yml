@@ -18,6 +18,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      indexnow: ${{ steps.changed.outputs.body }}
     steps:
       - uses: actions/checkout@v4
 
@@ -42,6 +44,12 @@ jobs:
       - name: Build site
         run: cargo run --release --locked -- build
 
+      # Compared with the live sitemap, so it must run before deploy.
+      - name: Find changed pages
+        id: changed
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: echo "body=$(python3 tools/indexnow.py)" >> "$GITHUB_OUTPUT"
+
       - name: Upload Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
@@ -58,3 +66,13 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      # Tell Naver (and Bing through IndexNow) which pages changed.
+      - name: Notify IndexNow
+        if: needs.build.outputs.indexnow != ''
+        env:
+          BODY: ${{ needs.build.outputs.indexnow }}
+        run: |
+          for ep in https://searchadvisor.naver.com/indexnow https://api.indexnow.org/indexnow; do
+            curl -sS -o /dev/null -w "$ep %{http_code}\n" -H 'Content-Type: application/json; charset=utf-8' --data "$BODY" "$ep" || true
+          done

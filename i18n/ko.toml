@@ -5,6 +5,9 @@ site_title = "PfClaKr · 기술 블로그"
 site_description = "Rust, 시스템, 소프트웨어 엔지니어링에 대한 기록."
 tagline = "소프트웨어 엔지니어 · Rust 애호가"
 
+# Folder page description. {dir} = folder, {n} = count, {titles} = post titles
+dir_description = "{dir}의 글 {n}편: {titles}"
+
 nav_home = "홈"
 nav_posts = "글"
 nav_tags = "태그"

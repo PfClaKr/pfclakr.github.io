@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{{ title }}</title>
+    <link>{{ home_url }}</link>
+    <description>{{ subtitle }}</description>
+    <language>{{ lang }}</language>
+    <atom:link href="{{ feed_url }}" rel="self" type="application/rss+xml"/>
+    {%- if build_date %}
+    <lastBuildDate>{{ build_date }}</lastBuildDate>
+    {%- endif %}
+    <generator>blog (Rust)</generator>
+    {%- for e in entries %}
+    <item>
+      <title>{{ e.title }}</title>
+      <link>{{ e.url }}</link>
+      <guid isPermaLink="true">{{ e.url }}</guid>
+      <pubDate>{{ e.pub_date }}</pubDate>
+      <dc:creator xmlns:dc="http://purl.org/dc/elements/1.1/">{{ site.author.name }}</dc:creator>
+      {%- for tag in e.tags %}
+      <category>{{ tag }}</category>
+      {%- endfor %}
+      <description>{{ e.content }}</description>
+    </item>
+    {%- endfor %}
+  </channel>
+</rss>
