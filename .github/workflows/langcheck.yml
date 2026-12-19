@@ -1,0 +1,42 @@
+name: Language check
+
+# Spelling and grammar review of changed en/fr posts; Korean is not checked.
+on:
+  pull_request:
+    paths:
+      - "content/**/en.md"
+      - "content/**/fr.md"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: langcheck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  languagetool:
+    runs-on: ubuntu-latest
+    services:
+      languagetool:
+        image: erikvl87/languagetool:6.8
+        ports:
+          - 8010:8010
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: reviewdog/action-setup@v1
+
+      # Comments only on added lines and never fails the PR.
+      - name: Review with LanguageTool
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git diff --name-only --diff-filter=AMR "origin/$BASE_REF...HEAD" -- 'content/*/en.md' 'content/*/fr.md' > files.txt
+          cat files.txt
+          xargs -r -d '\n' python3 tools/langcheck.py --wait 120 --format rdjsonl < files.txt \
+            | reviewdog -f=rdjsonl -name=LanguageTool -reporter=github-pr-review -filter-mode=added -fail-level=none
