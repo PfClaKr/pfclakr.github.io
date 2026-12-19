@@ -4,8 +4,8 @@ description = "A bash-like shell in C, built as a team of two: a tokenizer that 
 tags = ["42", "c", "unix"]
 +++
 
-**minishell** is the big project of the 42 common core: write a shell that behaves like bash for a
-well-defined subset. We built it as a team of two, and it finished at **101/100**
+minishell is the big project of the 42 common core: write a shell that behaves like bash for a
+well-defined subset. We built it as a team of two, and it finished at 101/100
 ([source](https://github.com/PfClaKr/Ecole42Paris_MiniShell)).
 
 What it has to support:
@@ -34,18 +34,18 @@ flowchart TD
     G --> H["fork + execve"]
 ```
 
-**Tokenizing** turns `echo "hi $USER" > out | wc -c` into typed tokens. Each token gets a type
+Tokenizing turns `echo "hi $USER" > out | wc -c` into typed tokens. Each token gets a type
 (`T_WORD`, `T_PIPE`, `INFILE_CHAR` for `<`, `HEREDOC_CHAR` for `<<`…), and the word right after a
 redirection operator is re-typed as `INFILE`, `OUTFILE` or `LIMITOR`, so the executor never has to
 guess what a filename is.
 
-**Quotes** are the hard part. They change how characters around them are read, and they also mark
+Quotes are the hard part. They change how characters around them are read, and they also mark
 where words begin and end: `"a"'b'c` is a single argument, `abc`. The tokenizer tracks whether it's
 inside single or double quotes. `$` is expanded inside double quotes but not inside single ones,
 and a variable that expands to nothing must disappear entirely (`echo $NOPE x` prints `x`), unless it
 was quoted (`echo "$NOPE" x` passes an empty argument).
 
-**Syntax errors** are caught before anything runs: `| ls`, `ls >`, `cat << ` all print bash's
+Syntax errors are caught before anything runs: `| ls`, `ls >`, `cat << ` all print bash's
 `syntax error near unexpected token` and set `$?` to 2.
 
 ## Pipes and redirections
@@ -64,7 +64,7 @@ Then every unused pipe end is closed. That last step is easy to forget and cause
 file. A redirection takes precedence over the pipe, so `ls > out | wc` sends `ls` output to the file
 and `wc` reads nothing, just like bash.
 
-The parent waits for all children, and `$?` is the exit status of the **last** command in the
+The parent waits for all children, and `$?` is the exit status of the last command in the
 pipeline.
 
 ## Builtins that can't fork
@@ -82,7 +82,7 @@ operations, and rebuild a `char **envp` only when calling `execve`.
 `cat << EOF` reads lines until `EOF` and feeds them to `cat`. Our implementation forks a child that
 reads with `readline("> ")` and writes into a temporary file, which becomes the command's stdin. The
 file is unlinked after execution. If the delimiter is quoted (`<< 'EOF'`), variables inside the body
-aren't expanded. All heredocs run **before** any command starts, just as in bash.
+aren't expanded. All heredocs run before any command starts, just as in bash.
 
 Forking for the heredoc makes Ctrl-C simple: the child installs a handler that exits with a special
 status, the parent sees it, cancels the whole command line, and returns to the prompt.
@@ -107,6 +107,32 @@ While a child is running, the shell instead lets the signal reach the child and 
 itself. Ctrl-D is not a signal at all: `readline` returns `NULL` at end of input, and the shell
 exits. The subject allows a single global variable, and ours holds just enough for this: the last
 exit status, the number of running children, and a PID.
+
+## The rules for exit status
+
+The numbers that end up in `$?` follow conventions that bash keeps, and they are also where comparison tests most often disagree.
+
+| Value | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | General failure (such as `cd` into a missing directory) |
+| 2 | Syntax error, misuse of a builtin |
+| 126 | Found but not executable (no permission, or a directory) |
+| 127 | Command not found |
+| 128 + n | Terminated by signal n (`Ctrl+C` gives 130, `Ctrl+\` 131) |
+
+A child's status comes back packed in the single integer `waitpid` returns, and the macros that unpack it depend on whether it exited
+normally or was killed by a signal.
+
+```c
+if (WIFEXITED(status))
+    last_status = WEXITSTATUS(status);        // the n of exit(n), 0–255
+else if (WIFSIGNALED(status))
+    last_status = 128 + WTERMSIG(status);
+```
+
+Only the value passed to `exit` modulo 256 survives, so `exit 256` becomes 0 and `exit -1` becomes 255. A pipeline's status is that of
+its last command, and the statuses of the earlier commands are discarded.
 
 ## Testing against bash
 

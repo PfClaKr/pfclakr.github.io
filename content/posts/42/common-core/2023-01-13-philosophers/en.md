@@ -4,7 +4,7 @@ description = "The dining philosophers problem with pthreads: one mutex per fork
 tags = ["42", "c", "concurrency"]
 +++
 
-**Philosophers** is 42's take on Dijkstra's dining philosophers. *N* philosophers sit around a table
+Philosophers is 42's take on Dijkstra's dining philosophers. *N* philosophers sit around a table
 with one fork between each pair. To eat, a philosopher needs both forks next to them. They eat, sleep,
 think, and repeat. If one goes `time_to_die` milliseconds without starting a meal, they die and the
 simulation stops ([source](https://github.com/PfClaKr/Ecole42Paris_Philosophers)).
@@ -38,7 +38,7 @@ Eating means locking both mutexes, recording the meal time, waiting `time_to_eat
 If every philosopher grabs their right fork at the same moment, everyone holds one fork and waits
 forever for the other. That's the classic deadlock, and it happens immediately with a naive version.
 
-My fix is to **stagger the start**: even-numbered philosophers wait `time_to_eat` before their first
+My fix is to stagger the start: even-numbered philosophers wait `time_to_eat` before their first
 meal, so the odd ones get both forks first and the table settles into an alternating rhythm.
 
 ```c
@@ -46,13 +46,30 @@ if (philo->n % 2 == 0 && philo->info->num_philo != 1)
     usleep(1000 * philo->info->time_to_eat);
 ```
 
-The more robust textbook fix is **lock ordering**: always take the lower-numbered fork first. Then
+The more robust textbook fix is lock ordering: always take the lower-numbered fork first. Then
 the last philosopher reaches for the same fork as the first one, a cycle of waiting can't form, and
 deadlock is impossible no matter how the threads are scheduled. Staggering works in practice;
 ordering is a proof.
 
 One philosopher alone has only one fork. They pick it up, can never get a second, and must die on
 time, which is a special case in the code.
+
+### The four conditions for deadlock
+
+Deadlock is known to occur only when the four conditions below all hold at once (the Coffman conditions), so preventing it always
+comes down to breaking one of them.
+
+| Condition | Meaning | For the dining philosophers |
+|---|---|---|
+| Mutual exclusion | A resource can be used by only one at a time | Two philosophers cannot hold one fork |
+| Hold and wait | Holding one resource while waiting for another | Holding the left fork while waiting for the right |
+| No preemption | A resource held by someone cannot be taken away | You cannot take a neighbour's fork |
+| Circular wait | The waiting forms a cycle | Everyone holds their left fork and waits for the right |
+
+Fixing the order in which forks are taken (lowest number first, or even and odd philosophers in opposite orders) breaks circular
+wait, and the "waiter" approach, which lets at most n-1 philosophers sit at once, breaks the same condition by never letting the
+cycle close. Putting the first fork down when the second cannot be taken breaks hold and wait instead, but then you have to watch
+out for livelock, where everyone keeps picking up and putting down forever.
 
 ## Watching for death
 

@@ -4,10 +4,10 @@ description = "A non-blocking web server in C++98, built as a team of two: an ng
 tags = ["42", "cpp", "networking"]
 +++
 
-**webserv** asks you to write an HTTP server in C++98 that a real browser can use: static files,
+webserv asks you to write an HTTP server in C++98 that a real browser can use: static files,
 directory listings, uploads, `DELETE`, redirections, custom error pages, CGI, and several virtual
-servers from one config file. The constraint that shapes everything: **one** `poll()`-like call for
-all I/O, and no blocking read or write anywhere. We built it as a team of two and got **100/100**
+servers from one config file. The constraint that shapes everything: one `poll()`-like call for
+all I/O, and no blocking read or write anywhere. We built it as a team of two and got 100/100
 ([source](https://github.com/PfClaKr/Ecole42Paris_Webserv)).
 
 ## The configuration
@@ -73,6 +73,20 @@ ask to be woken for writing once a full request is parsed and a response is read
 `EPOLLOUT` fires constantly, because a socket is almost always writable, and the loop spins at 100%
 CPU.
 
+### Level-triggered and edge-triggered
+
+`epoll` has two notification modes, and which one is used has to be settled before writing the loop.
+
+- Level-triggered (the default): as long as data remains to be read, `epoll_wait` returns that fd every time. Reading only part of it
+  is fine because the next round reports it again, and the semantics match `poll` and `select`, which makes porting easy.
+- Edge-triggered (`EPOLLET`): reports once, only at the moment the state changes, that is, when new data arrives. On a notification
+  you must read until `EAGAIN` to drain the buffer, which means the fd must be non-blocking. Read too little and nothing is reported
+  again until more data arrives, even though data is left, and the connection looks stuck.
+
+The write side has a common trap too. A socket is writable nearly all the time, so with `EPOLLOUT` registered permanently, a
+level-triggered `epoll_wait` keeps waking up and burns CPU. The usual approach is to switch `EPOLLOUT` on only when a response is
+waiting to be sent, and off again once it has all gone.
+
 ## Requests arrive in pieces
 
 TCP is a byte stream, not a message stream. One `recv()` might return half the headers, or the
@@ -87,9 +101,9 @@ than `client_max_body_size` is answered with `413 Payload Too Large`.
 ## CGI
 
 For a `.php` file under a CGI location, the server runs `php-cgi` as a child process. CGI is an old,
-simple contract: request metadata goes in **environment variables** (`REQUEST_METHOD`,
-`CONTENT_LENGTH`, `QUERY_STRING`, `SCRIPT_FILENAME`…), the body goes to the script's **stdin**, and
-whatever it writes to **stdout** (headers, a blank line, then the body) becomes the response.
+simple contract: request metadata goes in environment variables (`REQUEST_METHOD`,
+`CONTENT_LENGTH`, `QUERY_STRING`, `SCRIPT_FILENAME`…), the body goes to the script's stdin, and
+whatever it writes to stdout (headers, a blank line, then the body) becomes the response.
 
 ```cpp
 FILE *body = tmpfile();                 // request body → temp file → child's stdin
@@ -113,13 +127,13 @@ might itself be blocked writing its output.
 
 The server passed every evaluation test, but reading it again with more experience:
 
-- **Per-connection state.** The "partial request" buffer and flag live in the `Server` object, not
+- Per-connection state. The "partial request" buffer and flag live in the `Server` object, not
   in a per-connection structure. Two clients uploading large files at the same moment would interleave
   their bodies. Everything about a request in progress belongs in a map keyed by file descriptor.
-- **CGI blocks the loop.** The parent calls `waitpid()` and then reads the pipe. A slow script stalls
+- CGI blocks the loop. The parent calls `waitpid()` and then reads the pipe. A slow script stalls
   every other client, and a script that prints more than 64 KiB blocks on a full pipe while the parent
   waits for it to exit: a deadlock. The pipe should be registered in epoll like any other fd, with a
   timeout that kills runaway scripts.
-- **Headers in one read.** Headers are assumed to fit in the first 2 KiB `recv()`. A slow client, or a
+- Headers in one read. Headers are assumed to fit in the first 2 KiB `recv()`. A slow client, or a
   request with many cookies, breaks that assumption.
-- **No idle timeout.** A client that opens a connection and sends nothing keeps its socket forever.
+- No idle timeout. A client that opens a connection and sends nothing keeps its socket forever.

@@ -4,7 +4,7 @@ description = "strlen, strcpy, strcmp, strdup, read and write in NASM: the Syste
 tags = ["42", "assembly", "low-level"]
 +++
 
-**libasm** sends you back to the very first functions of libft, `strlen`, `strcpy`, `strcmp`,
+libasm sends you back to the very first functions of libft, `strlen`, `strcpy`, `strcmp`,
 `strdup`, plus `read` and `write`, and asks you to write them in 64-bit assembly (Intel syntax, NASM).
 They must be callable from C like the real ones, which means respecting the calling convention to the
 letter ([source](https://github.com/PfClaKr/libasm-x86_64)).
@@ -36,7 +36,7 @@ ft_strlen:
         ret
 ```
 
-`strcmp` has one subtle point: the result must come from the bytes compared as **unsigned**. `movzx`
+`strcmp` has one subtle point: the result must come from the bytes compared as unsigned. `movzx`
 zero-extends each byte into a 64-bit register before subtracting, so `'\x80'` compares greater than
 `'a'`, as the man page requires.
 
@@ -68,13 +68,31 @@ ft_write:
 
 Two details in those few lines:
 
-- **`wrt ..plt`.** Modern toolchains build position-independent executables by default. A direct call to
+- `wrt ..plt`. Modern toolchains build position-independent executables by default. A direct call to
   a libc symbol can't be resolved at link time, so the call goes through the Procedure Linkage Table,
   which the dynamic linker fills in at load time.
-- **Stack alignment.** The ABI requires `rsp` to be 16-byte aligned at every `call`. On entry to our
+- Stack alignment. The ABI requires `rsp` to be 16-byte aligned at every `call`. On entry to our
   function it's off by 8, because `call` pushed the return address. The `push rax` fixes the alignment
   *and* keeps the value safe across the call, since `rax` is caller-saved. Forgetting this works most
   of the time and then crashes inside libc on a `movaps`.
+
+### Syscall numbers and registers
+
+Syscall numbers differ by operating system and architecture. The same `write` is 1 on x86-64 Linux, 4 on 32-bit x86 Linux, and on
+macOS it is the BSD number 4 plus the class value `0x2000000`, giving `0x2000004`. The Linux numbers can be looked up in
+`/usr/include/x86_64-linux-gnu/asm/unistd_64.h`.
+
+The argument registers also differ slightly from a function call.
+
+| | Function call (System V) | `syscall` (Linux x86-64) |
+|---|---|---|
+| Number | | `rax` |
+| Arguments | `rdi`, `rsi`, `rdx`, `rcx`, `r8`, `r9` | `rdi`, `rsi`, `rdx`, `r10`, `r8`, `r9` |
+| Return | `rax` | `rax`, `-errno` on failure |
+| Clobbered | All caller-saved registers | `rcx`, `r11` |
+
+Only the fourth argument uses `r10` instead of `rcx`, because the `syscall` instruction itself stores the return address in `rcx` and
+the flags register in `r11`. So a value kept in `rcx` must not be expected to survive a `syscall`.
 
 ## strdup calls into C
 
@@ -98,7 +116,7 @@ ft_strdup:
 ## The bug in the error path
 
 Reading it again for this post, I found a bug that the tests never hit. On `malloc` failure, the code
-jumps to `.error` **without popping** the `rdi` it pushed. The error path then pushes and pops its own
+jumps to `.error` without popping the `rdi` it pushed. The error path then pushes and pops its own
 value, sets `rax = 0`, and executes `ret`, which pops the saved string pointer and jumps to it as if
 it were a return address. A `NULL` from `malloc` turns into a crash instead of a `NULL` return.
 

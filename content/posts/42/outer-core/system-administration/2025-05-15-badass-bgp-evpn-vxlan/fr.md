@@ -4,24 +4,24 @@ description = "Un labo GNS3 + FRRouting en trois étapes : des tunnels VXLAN fai
 tags = ["42", "network", "bgp", "vxlan"]
 +++
 
-**BADASS** (*BGP At Doors of Autonomous Systems is Simple*) est un projet réseau de 42 réalisé
+BADASS (*BGP At Doors of Autonomous Systems is Simple*) est un projet réseau de 42 réalisé
 dans [GNS3](https://www.gns3.com/). Chaque routeur est un conteneur Docker qui fait tourner
 [FRRouting](https://frrouting.org/), et chaque hôte est un petit conteneur Alpine. L’objectif tient
 en une phrase : des hôtes branchés sur des routeurs différents, de part et d’autre d’un réseau
-routé, doivent se comporter comme s’ils étaient sur **le même switch**.
+routé, doivent se comporter comme s’ils étaient sur le même switch.
 
 Le projet y arrive en trois parties. Cet article les suit à partir des configurations du
 [dépôt](https://github.com/PfClaKr/Ecole42Paris_BADASS).
 
 ## Partie 1 : les briques de base
 
-**GNS3** émule au lieu de simuler : l’interface graphique ne fait que dessiner la topologie, tandis
+GNS3 émule au lieu de simuler : l’interface graphique ne fait que dessiner la topologie, tandis
 que `gns3-server` lance de vrais conteneurs et que `ubridge` les relie avec des paires veth. Ce
 sont donc de vrais noyaux Linux qui acheminent les paquets, et un clic droit sur n’importe quel
 lien permet de le capturer dans Wireshark.
 
-**FRR** n’est pas un programme unique mais un ensemble de démons. Chaque protocole (`bgpd`,
-`ospfd`, `isisd`) calcule ses propres routes et les transmet à **zebra**, qui choisit les gagnantes
+FRR n’est pas un programme unique mais un ensemble de démons. Chaque protocole (`bgpd`,
+`ospfd`, `isisd`) calcule ses propres routes et les transmet à zebra, qui choisit les gagnantes
 selon la distance administrative et les installe dans la table de routage du noyau. Le noyau
 achemine les paquets ; FRR décide où ils doivent aller.
 
@@ -41,8 +41,8 @@ l’image ne pèse que quelques mégaoctets.
 
 ## Partie 2 : VXLAN à la main
 
-**VXLAN** encapsule une trame Ethernet complète dans de l’UDP (port 4789) et l’envoie à travers un
-réseau IP. Un **VNI** de 24 bits identifie le segment :
+VXLAN encapsule une trame Ethernet complète dans de l’UDP (port 4789) et l’envoie à travers un
+réseau IP. Un VNI de 24 bits identifie le segment :
 
 | | VLAN | VXLAN |
 |---|---|---|
@@ -52,7 +52,7 @@ réseau IP. Un **VNI** de 24 bits identifie le segment :
 
 Sur chaque routeur, un bridge Linux réunit le port côté hôte (`eth1`) et une interface VXLAN.
 Pour l’hôte, le bridge est le switch, et l’interface VXLAN est un câble qui traverse le réseau.
-Dans la version **statique**, chaque routeur désigne explicitement son pair :
+Dans la version statique, chaque routeur désigne explicitement son pair :
 
 ```sh
 ip link add br0 type bridge
@@ -64,7 +64,7 @@ brctl addif br0 eth1
 brctl addif br0 vxlan10
 ```
 
-La version **multicast** remplace `remote … local …` par `group 239.1.1.1`. Tous les routeurs
+La version multicast remplace `remote … local …` par `group 239.1.1.1`. Tous les routeurs
 rejoignent le même groupe, et le trafic de broadcast est envoyé une seule fois au groupe au lieu
 d’une fois par pair :
 
@@ -75,13 +75,13 @@ d’une fois par pair :
 | Ajout d’un routeur | modifier tous les routeurs existants | configurer seulement le nouveau |
 | Prérequis | aucun | l’underlay doit router le multicast |
 
-Les deux versions apprennent toujours les adresses MAC par **flood and learn** : si on ne sait pas
+Les deux versions apprennent toujours les adresses MAC par flood and learn : si on ne sait pas
 où se trouve une MAC, on envoie la trame partout et on observe les réponses. Et les réseaux publics
 transportent rarement du multicast. La partie 3 règle ces deux problèmes avec un plan de contrôle.
 
 ## Partie 3 : BGP-EVPN sur une fabric spine-leaf
 
-**EVPN** utilise BGP multiprotocole (la famille d’adresses `l2vpn evpn`) pour *annoncer* des
+EVPN utilise BGP multiprotocole (la famille d’adresses `l2vpn evpn`) pour *annoncer* des
 adresses MAC, comme BGP annonce habituellement des préfixes IP. Le plan de données reste VXLAN ;
 seul l’apprentissage passe dans le plan de contrôle.
 
@@ -102,12 +102,12 @@ flowchart TB
 
 Cela fonctionne en deux couches.
 
-- **Underlay (OSPF).** Chaque routeur a une loopback (`1.1.1.x/32`), et OSPF rend ces loopbacks
+- Underlay (OSPF). Chaque routeur a une loopback (`1.1.1.x/32`), et OSPF rend ces loopbacks
   joignables entre elles. Les sessions BGP et les tunnels VXLAN utilisent les loopbacks : ils
   survivent donc à la perte de n’importe quel lien physique.
-- **Overlay (iBGP + route reflector).** iBGP ne transmet pas à un pair iBGP les routes apprises
+- Overlay (iBGP + route reflector). iBGP ne transmet pas à un pair iBGP les routes apprises
   d’un autre, donc chaque paire de routeurs aurait normalement besoin de sa propre session. Un
-  **route reflector** a le droit de les refléter : chaque leaf ne parle plus qu’au spine.
+  route reflector a le droit de les refléter : chaque leaf ne parle plus qu’au spine.
 
 La config du spine utilise un peer group et une plage d’écoute : un nouveau leaf ne demande aucune
 modification du spine :
@@ -123,7 +123,7 @@ router bgp 1
         neighbor ibgp route-reflector-client
 ```
 
-Sur un leaf, l’interface VXLAN n’a **plus de pair ni de groupe**. EVPN s’en charge :
+Sur un leaf, l’interface VXLAN n’a plus de pair ni de groupe. EVPN s’en charge :
 
 ```text
 ip link add vxlan10 type vxlan id 10 dstport 4789
@@ -138,12 +138,24 @@ router bgp 1
 
 ### Deux types de routes font le travail
 
-- **Type 3 (inclusive multicast).** « Je suis un VTEP pour le VNI 10, et mon adresse est 1.1.1.2. »
+- Type 3 (inclusive multicast). « Je suis un VTEP pour le VNI 10, et mon adresse est 1.1.1.2. »
   Elle existe dès que le VNI est actif, même sans aucun hôte, et construit la liste des pairs qui
   reçoivent le trafic de broadcast. Pas besoin de multicast.
-- **Type 2 (annonce MAC/IP).** « La MAC `aa:bb:…` (et l’IP 20.1.1.1) est derrière moi. » Elle
+- Type 2 (annonce MAC/IP). « La MAC `aa:bb:…` (et l’IP 20.1.1.1) est derrière moi. » Elle
   apparaît dès qu’un hôte a émis du trafic et que sa MAC a été apprise, et gagne la partie IP quand
   l’hôte a une adresse.
+
+Ce sont ces deux types qui font le travail dans ce projet, mais EVPN a d'autres types de routes, chacun pour sa situation.
+
+| Type | Nom | Rôle |
+|---|---|---|
+| 1 | Ethernet Auto-Discovery | En multihoming, quand un hôte est relié à deux leaves à la fois, signale vite qu'un lien est tombé |
+| 2 | MAC/IP Advertisement | Derrière quel VTEP se trouve la MAC (et l'IP) d'un hôte |
+| 3 | Inclusive Multicast Ethernet Tag | La liste des VTEP qui reçoivent le trafic BUM de ce VNI |
+| 4 | Ethernet Segment | Élit le leaf (DF) qui transmet le trafic BUM d'un segment multihomé |
+| 5 | IP Prefix | Annonce un préfixe IP lui-même, sans MAC, pour le routage L3 entre VNI |
+
+Les types 1 à 4 sont définis dans la RFC 7432, et le type 5 dans la RFC 9136.
 
 ```mermaid
 sequenceDiagram
@@ -168,7 +180,7 @@ bridge fdb show dev vxlan10 | grep 00:00:00:00:00:00  # dst 1.1.1.3, dst 1.1.1.4
 ```
 
 Démarrez un hôte sans IP : une route de type 2 avec seulement la MAC (`[2]:[0]:[48]:[mac]`)
-apparaît sur **tous** les leafs. Donnez des adresses aux hôtes et la route s’enrichit d’une IP
+apparaît sur tous les leafs. Donnez des adresses aux hôtes et la route s’enrichit d’une IP
 (`…:[32]:[20.1.1.1]`). Le `ping` traverse alors la fabric, et Wireshark montre de l’ICMP dans de
 l’UDP 4789 entre les loopbacks.
 

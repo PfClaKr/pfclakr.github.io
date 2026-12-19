@@ -4,8 +4,8 @@ description = "An educational trojan for a disposable VM, read from the defender
 tags = ["42", "security", "linux"]
 +++
 
-**ft_shield** is a 42 security project: build a small "trojan" and run it **only inside a disposable
-virtual machine**. The point isn't to attack anyone. It's to see, from the inside, the handful of things
+ft_shield is a 42 security project: build a small "trojan" and run it only inside a disposable
+virtual machine. The point isn't to attack anyone. It's to see, from the inside, the handful of things
 every persistent backdoor must do, so you recognise them instantly when you're the one defending a
 machine ([source](https://github.com/PfClaKr/Ecole42Paris_ft_shield)). The repository leads with that
 warning, ships a `reset.sh` to remove the program, and this write-up stays on the defender's side: what
@@ -21,17 +21,17 @@ skill.
 
 Strip away the specifics and a backdoor has only four jobs. Each one leaves a trace.
 
-1. **Survive a reboot** (persistence) — register somewhere the system reads at boot.
-2. **Run unattended** (daemonize) — detach from any terminal and keep running in the background.
-3. **Listen for the operator** (a channel) — usually a network port, gated by a secret.
-4. **Stay installed** (resilience) — resist casual stopping or removal.
+1. Survive a reboot (persistence): register somewhere the system reads at boot.
+2. Run unattended (daemonize): detach from any terminal and keep running in the background.
+3. Listen for the operator (a channel): usually a network port, gated by a secret.
+4. Stay installed (resilience): resist casual stopping or removal.
 
 ft_shield does the first three in the most ordinary way possible, which is exactly the lesson: modern
 persistence doesn't look exotic. It looks like a normal service.
 
 ## Persistence that looks legitimate
 
-ft_shield installs itself as a **systemd service**: it writes a unit file, copies its binary to a system
+ft_shield installs itself as a systemd service: it writes a unit file, copies its binary to a system
 path (`/bin/ft_shield`), and asks systemd to enable it. From then on the init system starts it on every
 boot, for free, with no clever tricks. It also detects whether it was launched by the init system
 (by checking whether its parent process is `systemd`, PID 1) so it only installs itself once.
@@ -63,13 +63,13 @@ ss -lntp                                   # which process owns each listening p
 lsof -p <pid>                              # its open files and sockets
 ```
 
-The process is running as **root**, re-parented to PID 1, listening on a port. None of that is hidden by
+The process is running as root, re-parented to PID 1, listening on a port. None of that is hidden by
 the program; it's just easy to miss if you don't routinely look.
 
 ## The channel: a listening port behind a secret
 
-ft_shield listens on TCP **4242** and, before giving a shell, asks for a `Keycode`. The secret keeps a
-random port scanner from stumbling into it, but it does nothing to hide the **open port itself**. That's
+ft_shield listens on TCP 4242 and, before giving a shell, asks for a `Keycode`. The secret keeps a
+random port scanner from stumbling into it, but it does nothing to hide the open port itself. That's
 the detection angle: you don't need the password to notice the door.
 
 ```bash
@@ -96,14 +96,30 @@ The deeper lesson is that persistence and detection use the same handful of syst
 attacker can register, a defender can enumerate. The asymmetry is only attention: the attacker needs one
 spot, the defender has to know all of them.
 
+## Checking integrity against the package database
+
+A distribution's package manager records a checksum for every file it installs, so whether a system binary has changed since
+installation can be checked against that record.
+
+```sh
+dpkg -V                 # Debian/Ubuntu: lists only files that differ from the record
+rpm -Va                 # RHEL/Fedora family
+dpkg -S /usr/sbin/sshd  # which package this file belongs to
+```
+
+In `dpkg -V` output, a `5` in the third position means the content (checksum) differs, and a line marked `c` is a configuration file,
+which an administrator may legitimately have changed. The method has a clear limit, though: someone with root can also edit the
+package database, so on a suspect system it is safer to boot from trusted media and compare against the original packages. Files
+with no checksum, files that belong to no package, and configuration paths such as systemd units and cron need a separate look.
+
 ## The defender's checklist
 
 What ft_shield really teaches is a short list of places to sweep on a Linux host you suspect:
 
-- **Boot persistence:** systemd units (`/etc/systemd/system`, `/lib/systemd/system`, user units), plus the
-  classics — cron (`/etc/cron*`, `crontab -l`), `rc.local`, init scripts, shell rc files, `~/.ssh/authorized_keys`.
-- **Processes:** anything running as root with no TTY, re-parented to PID 1, or with a name that mimics a
+- Boot persistence: systemd units (`/etc/systemd/system`, `/lib/systemd/system`, user units), plus the
+  classics: cron (`/etc/cron*`, `crontab -l`), `rc.local`, init scripts, shell rc files, `~/.ssh/authorized_keys`.
+- Processes: anything running as root with no TTY, re-parented to PID 1, or with a name that mimics a
   real daemon but no package behind it.
-- **Network:** every listening socket (`ss -lntp`) reconciled against the services you expect.
-- **Files:** binaries in system paths not owned by any package, and files whose timestamps cluster around a
+- Network: every listening socket (`ss -lntp`) reconciled against the services you expect.
+- Files: binaries in system paths not owned by any package, and files whose timestamps cluster around a
   suspicious time.

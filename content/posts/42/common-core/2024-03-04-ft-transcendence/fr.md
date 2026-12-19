@@ -4,9 +4,9 @@ description = "Le dernier projet du tronc commun, réalisé à trois : un Pong e
 tags = ["42", "python", "web"]
 +++
 
-**ft_transcendence** clôt le tronc commun de 42 : une application web monopage autour d'un Pong, avec
+ft_transcendence clôt le tronc commun de 42 : une application web monopage autour d'un Pong, avec
 des modules au choix (framework backend, OAuth, joueurs distants, 3D, gestion des logs, et d'autres).
-On était trois, on a choisi 9,5 modules, et terminé à **125/100**
+On était trois, on a choisi 9,5 modules, et terminé à 125/100
 ([source](https://github.com/sleepychloe/ft_transcendance)).
 
 | Domaine | Ce qu'on a construit |
@@ -25,7 +25,7 @@ logs. C'est le sujet de cet article.
 Dans la première version du Pong, chaque navigateur simule la balle lui-même. Avec des joueurs à
 distance, ça ne tient plus : deux clients se désynchronisent après quelques rebonds, et n'importe qui
 avec les devtools ouverts peut déplacer la balle. Le module « Server-Side Pong » règle ça en rendant le
-serveur **autoritaire**. Les clients n'envoient que leurs actions, le serveur fait la physique, et tout
+serveur autoritaire. Les clients n'envoient que leurs actions, le serveur fait la physique, et tout
 le monde dessine le même état.
 
 ```mermaid
@@ -43,7 +43,7 @@ sequenceDiagram
 
 ## Une salle est un groupe de canaux
 
-Chaque connexion WebSocket a son **consumer** Channels. Tous les consumers d'une même partie rejoignent
+Chaque connexion WebSocket a son consumer Channels. Tous les consumers d'une même partie rejoignent
 un groupe nommé d'après la salle, donc un seul `group_send` atteint les quatre joueurs :
 
 ```python
@@ -77,7 +77,7 @@ async def ball_move_thread(self):
 Quatre consumers modifient la même salle en même temps : arrivée, bascule « prêt », raquettes,
 déconnexion. Sans verrou, deux joueurs cliquant « prêt » au même moment peuvent lire tous les deux
 `QuantityPlayerReady = 2`, écrire tous les deux 3, et la partie ne démarre jamais. La solution : faire
-de chaque mise à jour une **lecture-modification-écriture dans une transaction avec un verrou de ligne** :
+de chaque mise à jour une lecture-modification-écriture dans une transaction avec un verrou de ligne :
 
 ```python
 @database_sync_to_async
@@ -92,6 +92,23 @@ def player_ready(self, n_client):
 `select_for_update()` devient `SELECT … FOR UPDATE` dans PostgreSQL, ce qui fait attendre la seconde
 transaction jusqu'au commit de la première. `database_sync_to_async` exécute l'appel ORM bloquant dans
 un thread pour que le consumer asynchrone ne bloque pas la boucle d'événements.
+
+## Garder une image fluide quand le serveur fait tourner le jeu
+
+Quand le serveur possède l'état du jeu, la partie est équitable, mais un client n'apprend les nouvelles positions qu'à chaque tick
+envoyé par le serveur. Si l'image ne change pas entre deux ticks, la balle avance par à-coups dès que les ticks sont plus lents que le
+rafraîchissement de l'écran. Deux techniques courantes dans les jeux en temps réel traitent ce problème.
+
+- L'interpolation : le client dessine entre les deux derniers états reçus. Il montre un instant légèrement passé (en général un ou
+  deux ticks) plutôt que le dernier état, mais le mouvement intermédiaire devient fluide. Elle convient aux objets que tout le monde
+  voit, comme la balle.
+- La prédiction et la réconciliation : sa propre raquette bouge à l'écran dès que l'entrée est envoyée, sans attendre le serveur.
+  Quand l'état du serveur arrive, les entrées postérieures sont réappliquées par-dessus, et la position n'est corrigée que si l'écart
+  est grand.
+
+Les deux exigent que le serveur marque ses états d'un numéro de tick ou d'une heure. Et comme l'une comme l'autre crée un petit écart
+entre ce qui est à l'écran et la vérité du serveur, les décisions comme « la balle a-t-elle touché la raquette » doivent rester au
+serveur.
 
 ## La reconnexion
 
@@ -119,11 +136,11 @@ ses pannes à elle.
 
 ## Ce que je changerais
 
-- **L'état du jeu vit dans la base.** La boucle relit la ligne de la salle toutes les 15 ms, donc chaque
+- L'état du jeu vit dans la base. La boucle relit la ligne de la salle toutes les 15 ms, donc chaque
   partie coûte environ 66 requêtes par seconde. Garder l'état en mémoire (ou dans Redis, qui
   remplacerait aussi la couche de canaux en mémoire et permettrait plusieurs processus serveur) et
   n'écrire que les résultats dans PostgreSQL passerait bien mieux à l'échelle.
-- **La boucle appartient au consumer d'un joueur.** Ça marche, mais la durée de vie de la partie est
+- La boucle appartient au consumer d'un joueur. Ça marche, mais la durée de vie de la partie est
   liée à une connexion. Un worker dédié par salle serait plus propre.
-- **Les collisions sont testées par pas discrets.** Quand la balle accélère, elle peut sauter une
+- Les collisions sont testées par pas discrets. Quand la balle accélère, elle peut sauter une
   raquette de 10 pixels en un seul pas. Balayer la trajectoire entre deux pas règle ça.

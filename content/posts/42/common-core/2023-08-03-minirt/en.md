@@ -4,9 +4,9 @@ description = "A CPU ray tracer in C, built as a team of two: camera rays, solvi
 tags = ["42", "c", "graphics"]
 +++
 
-**miniRT** is 42's ray tracing project: read a scene file, cast a ray through every pixel, and draw
+miniRT is 42's ray tracing project: read a scene file, cast a ray through every pixel, and draw
 what it hits with lighting and shadows. No OpenGL, no GPU, just C, `math.h`, and MiniLibX to put pixels
-in a window. We built it as a team of two and finished with the full bonus, **125/100**
+in a window. We built it as a team of two and finished with the full bonus, 125/100
 ([source](https://github.com/PfClaKr/Ecole42Paris_miniRT)).
 
 ## The scene file
@@ -36,7 +36,7 @@ ray.orivec = vunit(cam->left_bottom + i * cam->right_normal
                                     + j * cam->up_normal - cam->pos);
 ```
 
-For each ray, we test every object and keep the **closest** hit. The trick is to shrink `tmax` each
+For each ray, we test every object and keep the closest hit. The trick is to shrink `tmax` each
 time something is hit, so farther objects are rejected automatically:
 
 ```c
@@ -68,7 +68,7 @@ half_b = vdot(oc, ray.orivec);
 discriminant = half_b * half_b - a * (vlength2(oc) - sp->radius2);
 ```
 
-A cylinder of infinite length is the same idea, but distance is measured to its **axis**, which the
+A cylinder of infinite length is the same idea, but distance is measured to its axis, which the
 cross product computes neatly (`|(P − C) × axis|` is the distance from *P* to the axis). Then two
 extra checks: the hit must lie within half the height from the center along the axis, and the two caps
 are discs, so they're tested as ray–plane intersections limited to the radius. The plane is the easiest
@@ -78,13 +78,13 @@ of all: one division, `t = ((P₀ − O) · n) / (D · n)`.
 
 Once we know the hit point *P* and its normal *N*, the color comes from a Phong-style model:
 
-- **ambient**: a constant fraction of the object's color, so nothing is pitch black;
-- **diffuse**: proportional to `max(N · L, 0)`, the cosine between the normal and the direction to
+- ambient: a constant fraction of the object's color, so nothing is pitch black;
+- diffuse: proportional to `max(N · L, 0)`, the cosine between the normal and the direction to
   the light;
-- **specular** (bonus): a highlight proportional to `max(R · V, 0)^shininess`, where *R* is the light
+- specular (bonus): a highlight proportional to `max(R · V, 0)^shininess`, where *R* is the light
   direction reflected around *N* and *V* points to the camera.
 
-Before adding a light's contribution, we cast a **shadow ray** from *P* toward the light. If it hits
+Before adding a light's contribution, we cast a shadow ray from *P* toward the light. If it hits
 anything closer than the light, that light contributes nothing:
 
 ```c
@@ -103,15 +103,38 @@ it starts from, and every object gets covered in black speckles ("shadow acne").
 
 To put a texture on a surface, every hit point needs 2D coordinates *(u, v)* in [0, 1):
 
-- **sphere**: spherical angles, `u = φ / 2π`, `v = θ / π`;
-- **plane**: the hit point projected onto two tangent vectors, wrapped with `fmod`;
-- **cylinder and cone**: the angle around the axis for *u*, the height along it for *v*.
+- sphere: spherical angles, `u = φ / 2π`, `v = θ / π`;
+- plane: the hit point projected onto two tangent vectors, wrapped with `fmod`;
+- cylinder and cone: the angle around the axis for *u*, the height along it for *v*.
 
-From *(u, v)*, a **checkerboard** is just `(floor(u·k) + floor(v·k)) % 2`. An **image texture** looks
-up the matching pixel in an XPM file. A **normal map** stores a direction in each pixel: RGB values
+From *(u, v)*, a checkerboard is just `(floor(u·k) + floor(v·k)) % 2`. An image texture looks
+up the matching pixel in an XPM file. A normal map stores a direction in each pixel: RGB values
 are mapped from [0, 255] to [−1, 1] and rotated into the surface's frame (tangent, bitangent, normal),
 so a smooth sphere shades as if it had relief. That's how the earth scene gets its mountains without a
 single extra polygon.
+
+## Light adds up in linear space
+
+Adding and multiplying light intensities is only correct on physical brightness, that is, linear values. The 8-bit colour values a
+screen receives, however, use a non-linear encoding called sRGB, in which 128 is not half as bright as 255 but roughly a fifth. Write
+computed results straight into 0–255 and the whole scene looks dark, with the transition from lit areas into shadow bending far too
+sharply.
+
+The usual fix is to compute in linear values and apply gamma just before writing the pixel.
+
+```c
+static int to_srgb8(double linear)
+{
+    if (linear > 1.0)
+        linear = 1.0;                      // plain clamp; tone mapping is softer
+    return (int)(pow(linear, 1.0 / 2.2) * 255.0 + 0.5);
+}
+```
+
+Conversely, colours already stored in sRGB, such as textures, must first be brought back to linear with `pow(c, 2.2)` before they
+enter the computation. 2.2 approximates the sRGB curve; the exact curve has a short linear segment at the dark end, but the difference
+is barely visible in a ray tracer's output. Where several bright lights overlap and exceed 1.0, tone mapping such as `c / (1 + c)`
+instead of a clamp keeps highlights from washing out to flat white.
 
 ## What we'd improve
 

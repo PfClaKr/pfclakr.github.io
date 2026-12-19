@@ -4,18 +4,18 @@ description = "A three-part Kubernetes project, built as a team of two: a K3s cl
 tags = ["42", "kubernetes", "devops"]
 +++
 
-**Inception-of-Things** (IoT) is 42's Kubernetes project, the follow-up in spirit to
+Inception-of-Things (IoT) is 42's Kubernetes project, the follow-up in spirit to
 [Inception](/posts/42/common-core/inception/)'s Docker work. It builds up in three parts: a multi-node cluster on
 VMs, host-based routing into it, and finally GitOps, where a Git repository is the source of truth for
 what runs. We did it as a team of two
 ([source](https://github.com/PfClaKr/Ecole42Paris_Inception_of_Things)).
 
-Throughout, the distribution is **K3s**, a single-binary Kubernetes from Rancher that's light enough to
+Throughout, the distribution is K3s, a single-binary Kubernetes from Rancher that's light enough to
 run in a 1 GB VM, which is the whole reason the project is approachable on a laptop.
 
-## P1 — a two-node cluster with Vagrant
+## P1: a two-node cluster with Vagrant
 
-Part 1 provisions two VirtualBox VMs with Vagrant: a K3s **server** (control plane) and a K3s **agent**
+Part 1 provisions two VirtualBox VMs with Vagrant: a K3s server (control plane) and a K3s agent
 (worker), on a private network.
 
 ```mermaid
@@ -44,9 +44,9 @@ Both install with `--flannel-iface eth1` so the cluster network runs over the pr
 NAT interface Vagrant uses for SSH. Getting that wrong means nodes that "join" but can't talk to each
 other, the first of several networking lessons.
 
-## P2 — three apps behind one Ingress
+## P2: three apps behind one Ingress
 
-Part 2 is a single K3s server running three small web apps, routed by **hostname**. K3s ships Traefik as
+Part 2 is a single K3s server running three small web apps, routed by hostname. K3s ships Traefik as
 its default Ingress controller, so routing is just an `Ingress` object:
 
 ```yaml
@@ -64,13 +64,31 @@ falls through to app3 as the default. It's the same virtual-host idea as the ngi
 now expressed declaratively and handled by the cluster instead of a hand-written server block. One app
 also runs three replicas, so the Service load-balances across pods.
 
-## P3 — GitOps with Argo CD
+### Objects find each other by label
+
+Kubernetes objects mostly do not point at each other directly; they find each other through labels. Following the chain until one
+app receives a request looks like this.
+
+```mermaid
+flowchart LR
+  I["Ingress<br>host: app1.com"] -->|service name| S["Service app1<br>selector: app=app1"]
+  S -->|label selection| P1["Pod<br>app=app1"]
+  S -->|label selection| P2["Pod<br>app=app1"]
+  D["Deployment app1"] -->|created via a ReplicaSet| P1
+  D --> P2
+```
+
+Only the Ingress names its Service; the Service and the Deployment find Pods whose labels match their `selector`. So a typo in the Pod
+template's labels lets the Deployment create Pods that the Service never finds, and requests come back as 503. Then
+`kubectl get endpoints app1` or `kubectl get pods -l app=app1` shows which Pods the Service actually holds, and the cause is plain.
+
+## P3: GitOps with Argo CD
 
 Part 3 is the point of the whole project. Instead of running `kubectl apply` by hand, a controller
-watches a Git repository and makes the cluster match it. This is **GitOps**: the repo is the desired
+watches a Git repository and makes the cluster match it. This is GitOps: the repo is the desired
 state, and the cluster continuously reconciles toward it.
 
-The setup script (idempotent, re-runnable) installs Docker, **K3d** (K3s inside Docker containers, so no
+The setup script (idempotent, re-runnable) installs Docker, K3d (K3s inside Docker containers, so no
 VM this time), and `kubectl`, then:
 
 ```bash
@@ -94,7 +112,7 @@ spec:
 ```
 
 With `selfHeal` and `prune`, Argo CD doesn't just deploy once. Change the manifest in Git and the cluster
-follows; delete something from Git and Argo CD removes it from the cluster; change something **directly**
+follows; delete something from Git and Argo CD removes it from the cluster; change something directly
 in the cluster and Argo CD reverts it to match Git. The app's deployed version is whatever the repo says,
 and nothing else.
 

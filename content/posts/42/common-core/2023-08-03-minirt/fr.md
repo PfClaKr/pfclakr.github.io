@@ -4,10 +4,10 @@ description = "Un ray tracer CPU en C, réalisé en binôme : rayons de caméra,
 tags = ["42", "c", "graphics"]
 +++
 
-**miniRT** est le projet de ray tracing de 42 : lire un fichier de scène, lancer un rayon à travers
+miniRT est le projet de ray tracing de 42 : lire un fichier de scène, lancer un rayon à travers
 chaque pixel, et dessiner ce qu'il touche avec éclairage et ombres. Pas d'OpenGL, pas de GPU,
 seulement du C, `math.h`, et la MiniLibX pour afficher des pixels dans une fenêtre. On l'a réalisé en
-binôme avec tout le bonus, **125/100** ([source](https://github.com/PfClaKr/Ecole42Paris_miniRT)).
+binôme avec tout le bonus, 125/100 ([source](https://github.com/PfClaKr/Ecole42Paris_miniRT)).
 
 ## Le fichier de scène
 
@@ -37,7 +37,7 @@ ray.orivec = vunit(cam->left_bottom + i * cam->right_normal
                                     + j * cam->up_normal - cam->pos);
 ```
 
-Pour chaque rayon, on teste tous les objets et on garde l'impact le **plus proche**. L'astuce :
+Pour chaque rayon, on teste tous les objets et on garde l'impact le plus proche. L'astuce :
 réduire `tmax` à chaque impact, pour que les objets plus lointains soient rejetés d'office :
 
 ```c
@@ -69,7 +69,7 @@ half_b = vdot(oc, ray.orivec);
 discriminant = half_b * half_b - a * (vlength2(oc) - sp->radius2);
 ```
 
-Un cylindre infini suit la même idée, mais la distance se mesure à son **axe**, ce que le produit
+Un cylindre infini suit la même idée, mais la distance se mesure à son axe, ce que le produit
 vectoriel calcule élégamment (`|(P − C) × axe|` est la distance de *P* à l'axe). Puis deux
 vérifications en plus : l'impact doit être à moins d'une demi-hauteur du centre le long de l'axe, et
 les deux bouchons sont des disques, testés comme des intersections rayon–plan limitées au rayon. Le
@@ -79,13 +79,13 @@ plan est le plus simple de tous : une division, `t = ((P₀ − O) · n) / (D ·
 
 Une fois le point d'impact *P* et sa normale *N* connus, la couleur vient d'un modèle de type Phong :
 
-- **ambiante** : une fraction constante de la couleur de l'objet, pour que rien ne soit totalement noir ;
-- **diffuse** : proportionnelle à `max(N · L, 0)`, le cosinus entre la normale et la direction de la
+- ambiante : une fraction constante de la couleur de l'objet, pour que rien ne soit totalement noir ;
+- diffuse : proportionnelle à `max(N · L, 0)`, le cosinus entre la normale et la direction de la
   lumière ;
-- **spéculaire** (bonus) : un reflet proportionnel à `max(R · V, 0)^brillance`, où *R* est la direction
+- spéculaire (bonus) : un reflet proportionnel à `max(R · V, 0)^brillance`, où *R* est la direction
   de la lumière réfléchie autour de *N* et *V* pointe vers la caméra.
 
-Avant d'ajouter la contribution d'une lumière, on lance un **rayon d'ombre** de *P* vers la lumière.
+Avant d'ajouter la contribution d'une lumière, on lance un rayon d'ombre de *P* vers la lumière.
 S'il touche quelque chose avant la lumière, celle-ci ne contribue pas :
 
 ```c
@@ -104,15 +104,38 @@ d'où il part, et chaque objet se couvre de points noirs (« shadow acne »).
 
 Pour plaquer une texture, chaque point d'impact a besoin de coordonnées 2D *(u, v)* dans [0, 1) :
 
-- **sphère** : angles sphériques, `u = φ / 2π`, `v = θ / π` ;
-- **plan** : le point projeté sur deux vecteurs tangents, ramené dans [0, 1) avec `fmod` ;
-- **cylindre et cône** : l'angle autour de l'axe pour *u*, la hauteur le long de l'axe pour *v*.
+- sphère : angles sphériques, `u = φ / 2π`, `v = θ / π` ;
+- plan : le point projeté sur deux vecteurs tangents, ramené dans [0, 1) avec `fmod` ;
+- cylindre et cône : l'angle autour de l'axe pour *u*, la hauteur le long de l'axe pour *v*.
 
-À partir de *(u, v)*, un **damier** vaut simplement `(floor(u·k) + floor(v·k)) % 2`. Une **texture
-image** lit le pixel correspondant dans un fichier XPM. Une **normal map** stocke une direction dans
+À partir de *(u, v)*, un damier vaut simplement `(floor(u·k) + floor(v·k)) % 2`. Une texture
+image lit le pixel correspondant dans un fichier XPM. Une normal map stocke une direction dans
 chaque pixel : les valeurs RGB passent de [0, 255] à [−1, 1] puis sont tournées dans le repère de la
 surface (tangente, bitangente, normale), pour qu'une sphère lisse s'éclaire comme si elle avait du
 relief. C'est comme ça que la scène de la Terre a ses montagnes sans un seul polygone de plus.
+
+## La lumière s'additionne dans un espace linéaire
+
+Additionner et multiplier des intensités lumineuses n'est juste que sur la luminosité physique, c'est-à-dire des valeurs linéaires.
+Or les valeurs de couleur sur 8 bits que reçoit un écran utilisent un encodage non linéaire appelé sRGB, dans lequel 128 n'est pas
+moitié moins lumineux que 255 mais environ cinq fois moins. Écrivez les résultats tels quels dans 0–255 et toute la scène paraît
+sombre, avec un passage de la lumière à l'ombre beaucoup trop brusque.
+
+La correction habituelle consiste à calculer en valeurs linéaires et à appliquer le gamma juste avant d'écrire le pixel.
+
+```c
+static int to_srgb8(double linear)
+{
+    if (linear > 1.0)
+        linear = 1.0;                      // simple écrêtage ; un tone mapping est plus doux
+    return (int)(pow(linear, 1.0 / 2.2) * 255.0 + 0.5);
+}
+```
+
+À l'inverse, les couleurs déjà stockées en sRGB, comme les textures, doivent d'abord être ramenées en linéaire avec `pow(c, 2.2)`
+avant d'entrer dans le calcul. 2,2 est une approximation de la courbe sRGB ; la courbe exacte a un petit segment linéaire du côté
+sombre, mais la différence se voit à peine dans le rendu d'un lancer de rayons. Quand plusieurs lumières fortes se superposent et
+dépassent 1,0, un tone mapping comme `c / (1 + c)` à la place de l'écrêtage évite que les reflets ne virent au blanc uniforme.
 
 ## Ce qu'on améliorerait
 

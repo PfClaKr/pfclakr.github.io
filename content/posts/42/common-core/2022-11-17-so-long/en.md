@@ -4,7 +4,7 @@ description = "A tile-based game in MiniLibX: parsing .ber maps, rejecting the i
 tags = ["42", "c", "graphics"]
 +++
 
-**so_long** is the first 42 project with a window. You write a small top-down game with
+so_long is the first 42 project with a window. You write a small top-down game with
 [MiniLibX](https://github.com/42Paris/minilibx-linux), 42's minimal X11/Cocoa wrapper: the player
 walks around with WASD, picks up every collectible, then reaches the exit. The move count is printed
 in the terminal ([source](https://github.com/PfClaKr/Ecole42Paris_Solong)).
@@ -34,7 +34,7 @@ makes a map invalid, and the program has to print `Error` and quit cleanly for e
 - it isn't closed by walls on all four sides;
 - there isn't exactly one `P`, exactly one `E`, and at least one `C`;
 - it contains any other character;
-- **some collectible or the exit can't be reached.**
+- some collectible or the exit can't be reached.
 
 The first four are simple loops over the grid. The last one needs a search.
 
@@ -59,10 +59,38 @@ int path_algo(t_map *m, char **map, int x, int y)
 }
 ```
 
-Because the fill writes into the grid, it runs on a **copy** of the map. My version runs one search
+Because the fill writes into the grid, it runs on a copy of the map. My version runs one search
 per target (each collectible plus the exit), each time on a fresh copy. It's correct but wasteful. A
 single fill from `P`, followed by a check that no `C` remains unvisited and that a visited tile
 touches `E`, does the same job in one pass. That's what I'd write now.
+
+### Recursion depth, and BFS
+
+A recursive flood fill is short and easy to read, but its call depth can grow as large as the number of cells. On a map whose floor
+winds along in a single snake-like line, each cell takes the function one level deeper, and the default stack on Linux is usually
+8 MB (`ulimit -s`), so with frames of a few tens of bytes the stack can overflow somewhere around a few hundred thousand cells. With
+the project's map sizes this rarely matters, but for a program that cannot trust its input size it is a difference worth knowing.
+
+Doing the same check with a loop and a queue removes the depth problem and turns it into a BFS as a bonus.
+
+```c
+int queue[MAX_W * MAX_H], head = 0, tail = 0;
+queue[tail++] = start;
+seen[start] = 1;
+while (head < tail) {
+    int cur = queue[head++];
+    for (int d = 0; d < 4; d++) {
+        int next = cur + step[d];          // step = { -1, +1, -w, +w }
+        if (!seen[next] && map[next] != '1') {
+            seen[next] = 1;
+            queue[tail++] = next;
+        }
+    }
+}
+```
+
+Each cell enters the queue only once, so the queue never exceeds the map size, and since BFS visits the cells closest to the start
+first, recording the distance on each visit also gives the minimum number of moves to the exit.
 
 ## The game loop
 

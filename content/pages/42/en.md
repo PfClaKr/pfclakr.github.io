@@ -1,18 +1,22 @@
 +++
 title = "42 Paris"
-description = "Every project I completed at École 42 Paris — from libft in C to a Rust kernel, BGP-EVPN labs and Kubernetes — with links to the code and write-ups."
+description = "The projects I completed at École 42 Paris, grouped by theme: from libft in C to a Rust kernel, BGP-EVPN labs and Kubernetes, each linked to its code and a write-up."
 in_menu = true
 +++
 
-[École 42](https://42.fr) has no teachers and no lectures: you learn by building projects,
-and every project is graded by other students in face-to-face peer evaluations.
-These are the projects I completed at **42 Paris** (login `ychun`), grouped by theme.
-Each name links to its repository; the full index lives in
-[PfClaKr/Ecole42Paris](https://github.com/PfClaKr/Ecole42Paris).
+[École 42](https://42.fr) has no teachers and no lectures. Students learn by building projects, and every project is graded by
+other students in face-to-face peer evaluations. There are no tuition fees; instead, admission goes through the Piscine, four weeks
+of daily exercises, and once in, everyone follows the same common core before moving on to the outer core, where specialisations
+begin.
+
+These are the projects I completed at 42 Paris (login `ychun`), grouped by theme. Each name links to its repository, and the full
+index lives in [PfClaKr/Ecole42Paris](https://github.com/PfClaKr/Ecole42Paris).
 
 <p class="stats-42"><a href="https://42cv.dev/ychun" rel="noopener"><img src="https://42cv.dev/api/badge/cmp1jhhsl00020jt1xrx8atv5/stats?cursusId=21&amp;coalitionId=48" alt="ychun's 42 stats" loading="lazy" decoding="async"></a></p>
 
 ## C foundations
+
+Working with memory and strings directly, without the standard library. The `libft` built here gets reused in every C project that follows.
 
 | Project | What it is | Stack |
 |---|---|---|
@@ -24,6 +28,8 @@ Each name links to its repository; the full index lives in
 
 ## Unix processes & concurrency
 
+Projects that run straight into how the operating system handles processes: signals, `fork` and pipes, threads and mutexes.
+
 | Project | What it is | Stack |
 |---|---|---|
 | [minitalk](https://github.com/PfClaKr/Ecole42Paris_Minitalk) | Client/server that sends text bit by bit using only `SIGUSR1`/`SIGUSR2` · [write-up](/posts/42/common-core/minitalk/) | C, signals |
@@ -32,11 +38,15 @@ Each name links to its repository; the full index lives in
 
 ## Graphics
 
+A ray tracer built from scratch, from vector maths to lighting, with nothing to lean on but MiniLibX for the window.
+
 | Project | What it is | Stack |
 |---|---|---|
 | [miniRT](https://github.com/PfClaKr/Ecole42Paris_miniRT) | A ray tracer: spheres, planes, cylinders and cones, Phong lighting and shadows; the bonus adds checkerboard, bump and image textures · [write-up](/posts/42/common-core/minirt/) | C, MiniLibX |
 
 ## C++
+
+Classes, inheritance, templates and the STL in C++98, step by step, ending with a working HTTP server built on them.
 
 | Project | What it is | Stack |
 |---|---|---|
@@ -44,6 +54,8 @@ Each name links to its repository; the full index lives in
 | [webserv](https://github.com/PfClaKr/Ecole42Paris_Webserv) | An HTTP/1.1 server with an nginx-style config, non-blocking I/O, static files, uploads and CGI (team project) · [write-up](/posts/42/common-core/webserv/) | C++98 |
 
 ## Low level & kernel
+
+From assembly and calling conventions down to Linux kernel modules and a kernel that boots from nothing.
 
 | Project | What it is | Stack |
 |---|---|---|
@@ -53,6 +65,8 @@ Each name links to its repository; the full index lives in
 
 ## Security
 
+Looking inside vulnerable binaries and a backdoor in isolated virtual machines, to understand how they work and how to defend against them.
+
 | Project | What it is | Stack |
 |---|---|---|
 | [RainFall](https://github.com/PfClaKr/Ecole42Paris_Rainfall) | 14 binary-exploitation levels: reverse engineering, stack and heap overflows, format strings · [write-up](/posts/42/outer-core/security/rainfall/) | GDB, Python |
@@ -61,12 +75,16 @@ Each name links to its repository; the full index lives in
 
 ## Networking
 
+From building packets by hand to the overlay networks used in data centres.
+
 | Project | What it is | Stack |
 |---|---|---|
 | [ft_ping](https://github.com/PfClaKr/Ecole42Paris_ft_ping) | `ping` re-implemented with raw ICMP sockets: checksum, TTL, timeouts and RTT statistics · [write-up](/posts/42/outer-core/system-administration/ft-ping-raw-sockets/) | C |
 | [BADASS](https://github.com/PfClaKr/Ecole42Paris_BADASS) | GNS3 labs with FRRouting: static and multicast VXLAN, then a BGP-EVPN spine-leaf fabric with a route reflector · [write-up](/posts/42/outer-core/system-administration/badass-bgp-evpn-vxlan/) | GNS3, FRR, Docker |
 
 ## DevOps & web
+
+Running services with containers, Kubernetes and GitOps, plus a real-time web app built as a team.
 
 | Project | What it is | Stack |
 |---|---|---|

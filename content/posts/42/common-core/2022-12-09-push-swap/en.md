@@ -4,7 +4,7 @@ description = "Sorting integers using only push, swap and rotate on two stacks: 
 tags = ["42", "c", "algorithms"]
 +++
 
-**push_swap** gives you a list of integers on stack `a`, an empty stack `b`, and eleven operations.
+push_swap gives you a list of integers on stack `a`, an empty stack `b`, and eleven operations.
 The program must print a sequence of operations that leaves `a` sorted, and the grade depends on how
 *short* that sequence is ([source](https://github.com/PfClaKr/Ecole42Paris_PushSwap)).
 
@@ -37,7 +37,7 @@ typedef struct s_dummy
 ## Quicksort with two pivots
 
 The idea is quicksort, but partitioning means physically moving elements between the two stacks.
-To get more out of each pass, I split into **three** groups instead of two, using two pivots computed
+To get more out of each pass, I split into three groups instead of two, using two pivots computed
 from the range of the chunk being sorted:
 
 ```c
@@ -75,16 +75,36 @@ size a fixed sequence beats any partitioning.
 
 The score is just the operation count, so small tricks matter:
 
-- **Combine moves.** Undoing `ra` and `rb` rotations at the same time with `rrr` costs one operation
+- Combine moves. Undoing `ra` and `rb` rotations at the same time with `rrr` costs one operation
   instead of two. The code rewinds `min(ra, rb)` times with `rrr`, then finishes the remainder alone.
-- **Skip useless rewinds.** On the very first partition, the "large" group is the only thing left in
+- Skip useless rewinds. On the very first partition, the "large" group is the only thing left in
   `a`, so rotating it back to the top changes nothing. A counter tracks whether we're still in that
   first call and skips the rewind.
-- **Special cases.** 3 elements need at most 2 operations and 5 elements at most 12; both are hard-coded.
+- Special cases. 3 elements need at most 2 operations and 5 elements at most 12; both are hard-coded.
+
+## How far can the operation count go down?
+
+Lower bounds for sorting are usually stated in comparisons, but push_swap allows a similar calculation in operations. There are n!
+ways to arrange n numbers, and at most 11^k sequences of k operations, so some arrangement must need at least log₁₁(n!) operations to
+sort.
+
+| n | log₂(n!) (comparison bound) | log₁₁(n!) (operation bound) |
+|---|---|---|
+| 3 | 2.6 | 0.7 |
+| 100 | about 525 | about 152 |
+| 500 | about 3,768 | about 1,089 |
+
+Real operations include many combinations that cancel out or do nothing, so getting close to this bound is impossible, but it is a
+useful yardstick for how far a result is from the floor.
+
+Another approach often compared is radix sort. First replace the numbers with their ranks from 0 to n-1, then, starting from the
+lowest bit, go once around stack A per bit, sending numbers with that bit at 0 to B with `pb` and the others round with `ra`, and
+bring them all back with `pa`. It is short to write and its result barely depends on the input, but at around 1,100 operations for
+100 numbers it uses many more than a well-tuned quicksort or greedy approach.
 
 ## What I'd do differently
 
-The pivots come from `(min + max) / 2`, the middle of the **value range**, not the median. With
+The pivots come from `(min + max) / 2`, the middle of the value range, not the median. With
 evenly spread inputs that's close enough, but a skewed input like `1 2 3 … 99 1000000` puts almost
 everything in one group and the recursion degrades. Normalizing the input first (replace each value by
 its rank, 0 to *n*−1) fixes this for free: the range midpoint becomes the true median.

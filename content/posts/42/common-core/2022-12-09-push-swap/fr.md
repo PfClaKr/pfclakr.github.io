@@ -4,7 +4,7 @@ description = "Trier des entiers uniquement avec push, swap et rotate sur deux p
 tags = ["42", "c", "algorithms"]
 +++
 
-**push_swap** fournit une liste d'entiers dans une pile `a`, une pile `b` vide et onze opérations. Le
+push_swap fournit une liste d'entiers dans une pile `a`, une pile `b` vide et onze opérations. Le
 programme doit afficher une suite d'opérations qui laisse `a` triée, et la note dépend de la
 *brièveté* de cette suite ([source](https://github.com/PfClaKr/Ecole42Paris_PushSwap)).
 
@@ -37,7 +37,7 @@ typedef struct s_dummy
 ## Un quicksort à deux pivots
 
 L'idée est un quicksort, mais partitionner veut dire déplacer physiquement des éléments d'une pile à
-l'autre. Pour tirer plus de chaque passe, je découpe en **trois** groupes au lieu de deux, avec deux
+l'autre. Pour tirer plus de chaque passe, je découpe en trois groupes au lieu de deux, avec deux
 pivots calculés à partir de l'intervalle du morceau à trier :
 
 ```c
@@ -75,17 +75,38 @@ cette taille une séquence fixe bat n'importe quel partitionnement.
 
 Le score est juste le nombre d'opérations, donc les petites astuces comptent :
 
-- **Combiner les mouvements.** Annuler en même temps des rotations `ra` et `rb` avec `rrr` coûte une
+- Combiner les mouvements. Annuler en même temps des rotations `ra` et `rb` avec `rrr` coûte une
   opération au lieu de deux. Le code rembobine `min(ra, rb)` fois avec `rrr`, puis finit le reste seul.
-- **Sauter les rembobinages inutiles.** Lors de la toute première partition, le groupe des grands est
+- Sauter les rembobinages inutiles. Lors de la toute première partition, le groupe des grands est
   tout ce qui reste dans `a` : le ramener au sommet ne change rien. Un compteur indique si on est encore
   dans ce premier appel et saute le rembobinage.
-- **Cas particuliers.** 3 éléments demandent au plus 2 opérations et 5 éléments au plus 12 ; les deux
+- Cas particuliers. 3 éléments demandent au plus 2 opérations et 5 éléments au plus 12 ; les deux
   sont codés en dur.
+
+## Jusqu'où peut descendre le nombre d'opérations ?
+
+Les bornes inférieures du tri s'expriment en général en comparaisons, mais push_swap permet un calcul semblable en opérations. Il y a
+n! façons de disposer n nombres, et au plus 11^k suites de k opérations, donc certaines dispositions demandent forcément au moins
+log₁₁(n!) opérations pour être triées.
+
+| n | log₂(n!) (borne en comparaisons) | log₁₁(n!) (borne en opérations) |
+|---|---|---|
+| 3 | 2,6 | 0,7 |
+| 100 | environ 525 | environ 152 |
+| 500 | environ 3 768 | environ 1 089 |
+
+Les vraies opérations comptent beaucoup de combinaisons qui s'annulent ou ne font rien, donc s'approcher de cette borne est
+impossible, mais c'est un repère utile pour mesurer la distance d'un résultat au plancher.
+
+Une autre approche souvent comparée est le tri par base (radix sort). On remplace d'abord les nombres par leur rang de 0 à n-1, puis,
+en partant du bit le plus faible, on fait pour chaque bit un tour de la pile A en envoyant vers B avec `pb` les nombres dont ce bit
+vaut 0 et en faisant tourner les autres avec `ra`, avant de tout ramener avec `pa`. C'est court à écrire et le résultat dépend à peine
+de l'entrée, mais avec environ 1 100 opérations pour 100 nombres, cela en demande bien plus qu'un quicksort soigné ou une approche
+gloutonne.
 
 ## Ce que je ferais autrement
 
-Les pivots viennent de `(min + max) / 2`, le milieu de **l'intervalle de valeurs**, pas la médiane.
+Les pivots viennent de `(min + max) / 2`, le milieu de l'intervalle de valeurs, pas la médiane.
 Avec des entrées bien réparties, c'est assez proche, mais une entrée déséquilibrée comme
 `1 2 3 … 99 1000000` met presque tout dans un seul groupe et la récursion se dégrade. Normaliser
 l'entrée d'abord (remplacer chaque valeur par son rang, de 0 à *n*−1) règle le problème gratuitement :

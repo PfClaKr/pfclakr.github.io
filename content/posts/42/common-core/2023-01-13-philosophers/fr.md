@@ -4,7 +4,7 @@ description = "Le dîner des philosophes avec pthreads : un mutex par fourchette
 tags = ["42", "c", "concurrency"]
 +++
 
-**Philosophers** est la version 42 du dîner des philosophes de Dijkstra. *N* philosophes sont assis
+Philosophers est la version 42 du dîner des philosophes de Dijkstra. *N* philosophes sont assis
 autour d'une table, avec une fourchette entre chaque paire. Pour manger, un philosophe a besoin des
 deux fourchettes voisines. Ils mangent, dorment, pensent, et recommencent. Si l'un d'eux passe
 `time_to_die` millisecondes sans commencer un repas, il meurt et la simulation s'arrête
@@ -41,7 +41,7 @@ Si chaque philosophe prend sa fourchette droite au même instant, tout le monde 
 l'autre pour toujours. C'est l'interblocage classique, et il arrive immédiatement avec une version
 naïve.
 
-Ma solution est de **décaler le départ** : les philosophes pairs attendent `time_to_eat` avant leur
+Ma solution est de décaler le départ : les philosophes pairs attendent `time_to_eat` avant leur
 premier repas, donc les impairs prennent d'abord les deux fourchettes et la table trouve un rythme
 alterné.
 
@@ -50,13 +50,30 @@ if (philo->n % 2 == 0 && philo->info->num_philo != 1)
     usleep(1000 * philo->info->time_to_eat);
 ```
 
-La solution de manuel, plus robuste, est **l'ordre de verrouillage** : toujours prendre d'abord la
+La solution de manuel, plus robuste, est l'ordre de verrouillage : toujours prendre d'abord la
 fourchette de plus petit numéro. Le dernier philosophe vise alors la même fourchette que le premier,
 aucun cycle d'attente ne peut se former, et l'interblocage est impossible quel que soit
 l'ordonnancement. Le décalage marche en pratique ; l'ordre est une preuve.
 
 Un philosophe seul n'a qu'une fourchette. Il la prend, ne peut jamais en avoir une deuxième, et doit
 mourir à l'heure : c'est un cas particulier dans le code.
+
+### Les quatre conditions de l'interblocage
+
+On sait qu'un interblocage ne se produit que si les quatre conditions ci-dessous sont réunies en même temps (les conditions de
+Coffman), donc l'éviter revient toujours à casser l'une d'elles.
+
+| Condition | Sens | Pour les philosophes |
+|---|---|---|
+| Exclusion mutuelle | Une ressource ne sert qu'à un seul à la fois | Deux philosophes ne peuvent pas tenir la même fourchette |
+| Détention et attente | On garde une ressource en attendant une autre | Tenir la fourchette de gauche en attendant celle de droite |
+| Pas de préemption | On ne peut pas reprendre une ressource détenue par un autre | On ne peut pas prendre la fourchette du voisin |
+| Attente circulaire | Les attentes forment un cycle | Chacun tient sa gauche et attend sa droite |
+
+Fixer l'ordre de prise des fourchettes (la plus petite d'abord, ou un ordre inverse pour les philosophes pairs et impairs) casse
+l'attente circulaire, et l'approche du « serveur », qui ne laisse s'asseoir que n-1 philosophes à la fois, casse la même condition en
+empêchant le cycle de se refermer. Reposer la première fourchette quand on ne peut pas prendre la seconde casse plutôt la détention
+et l'attente, mais il faut alors se méfier du livelock, où tout le monde prend et repose sans fin.
 
 ## Surveiller la mort
 

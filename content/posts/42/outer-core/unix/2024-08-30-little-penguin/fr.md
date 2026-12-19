@@ -4,7 +4,7 @@ description = "Compiler et démarrer son propre noyau, écrire des modules, en c
 tags = ["42", "linux", "kernel", "c"]
 +++
 
-**little-penguin-1** est une série de dix petits exercices, inspirée de l'ancien Eudyptula Challenge,
+little-penguin-1 est une série de dix petits exercices, inspirée de l'ancien Eudyptula Challenge,
 qui mènent de « je n'ai jamais compilé de noyau » à l'écriture de petits pilotes. Chacun est court.
 Ensemble, ils couvrent toute la boucle du travail sur le noyau : compiler, démarrer, écrire un module, le
 charger et le déboguer ([source](https://github.com/PfClaKr/Ecole42Paris_LittlePenguin)).
@@ -56,7 +56,7 @@ dans ce préfixe.
 ## Le branchement à chaud avec udev
 
 L'exercice 04 veut que le module se charge au branchement d'un clavier USB. Le noyau annonce le nouveau
-périphérique, et **udev**, en espace utilisateur, le compare à des règles. Un clavier USB est
+périphérique, et udev, en espace utilisateur, le compare à des règles. Un clavier USB est
 l'interface de classe 3 (HID), protocole 1 (clavier) :
 
 ```text
@@ -96,7 +96,7 @@ Le noyau ne peut jamais déréférencer directement un pointeur de l'espace util
 marque pour l'analyse statique). Les fonctions `simple_*_buffer` enveloppent
 `copy_to_user`/`copy_from_user` et gèrent la position dans le fichier.
 
-Cette position m'a piégé pendant les tests. `read` et `write` sur le **même** descripteur partagent
+Cette position m'a piégé pendant les tests. `read` et `write` sur le même descripteur partagent
 `*ppos`. Après avoir écrit 5 octets, un `read` commence à la position 5, après la fin du login, et ne
 renvoie rien. Fermer et rouvrir, ou `lseek(fd, 0, SEEK_SET)`, la remet à zéro. Tout fichier ordinaire se
 comporte ainsi, mais on l'oublie facilement quand c'est soi qui implémente le fichier.
@@ -131,6 +131,23 @@ static ssize_t foo_write(struct file *f, const char __user *buf, size_t count, l
 Un mutex convient ici parce qu'on est en contexte de processus et qu'on a le droit de dormir. Dans un
 gestionnaire d'interruption, il faudrait un spinlock.
 
+## Les canaux entre l'espace utilisateur et le noyau
+
+En plus du périphérique misc et de debugfs utilisés dans ce projet, le noyau a plusieurs moyens d'exposer quelque chose à l'espace
+utilisateur, chacun pour un usage un peu différent.
+
+| Canal | Forme | Usage habituel |
+|---|---|---|
+| Périphérique caractère | `read`, `write`, `ioctl` sur `/dev/...` | Les périphériques traités comme du matériel ou des flux |
+| sysfs | Une valeur par fichier sous `/sys/...` | Attributs des périphériques et pilotes, traités comme une ABI stable |
+| procfs | `/proc/...` | Informations sur les processus, et informations système historiques |
+| debugfs | `/sys/kernel/debug/...` | Pour les développeurs, le format peut changer à tout moment |
+| netlink | Sockets | Configuration réseau, événements envoyés par le noyau (udev entre autres) |
+
+Pour exposer quelque chose de nouveau, mieux vaut d'abord décider si la valeur est une interface qu'on gardera. Une fois que des
+programmes de l'espace utilisateur s'appuient sur un fichier sysfs, il devient difficile à changer, c'est pourquoi l'usage est de
+mettre les informations de débogage dans debugfs, où aucun format n'est promis.
+
 ## Parcourir l'arbre des montages
 
 L'exercice 09 liste chaque point de montage dans `/proc/mymounts`, comme un `/proc/mounts` simplifié. Les
@@ -139,7 +156,7 @@ plus un callback `show` qui écrit dans un tampon géré par le noyau.
 
 Trouver les montages, c'est là que la version du noyau compte. Les anciens tutoriels parcourent
 `mnt_ns->list`, une liste chaînée. Dans les noyaux récents, les montages d'un namespace vivent dans un
-**arbre rouge-noir**, `mnt_ns->mounts`, donc le module le parcourt avec `rb_entry` :
+arbre rouge-noir, `mnt_ns->mounts`, donc le module le parcourt avec `rb_entry` :
 
 ```c
 static void iter_mount_tree(struct seq_file *m, struct rb_node *node)

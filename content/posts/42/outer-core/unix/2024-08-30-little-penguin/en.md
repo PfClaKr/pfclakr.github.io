@@ -4,7 +4,7 @@ description = "Building and booting your own kernel, writing modules, loading on
 tags = ["42", "linux", "kernel", "c"]
 +++
 
-**little-penguin-1** is a series of ten short assignments, inspired by the old Eudyptula Challenge,
+little-penguin-1 is a series of ten short assignments, inspired by the old Eudyptula Challenge,
 that walk you from "I've never compiled a kernel" to writing small drivers. Each one is small. Together
 they cover the whole loop of kernel work: build, boot, write a module, load it, and debug it
 ([source](https://github.com/PfClaKr/Ecole42Paris_LittlePenguin)).
@@ -55,7 +55,7 @@ that the compiler pastes in front of the format string, and the log level is par
 ## Hot-plug with udev
 
 Assignment 04 wants the module loaded when a USB keyboard is plugged in. The kernel announces the new
-device, and **udev**, in userspace, matches it against rules. A USB keyboard is interface class 3
+device, and udev, in userspace, matches it against rules. A USB keyboard is interface class 3
 (HID), protocol 1 (keyboard):
 
 ```text
@@ -94,7 +94,7 @@ The kernel can never dereference a userspace pointer directly (`__user` marks th
 checking). The `simple_*_buffer` helpers wrap `copy_to_user`/`copy_from_user` and handle the file
 offset for you.
 
-That offset caught me while testing. `read` and `write` on the **same** file descriptor share `*ppos`.
+That offset caught me while testing. `read` and `write` on the same file descriptor share `*ppos`.
 After writing 5 bytes, a `read` starts at offset 5, past the end of the login, and returns nothing.
 Closing and reopening, or `lseek(fd, 0, SEEK_SET)`, resets it. Every regular file behaves this way, but
 it's easy to forget when you're the one implementing the file.
@@ -129,6 +129,23 @@ static ssize_t foo_write(struct file *f, const char __user *buf, size_t count, l
 A mutex is fine here because we're in process context and allowed to sleep. In an interrupt handler,
 it would have to be a spinlock.
 
+## The channels between user space and the kernel
+
+Besides the misc device and debugfs used in this project, the kernel has several ways to expose something to user space, each for a
+slightly different purpose.
+
+| Channel | Form | Typical use |
+|---|---|---|
+| Character device | `read`, `write`, `ioctl` on `/dev/...` | Devices handled like hardware or streams |
+| sysfs | One value per file under `/sys/...` | Device and driver attributes, treated as a stable ABI |
+| procfs | `/proc/...` | Process information, and long-standing system information |
+| debugfs | `/sys/kernel/debug/...` | For developers, the format may change at any time |
+| netlink | Sockets | Network configuration, events the kernel sends first (udev and others) |
+
+When exposing something new, it is best to decide first whether the value is an interface that will be kept. Once user space programs
+rely on a sysfs file it is hard to change, which is why the convention is to put debugging information in debugfs, where no format is
+promised.
+
 ## Walking the mount tree
 
 Assignment 09 lists every mount point in `/proc/mymounts`, like a simplified `/proc/mounts`. procfs
@@ -136,7 +153,7 @@ files are generated on read, so the module uses the `seq_file` interface: `singl
 callback that prints into a kernel-managed buffer.
 
 Finding the mounts is where kernel versions matter. Older tutorials walk `mnt_ns->list`, a linked list.
-In recent kernels the mounts of a namespace live in a **red-black tree**, `mnt_ns->mounts`, so the
+In recent kernels the mounts of a namespace live in a red-black tree, `mnt_ns->mounts`, so the
 module walks it with `rb_entry`:
 
 ```c

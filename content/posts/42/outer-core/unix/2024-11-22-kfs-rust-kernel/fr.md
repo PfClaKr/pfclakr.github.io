@@ -4,8 +4,8 @@ description = "De GRUB à l’invite de commande : comment notre noyau KFS de 42
 tags = ["42", "rust", "kernel", "osdev"]
 +++
 
-**KFS** (*Kernel From Scratch*) est un projet en quatre étapes de l’École 42. Avec mon binôme
-[schaehun](https://profile.intra.42.fr/users/schaehun), nous l’avons écrit en **Rust**, pour le x86
+KFS (*Kernel From Scratch*) est un projet en quatre étapes de l’École 42. Avec mon binôme
+[schaehun](https://profile.intra.42.fr/users/schaehun), nous l’avons écrit en Rust, pour le x86
 32 bits, sans bibliothèque standard. Le noyau démarre avec GRUB, configure la segmentation et les
 interruptions, gère la mémoire physique et virtuelle, fournit un tas pour que `Box` et `Vec`
 fonctionnent, et se termine par un petit shell.
@@ -50,9 +50,9 @@ fichier JSON, `arch-i386/i386-unknown-none.json` :
 
 Deux réglages comptent pour du code noyau :
 
-- **Pas de SSE/MMX, flottants logiciels.** Le noyau ne sauvegarde jamais les registres FPU/SSE à
+- Pas de SSE/MMX, flottants logiciels. Le noyau ne sauvegarde jamais les registres FPU/SSE à
   l’arrivée d’une interruption : le compilateur ne doit donc pas les utiliser dans notre dos.
-- **Pas de red zone.** L’ABI System V autorise une fonction à utiliser 128 octets sous le pointeur
+- Pas de red zone. L’ABI System V autorise une fonction à utiliser 128 octets sous le pointeur
   de pile sans le déplacer. Une interruption empile sa trame exactement à cet endroit et
   corromprait ces données.
 
@@ -63,7 +63,7 @@ Deux réglages comptent pour du code noyau :
 cargo build -Zbuild-std=core,alloc --release --target=arch-i386/i386-unknown-none.json
 ```
 
-Le script de l’éditeur de liens charge le noyau à **2 Mio**, place l’en-tête `.multiboot` en
+Le script de l’éditeur de liens charge le noyau à 2 Mio, place l’en-tête `.multiboot` en
 premier et exporte `kernel_start`, `kernel_end` et `stack_top`. Le gestionnaire de mémoire lit
 ces symboles plus tard pour savoir quels cadres le noyau occupe. Enfin, `grub-mkrescue` emballe le
 tout dans une ISO qui tourne dans QEMU (`make run`) ou attend GDB (`make debug-run`).
@@ -72,7 +72,7 @@ tout dans une ISO qui tourne dans QEMU (`make run`) ou attend GDB (`make debug-r
 
 GRUB cherche dans le binaire un en-tête Multiboot2 (magic `0xE85250D6`) placé dans la section
 `.multiboot`. Quand il saute vers notre point d’entrée, la pile n’est pas définie : la première
-fonction ne peut pas être du Rust ordinaire. C’est une **fonction naked** : de l’assembleur pur,
+fonction ne peut pas être du Rust ordinaire. C’est une fonction naked : de l’assembleur pur,
 sans prologue.
 
 ```rust
@@ -107,7 +107,7 @@ contient sept entrées couvrant chacune les 4 Gio : null, code/données/pile du 
 d’accès `0x9A`/`0x93`) et code/données/pile utilisateur (ring 3, `0xFA`/`0xF2`). Elle se trouve à
 l’adresse physique fixe `0x800`.
 
-Son chargement demande un peu d’assembleur : `lgdt` installe la table, un **far jump** recharge
+Son chargement demande un peu d’assembleur : `lgdt` installe la table, un far jump recharge
 `CS` avec le sélecteur de code noyau, et les registres de segment de données reçoivent le
 sélecteur de données :
 
@@ -130,12 +130,12 @@ asm!(
 
 ## Interruptions : IDT, PIC et horloge
 
-L’**IDT** associe les exceptions du CPU (vecteurs `0x00`–`0x15` : division par zéro, défaut de
+L’IDT associe les exceptions du CPU (vecteurs `0x00`–`0x15` : division par zéro, défaut de
 page, faute de protection générale…) à des gestionnaires qui affichent la trame d’interruption
 puis s’arrêtent. Toutes les entrées sont des interrupt gates 32 bits (`0x8E`) dans le segment de
 code du noyau.
 
-Les interruptions matérielles passent par les deux **PIC 8259** chaînés. Par défaut, ils émettent
+Les interruptions matérielles passent par les deux PIC 8259 chaînés. Par défaut, ils émettent
 les IRQ sur les vecteurs 8 à 15, qui entrent en collision avec les exceptions du CPU (8 est une
 double faute !). La première tâche est donc de les déplacer vers `0x20`–`0x2F` (version
 simplifiée de `pic.rs`) :
@@ -147,7 +147,7 @@ outb(PIC1_DATA, 4);        outb(PIC2_DATA, 2);         // ICW3 : câblage maîtr
 outb(PIC1_DATA, MODE_8086); outb(PIC2_DATA, MODE_8086); // ICW4
 ```
 
-Le **PIT** tourne à 1 193 182 Hz. En divisant par 11 931, on obtient un tick à 100 Hz, qui
+Le PIT tourne à 1 193 182 Hz. En divisant par 11 931, on obtient un tick à 100 Hz, qui
 incrémente un compteur utilisé par la commande `uptime`. L’IRQ 1 (le clavier) transmet les
 scancodes au shell. Chaque gestionnaire matériel se termine en envoyant un *End Of Interrupt* au
 PIC.
@@ -162,7 +162,7 @@ comme occupée toute région qui n’est pas de la RAM utilisable. Puis nous ré
 pris : le cadre 0, le buffer VGA à `0xB8000`, l’image du noyau entre `kernel_start` et
 `kernel_end`, le répertoire de pages et les infos Multiboot.
 
-La comptabilité est un **bitmap** : 4 Gio / 4 Kio = 1 048 576 cadres, 32 par `u32`, soit
+La comptabilité est un bitmap : 4 Gio / 4 Kio = 1 048 576 cadres, 32 par `u32`, soit
 32 768 mots (128 Kio) dans un tableau statique protégé par un `spin::Mutex` :
 
 ```rust
@@ -192,7 +192,7 @@ première page, le buffer VGA, tout le noyau et les infos Multiboot. Ensuite, no
 répertoire dans `CR3` et activons le bit 31 de `CR0`.
 
 Une fois la pagination active, les tables de pages ne sont accessibles que via des adresses
-virtuelles. La solution classique est le **mapping récursif** : la dernière entrée du répertoire
+virtuelles. La solution classique est le mapping récursif : la dernière entrée du répertoire
 (1023) pointe vers le répertoire lui-même. Grâce à cette boucle, chaque table de pages apparaît à
 `0xFFC00000 + (index << 12)`, et le répertoire à `0xFFFFF000` :
 
@@ -211,11 +211,11 @@ appartient aux tables de pages.
 ## Un tas pour `alloc` : un allocateur buddy
 
 Une fois les cadres et les pages en place, nous pouvons implémenter `GlobalAlloc`. Nous créons
-deux allocateurs sur des plages virtuelles distinctes : un tas **utilisateur** de `0x300000` à
-environ 2 Gio, et un tas **noyau** de là jusqu’à environ 3 Gio. Celui du noyau est le
+deux allocateurs sur des plages virtuelles distinctes : un tas utilisateur de `0x300000` à
+environ 2 Gio, et un tas noyau de là jusqu’à environ 3 Gio. Celui du noyau est le
 `#[global_allocator]` : `Box`, `Vec` et compagnie fonctionnent donc dans le noyau.
 
-Chaque allocateur est un **système buddy** avec des listes libres pour les ordres 0 à 10
+Chaque allocateur est un système buddy avec des listes libres pour les ordres 0 à 10
 (de 4 Kio à 4 Mio). Une demande prend le plus petit bloc qui convient. Si cette liste est vide, un
 bloc plus grand est coupé en deux à plusieurs reprises, et chaque moitié inutilisée (son *buddy*)
 descend d’un ordre (version simplifiée) :
@@ -250,17 +250,43 @@ Quand quelque chose tourne mal, le gestionnaire de panique efface l’écran, af
 et le message de `PanicInfo`, désactive les interruptions, remet les registres à zéro,
 réinitialise le pointeur de pile et s’arrête.
 
+## Regarder dans le noyau avec QEMU et GDB
+
+Les moments les plus frustrants du travail sur un noyau sont un écran figé ou un QEMU qui redémarre en boucle, et QEMU a des options
+qui en montrent la cause.
+
+| Option | Rôle |
+|---|---|
+| `-s -S` | Attend GDB sur le port 1234 et s'arrête avant la première instruction |
+| `-no-reboot` | S'arrête au lieu de redémarrer sur une triple faute |
+| `-d int,cpu_reset` | Journalise les interruptions et exceptions, et les registres juste avant une réinitialisation du CPU |
+| `-monitor stdio` | Inspecter l'état depuis le moniteur QEMU avec `info registers`, `info mem`, `info tlb` |
+
+Côté GDB, charger l'ELF du noyau et s'y connecter permet de suivre au niveau du source.
+
+```sh
+gdb kernel.elf                    # l’ELF du noyau compilé
+(gdb) target remote :1234
+(gdb) break kernel_main
+(gdb) continue
+```
+
+Quand les redémarrages tournent en boucle, `-no-reboot -d int` pour voir la dernière exception est le chemin le plus rapide. Si
+l'exception 13 (faute de protection générale) ou 14 (défaut de page) est suivie de 8 (double faute), c'est que l'entrée de l'IDT ou la
+pile censée la traiter est fausse. Pour un défaut de page, `CR2` contient l'adresse fautive, ce qui aide beaucoup à trouver les erreurs
+dans l'étape qui active la pagination.
+
 ## Ce que Rust nous a apporté, et ce qu’il n’a pas apporté
 
-- **`unsafe` reste en bordure.** L’assembleur, les E/S sur ports et les adresses physiques fixes
+- `unsafe` reste en bordure. L’assembleur, les E/S sur ports et les adresses physiques fixes
   (`0x800`, `0x1000`, `0xB8000`) en ont besoin. La logique du bitmap, le calcul des index de tables
   de pages et la comptabilité de l’allocateur sont du Rust ordinaire avec des `Result`.
-- **L’état global a besoin d’un verrou.** Il n’y a pas de threads, mais une interruption peut
+- L’état global a besoin d’un verrou. Il n’y a pas de threads, mais une interruption peut
   survenir à tout moment : chaque variable globale (`BITMAP`, `PAGE_DIRECTORY`, `PIC`, `SHELL`)
   est derrière un `spin::Mutex`.
-- **`alloc` vaut l’effort.** Une fois `GlobalAlloc` en place, les collections habituelles viennent
+- `alloc` vaut l’effort. Une fois `GlobalAlloc` en place, les collections habituelles viennent
   gratuitement avec `-Zbuild-std=core,alloc`.
-- **L’assembleur ne disparaît pas.** Le point d’entrée, `lgdt` et son far jump, `CR0`/`CR3` et
+- L’assembleur ne disparaît pas. Le point d’entrée, `lgdt` et son far jump, `CR0`/`CR3` et
   `iretd` restent écrits à la main, simplement enveloppés dans des fonctions Rust typées.
 
 Le code est sur [GitHub](https://github.com/PfClaKr/KFS). Avec une toolchain Rust nightly, QEMU

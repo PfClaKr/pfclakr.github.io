@@ -4,7 +4,7 @@ description = "A client and a server that talk using only SIGUSR1 and SIGUSR2: e
 tags = ["42", "c", "unix"]
 +++
 
-**minitalk** is a tiny client/server pair with one constraint: the only way the client may talk to
+minitalk is a tiny client/server pair with one constraint: the only way the client may talk to
 the server is with two signals, `SIGUSR1` and `SIGUSR2`. No pipes, no sockets, no files. The server
 prints its PID, and `./client <pid> "hello"` must make it print `hello`
 ([source](https://github.com/PfClaKr/Ecole42Paris_Minitalk)).
@@ -38,12 +38,12 @@ static void bit_to_str(int sig, siginfo_t *info, void *context)
 ```
 
 It's installed with `sigaction` and `SA_SIGINFO` instead of `signal()`, because that's the only way
-to learn **who** sent the signal (`info->si_pid`), and the server needs it to answer.
+to learn who sent the signal (`info->si_pid`), and the server needs it to answer.
 
 ## Why signals get lost
 
 The naive client fires eight `kill()` calls per byte as fast as it can. It works for "hello" and
-then garbles a long message. The reason: standard signals **don't queue**. While a signal is pending,
+then garbles a long message. The reason: standard signals don't queue. While a signal is pending,
 sending the same one again is merged into a single delivery. If the client sends `SIGUSR1` twice
 before the server has run its handler once, the server sees one 0 instead of two, and every byte
 after it is shifted.
@@ -83,6 +83,25 @@ while (cnt >= 0)
 With only one bit in flight, nothing can be merged. Before sending the message, the client also
 sends eight zero bits as a handshake: if `kill()` fails or no ack comes back, the PID is wrong and it
 stops right there.
+
+## Standard and real-time signals
+
+Standard signals such as `SIGUSR1` do not pile up because the kernel keeps a single "pending" bit per signal. If the same signal
+arrives twice before it is handled, the bit is already set and the second one simply vanishes.
+
+POSIX also has real-time signals, which do not have this problem. On Linux they run from `SIGRTMIN` to `SIGRTMAX`, and they differ
+from standard signals in three ways.
+
+| | Standard signals | Real-time signals |
+|---|---|---|
+| Same signal sent several times | Merged into one | Queued, one per send |
+| Order | Unspecified | Lowest number first, same number in sending order |
+| Carrying a value | Impossible | `sigqueue` sends one integer or pointer along |
+
+So with real-time signals and `sigqueue`, a whole byte could travel as the value of one signal instead of one bit at a time. The
+queue is bounded by a per-user limit (`ulimit -i`, `RLIMIT_SIGPENDING`), though, so it does not grow forever, and past the limit
+`sigqueue` fails with `EAGAIN`. Either way, signals are meant to say "something happened", and for moving a lot of data, pipes and
+sockets are the right tool.
 
 ## What I'd change today
 

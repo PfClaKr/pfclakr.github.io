@@ -4,10 +4,10 @@ description = "nginx avec TLS, WordPress sur PHP-FPM et MariaDB, chacun construi
 tags = ["42", "docker", "devops"]
 +++
 
-**Inception** est l'introduction de 42 aux conteneurs. L'objectif paraît banal, un site WordPress en
-HTTPS, mais les règles le rendent instructif : chaque service doit tourner dans son **propre**
+Inception est l'introduction de 42 aux conteneurs. L'objectif paraît banal, un site WordPress en
+HTTPS, mais les règles le rendent instructif : chaque service doit tourner dans son propre
 conteneur, construit à partir de son propre `Dockerfile` sur une image Debian ou Alpine nue. Récupérer
-`wordpress:latest` ou `nginx:latest` sur Docker Hub est interdit. Le projet a obtenu **100/100**
+`wordpress:latest` ou `nginx:latest` sur Docker Hub est interdit. Le projet a obtenu 100/100
 ([source](https://github.com/PfClaKr/Ecole42Paris_Inception)).
 
 ## L'architecture
@@ -29,7 +29,7 @@ l'hôte, donc le site et la base survivent à `docker compose down`.
 ## Un processus, au premier plan
 
 La première chose que Docker enseigne, c'est qu'un conteneur vit exactement aussi longtemps que son
-**PID 1**. Un `Dockerfile` qui finit par `CMD service nginx start` s'arrête aussitôt : le script
+PID 1. Un `Dockerfile` qui finit par `CMD service nginx start` s'arrête aussitôt : le script
 d'init lance nginx en arrière-plan et rend la main, le PID 1 disparaît, et le conteneur s'arrête.
 Chaque service doit tourner au premier plan :
 
@@ -89,23 +89,44 @@ server {
 }
 ```
 
-C'est pourquoi le volume WordPress est monté dans **les deux** conteneurs : nginx sert directement les
+C'est pourquoi le volume WordPress est monté dans les deux conteneurs : nginx sert directement les
 fichiers statiques (images, CSS), et php-fpm exécute les fichiers PHP depuis le même chemin. Le
 certificat TLS est auto-signé avec `openssl req -x509` à la construction, donc le navigateur avertit,
 ce qui est normal.
+
+## Ce qui distingue TLS 1.2 de TLS 1.3
+
+Si l'on n'autorise que deux versions avec `ssl_protocols TLSv1.2 TLSv1.3;` dans nginx, c'est à cause des nombreuses faiblesses connues
+des versions précédentes, mais 1.2 et 1.3 diffèrent aussi beaucoup.
+
+| | TLS 1.2 | TLS 1.3 |
+|---|---|---|
+| Poignée de main | Deux allers-retours | Un aller-retour, zéro possible à la reprise |
+| Échange de clés | Transport de clé RSA autorisé | (EC)DHE uniquement, donc confidentialité persistante toujours assurée |
+| Suites de chiffrement | Des dizaines, dont des modes CBC et de vieux hachages | Cinq suites AEAD |
+| Certificat | Envoyé en clair | Envoyé chiffré |
+
+La confidentialité persistante (forward secrecy) signifie que même si la clé privée du serveur fuit plus tard, les échanges enregistrés
+par le passé ne peuvent pas être déchiffrés. TLS 1.2 l'obtient quand on choisit une suite ECDHE, alors qu'en 1.3 c'est la seule
+option. On peut vérifier que la configuration se comporte comme prévu ainsi.
+
+```sh
+openssl s_client -connect localhost:443 -tls1_1 </dev/null   # un échec de poignée de main est normal
+openssl s_client -connect localhost:443 -tls1_3 </dev/null   # Protocol: TLSv1.3
+```
 
 ## Ce que je corrigerais aujourd'hui
 
 Inception est passé, mais en le relisant, quelques points ressortent :
 
-- **Des IP fixes.** J'ai attaché chaque conteneur à une adresse de `172.31.0.0/16`. Compose donne déjà
+- Des IP fixes. J'ai attaché chaque conteneur à une adresse de `172.31.0.0/16`. Compose donne déjà
   un nom DNS à chaque service sur son réseau, donc `fastcgi_pass wordpress:9000` est plus simple et ne
   casse pas si le sous-réseau change.
-- **Des secrets dans `.env`.** Les mots de passe de la base et de l'admin étaient dans un `.env`
+- Des secrets dans `.env`. Les mots de passe de la base et de l'admin étaient dans un `.env`
   commité dans le dépôt. Les `secrets:` de Compose les montent plutôt comme fichiers sous
   `/run/secrets/`, hors de Git et hors de `docker inspect`.
-- **L'ordre de démarrage.** Rien ne fait attendre WordPress que MariaDB accepte les connexions. Un
+- L'ordre de démarrage. Rien ne fait attendre WordPress que MariaDB accepte les connexions. Un
   `healthcheck` sur MariaDB plus `depends_on: condition: service_healthy` le ferait.
-- **Une configuration non idempotente.** L'entrypoint WordPress ajoute `listen = 0.0.0.0:9000` à la
-  configuration du pool php-fpm à **chaque** démarrage. Ça marche parce que la dernière ligne gagne,
+- Une configuration non idempotente. L'entrypoint WordPress ajoute `listen = 0.0.0.0:9000` à la
+  configuration du pool php-fpm à chaque démarrage. Ça marche parce que la dernière ligne gagne,
   mais le fichier grossit à chaque redémarrage. Ça devrait être fait dans l'image, à la construction.

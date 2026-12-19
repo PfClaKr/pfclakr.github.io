@@ -4,7 +4,7 @@ description = "Un client et un serveur qui ne communiquent qu'avec SIGUSR1 et SI
 tags = ["42", "c", "unix"]
 +++
 
-**minitalk**, c'est un petit couple client/serveur avec une contrainte : le client ne peut parler au
+minitalk, c'est un petit couple client/serveur avec une contrainte : le client ne peut parler au
 serveur qu'avec deux signaux, `SIGUSR1` et `SIGUSR2`. Pas de pipe, pas de socket, pas de fichier. Le
 serveur affiche son PID, et `./client <pid> "hello"` doit lui faire afficher `hello`
 ([source](https://github.com/PfClaKr/Ecole42Paris_Minitalk)).
@@ -39,12 +39,12 @@ static void bit_to_str(int sig, siginfo_t *info, void *context)
 ```
 
 Il est installé avec `sigaction` et `SA_SIGINFO` plutôt qu'avec `signal()`, parce que c'est le seul
-moyen de savoir **qui** a envoyé le signal (`info->si_pid`), et le serveur en a besoin pour répondre.
+moyen de savoir qui a envoyé le signal (`info->si_pid`), et le serveur en a besoin pour répondre.
 
 ## Pourquoi des signaux se perdent
 
 Le client naïf enchaîne huit `kill()` par octet le plus vite possible. Ça marche pour « hello », puis
-ça brouille un long message. La raison : les signaux standards **ne sont pas mis en file**. Tant
+ça brouille un long message. La raison : les signaux standards ne sont pas mis en file. Tant
 qu'un signal est en attente, renvoyer le même est fusionné en une seule livraison. Si le client envoie
 deux `SIGUSR1` avant que le serveur ait exécuté son handler une fois, le serveur voit un seul 0 au lieu
 de deux, et tous les octets suivants sont décalés.
@@ -84,6 +84,25 @@ while (cnt >= 0)
 Avec un seul bit en vol, rien ne peut être fusionné. Avant le message, le client envoie aussi huit
 bits à zéro en guise de poignée de main : si `kill()` échoue ou qu'aucun accusé ne revient, le PID est
 mauvais et il s'arrête là.
+
+## Signaux standard et signaux temps réel
+
+Les signaux standard comme `SIGUSR1` ne s'accumulent pas parce que le noyau ne garde qu'un seul bit « en attente » par signal. Si le
+même signal arrive deux fois avant d'être traité, le bit est déjà levé et le second disparaît tout simplement.
+
+POSIX prévoit aussi des signaux temps réel, qui n'ont pas ce problème. Sous Linux ils vont de `SIGRTMIN` à `SIGRTMAX`, et ils diffèrent
+des signaux standard sur trois points.
+
+| | Signaux standard | Signaux temps réel |
+|---|---|---|
+| Même signal envoyé plusieurs fois | Fusionné en un seul | Mis en file, un par envoi |
+| Ordre | Non spécifié | Le plus petit numéro d'abord, et pour un même numéro l'ordre d'envoi |
+| Transporter une valeur | Impossible | `sigqueue` envoie un entier ou un pointeur avec le signal |
+
+Avec les signaux temps réel et `sigqueue`, un octet entier pourrait donc voyager comme valeur d'un seul signal au lieu d'un bit à la
+fois. La file est cependant bornée par une limite par utilisateur (`ulimit -i`, `RLIMIT_SIGPENDING`), donc elle ne grandit pas sans
+fin, et au-delà `sigqueue` échoue avec `EAGAIN`. Dans tous les cas, les signaux servent à dire « il s'est passé quelque chose », et
+pour déplacer beaucoup de données, les pipes et les sockets sont le bon outil.
 
 ## Ce que je changerais aujourd'hui
 
