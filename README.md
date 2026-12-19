@@ -133,6 +133,17 @@ URL 규칙 (기본 언어 = `en`, 루트에 배치):
 > 최초 1회: 저장소 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 바꿔주세요.
 > (예전 워크플로는 `gh-pages` 브랜치를 썼지만, 이제는 공식 Pages 액션으로 배포합니다. `gh-pages` 브랜치는 지워도 됩니다.)
 
+## 맞춤법 검사 (LanguageTool)
+
+`en.md`/`fr.md`를 바꾼 PR에서 `.github/workflows/langcheck.yml`이 [LanguageTool](https://languagetool.org)로 맞춤법과 문법을 검사하고, 바뀐 줄에만 리뷰 코멘트(수정 제안 포함)를 답니다. 경고만 하고 PR을 막지는 않습니다. 한국어는 검사하지 않습니다.
+
+```bash
+docker run --rm -p 8010:8010 erikvl87/languagetool:6.8           # 로컬 서버
+python3 tools/langcheck.py content/posts/…/en.md content/posts/…/fr.md
+```
+
+기술 용어처럼 틀렸다고 잘못 나오는 단어는 `tools/langcheck-words.txt`에 한 줄씩 추가하세요. 끄는 규칙은 `tools/langcheck.py`의 `DISABLED_RULES`에 있습니다.
+
 ## 댓글 활성화 (giscus)
 
 1. 저장소 **Settings → General → Features → Discussions** 체크
