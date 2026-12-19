@@ -288,7 +288,7 @@ current Ubuntu.
 
 ## How other distributions automate installs
 
-preseeding is the Debian installer's (d-i) mechanism. Each distribution has its own installer, so the automation format differs
+Preseeding is the Debian installer's (d-i) mechanism. Each distribution has its own installer, so the automation format differs
 too, but the structure is nearly the same everywhere: hand the installer the answers to its questions in a file, and tell it where
 that file is on the boot command line.
 
