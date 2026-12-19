@@ -91,6 +91,33 @@ efi: EFI v2.7 by Ubuntu distribution of EDK II
 secureboot: Secure boot disabled
 ```
 
+### Ce que contient l'ESP
+
+Sur une installation UEFI de Debian ou d'Ubuntu, l'ESP est en général montée sur `/boot/efi` et ressemble à peu près à ceci :
+
+```text
+/boot/efi/EFI/
+├── BOOT/
+│   ├── BOOTX64.EFI     # chemin par défaut, en fait une copie de shim
+│   └── fbx64.efi       # fallback, recrée les entrées de démarrage
+└── ubuntu/
+    ├── shimx64.efi     # premier étage, signé avec la clé de Microsoft
+    ├── grubx64.efi     # GRUB, signé avec la clé de la distribution
+    ├── mmx64.efi       # MokManager, l'écran d'enrôlement des clés
+    ├── BOOTX64.CSV     # entrée que le fallback doit recréer
+    └── grub.cfg        # court relais qui charge /boot/grub/grub.cfg
+```
+
+`EFI/ubuntu/` est le chemin « officiel » vers lequel pointent les entrées `Boot000X` de la NVRAM, et `EFI/BOOT/BOOTX64.EFI` est le
+chemin de secours que le firmware essaie quand il n'y a aucune entrée. Quand une mise à jour du firmware ou une remise à zéro du
+CMOS efface la NVRAM, le firmware lance shim depuis ce chemin de secours, et shim lance le `fbx64.efi` voisin, qui lit
+`BOOTX64.CSV`, recrée l'entrée et redémarre. Une clé USB d'installation démarre sans aucune configuration pour la même raison : un
+support amovible ne contient que ce chemin par défaut.
+
+Le `grub.cfg` de l'ESP fait en général trois lignes. Il trouve la partition qui contient `/boot` grâce à l'UUID du système de
+fichiers racine, puis charge la vraie configuration, `/boot/grub/grub.cfg`. C'est pour cela que `update-grub` modifie un fichier
+de la racine, pas de l'ESP.
+
 ## x86 : le BIOS historique
 
 Avec un BIOS, le micrologiciel ne connaît du disque que son premier secteur de 512 octets, le MBR :
@@ -188,6 +215,29 @@ lance son `/init` comme premier processus :
 [    1.963893] Freeing initrd memory: 1084K
 [    2.923005] Run /init as init process
 ```
+
+## Les pannes de démarrage courantes
+
+Une fois les étapes connues, le premier réflexe quand un démarrage bloque est de trouver à quelle étape il s'est arrêté.
+
+- « No bootable device » affiché par le firmware : le firmware n'a pas trouvé l'étape suivante. En UEFI, c'est souvent une entrée
+  NVRAM perdue sans chemin de secours (`\EFI\BOOT\BOOTX64.EFI`) sur l'ESP. Démarrer sur une clé d'installation et recréer l'entrée
+  avec `grub-install` ou `efibootmgr --create` règle le problème.
+- Une violation de Secure Boot : quelque chose de non signé, chargeur ou noyau, allait s'exécuter. Un noyau compilé soi-même ou un
+  module compilé par DKMS en est la cause habituelle. Une solution consiste à créer sa propre clé, à l'enrôler dans la liste MOK
+  avec `mokutil --import` et à signer avec elle.
+- Une invite `grub>` ou `grub rescue>` : le firmware a fait son travail et GRUB n'a trouvé ni sa configuration ni ses modules.
+  Avec `rescue`, il n'a même pas pu charger de module de système de fichiers ; `ls` liste les partitions, puis `set prefix=` et
+  `insmod normal` ramènent le menu habituel.
+- Un kernel panic « VFS: Unable to mount root fs » : le chargeur et le noyau ont tourné, mais le `root=` de la ligne de commande
+  est faux ou l'initramfs n'a pas le pilote nécessaire. C'est le sujet de la [partie 3](/fr/posts/unix/boot/boot-3-initramfs/).
+- Une carte ARM qui n'affiche rien et n'apparaît que comme périphérique USB : la ROM de démarrage n'a trouvé aucune image valide et
+  est passée en mode de récupération. C'est le Serial Download Protocol des i.MX ou le mode MaskROM de Rockchip, et les outils du
+  fabricant (`uuu`, `rkdeveloptool`) permettent de réécrire une image par USB.
+
+Sur une carte embarquée, la console série est l'outil le plus fiable. La ROM de démarrage, la SPL et U-Boot écrivent sur la série
+avant que quoi que ce soit n'atteigne un écran, donc la dernière étape qui a affiché un message indique où le démarrage s'est
+arrêté.
 
 ## Vérifier sur un système démarré
 

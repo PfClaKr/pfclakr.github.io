@@ -89,6 +89,32 @@ efi: EFI v2.7 by Ubuntu distribution of EDK II
 secureboot: Secure boot disabled
 ```
 
+### What lives on the ESP
+
+On a Debian or Ubuntu UEFI install the ESP is usually mounted at `/boot/efi`, and it looks roughly like this:
+
+```text
+/boot/efi/EFI/
+├── BOOT/
+│   ├── BOOTX64.EFI     # default path, actually a copy of shim
+│   └── fbx64.efi       # fallback, recreates boot entries
+└── ubuntu/
+    ├── shimx64.efi     # first stage, signed with Microsoft's key
+    ├── grubx64.efi     # GRUB, signed with the distribution key
+    ├── mmx64.efi       # MokManager, the key enrolment screen
+    ├── BOOTX64.CSV     # boot entry the fallback should create
+    └── grub.cfg        # short stub that loads /boot/grub/grub.cfg
+```
+
+`EFI/ubuntu/` is the "official" path that the `Boot000X` entries in NVRAM point to, and `EFI/BOOT/BOOTX64.EFI` is the spare path
+the firmware tries when there is no entry. When a firmware update or a CMOS reset wipes the NVRAM entries, the firmware runs shim
+from that spare path, and shim runs `fbx64.efi` next to it, which reads `BOOTX64.CSV`, recreates the boot entry and reboots. A USB
+installer boots without any setup for the same reason: removable media only carry that default path.
+
+The `grub.cfg` on the ESP is usually three lines long. It finds the partition holding `/boot` by the root filesystem's UUID and
+loads the real configuration, `/boot/grub/grub.cfg`. That is why `update-grub` changes a file on the root filesystem, not on the
+ESP.
+
 ## x86: legacy BIOS
 
 With BIOS, all the firmware knows about is the disk's first 512-byte sector, the MBR:
@@ -182,6 +208,28 @@ After this the kernel initialises the hardware, unpacks the initramfs it was giv
 [    1.963893] Freeing initrd memory: 1084K
 [    2.923005] Run /init as init process
 ```
+
+## Common boot failures
+
+Once you know the stages, the first step when a boot hangs is to work out which stage it hung in.
+
+- "No bootable device" from the firmware: the firmware could not find the next stage. On UEFI this is often a lost NVRAM entry
+  with no spare path (`\EFI\BOOT\BOOTX64.EFI`) on the ESP either. Booting an installer USB and recreating the entry with
+  `grub-install` or `efibootmgr --create` fixes it.
+- A Secure Boot violation: something unsigned, a bootloader or a kernel, was about to run. A self-built kernel or a module built
+  by DKMS is the usual cause. One way out is to create your own key, enrol it in the MOK list with `mokutil --import`, and sign
+  with it.
+- A `grub>` or `grub rescue>` prompt: the firmware did its job and GRUB could not find its configuration or modules. With
+  `rescue` it could not even load a filesystem module; `ls` finds the partitions, and `set prefix=` plus `insmod normal` brings
+  back the normal menu.
+- Kernel panic "VFS: Unable to mount root fs": the bootloader and the kernel both ran, but `root=` on the command line is wrong or
+  the initramfs lacks a driver. That is the territory of [part 3](/posts/unix/boot/boot-3-initramfs/).
+- An ARM board that prints nothing and only shows up as a USB device: the boot ROM found no valid image on the boot medium and
+  dropped into recovery mode. That is i.MX's Serial Download Protocol or Rockchip's MaskROM mode, and the vendor tools (`uuu`,
+  `rkdeveloptool`) can write an image back over USB.
+
+On embedded boards the serial console is the most reliable tool. The boot ROM, SPL and U-Boot print to serial before anything
+reaches a screen, so the last stage that printed tells you where it stopped.
 
 ## Checking on a running system
 

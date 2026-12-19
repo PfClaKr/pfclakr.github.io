@@ -78,6 +78,23 @@ Pendant la lecture du premier fichier, `NR` (global) est égal à `FNR` (par fic
 règle mémorise chaque clé et `next` saute le reste. Pour le second fichier ce n'est plus vrai, et
 `$1 in ok` ne garde que les lignes dont la clé a été vue. C'est une jointure, sans trier aucune des entrées.
 
+### Passer des valeurs du shell à awk
+
+Un programme awk est entre apostrophes, donc un `$var` à l'intérieur n'est pas étendu par le shell. On peut fermer les apostrophes
+et y glisser la variable, mais cela casse dès que la valeur contient une apostrophe ou un espace. La bonne façon est de la passer
+avec `-v`.
+
+```bash
+limit=100
+awk -v max="$limit" '$3 > max { print $1 }' data.txt
+s='a\tb' awk 'BEGIN { print ENVIRON["s"] }'    # a\tb, inchangé
+awk -v s='a\tb' 'BEGIN { print s }'            # a<TAB>b : -v interprète les échappements
+```
+
+Le piège, c'est qu'une valeur passée avec `-v` voit ses échappements comme `\t` et `\n` interprétés, comme une chaîne littérale.
+Pour passer une valeur avec ses barres obliques inverses intactes, un chemin Windows par exemple, exportez-la comme variable
+d'environnement et lisez-la avec `ENVIRON["nom"]`.
+
 ## xargs : transformer des lignes en arguments
 
 Beaucoup de commandes prennent des noms de fichiers en arguments, pas sur l'entrée standard. On a
@@ -143,6 +160,22 @@ find . -name '*.tmp' -delete                         # suppression intégrée, p
 La forme `-prune -o … -print` paraît étrange jusqu'à ce qu'on la lise ainsi : « si le chemin est
 `node_modules`, l'élaguer (et ne rien afficher) ; sinon, si c'est un fichier `.js`, l'afficher ». Sans
 le `-print` explicite, le répertoire élagué serait lui aussi affiché.
+
+### Les expressions de find s'évaluent de gauche à droite
+
+Les tests de find forment en réalité une expression booléenne évaluée de gauche à droite, avec un `-and` implicite entre eux. Si un
+test est faux, la suite est ignorée, donc l'ordre change le résultat. L'exemple le plus dangereux est `-delete`.
+
+```bash
+find . -name '*.tmp' -delete     # supprime seulement les fichiers .tmp
+find . -delete -name '*.tmp'     # supprime tout : -delete passe en premier et est toujours vrai
+find . \( -name '*.o' -o -name '*.tmp' \) -print   # grouper avec des parenthèses quand on utilise -o
+```
+
+`-o` (ou) est moins prioritaire que `-and`, donc sans parenthèses, `-name '*.o' -o -name '*.tmp' -print` n'attache `-print` qu'au
+second test. Les tests de date sont aussi faciles à mal lire : `-mtime -1` veut dire moins de 24 heures, `-mtime +1` plus de 48
+heures (l'âge est arrondi au jour inférieur), `-mmin` compte en minutes, et `-newer ref` trouve les fichiers plus récents qu'un
+fichier de référence. Avant de supprimer quoi que ce soit, mettez `-print` à la place de `-delete` et vérifiez la liste.
 
 ## Les petits outils qui remplacent une boucle
 

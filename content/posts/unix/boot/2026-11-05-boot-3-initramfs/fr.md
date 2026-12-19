@@ -220,6 +220,28 @@ de répertoire `/run`.
 `root=PARTLABEL=` est traité par `resolve_device` dans `scripts/functions`, avec `LABEL=`, `UUID=` et
 `PARTUUID=`, via les liens créés par udev comme `/dev/disk/by-partlabel/`.
 
+### Choisir la taille et les modules
+
+initramfs-tools se configure dans `/etc/initramfs-tools/initramfs.conf`, et les deux lignes qui comptent le plus sont `MODULES` et
+`COMPRESS`.
+
+| Réglage | Signification |
+|---|---|
+| `MODULES=most` | Par défaut. Inclut la plupart des modules de stockage et de systèmes de fichiers, le disque démarre encore sur une autre machine |
+| `MODULES=dep` | Seulement ce dont cette machine a besoin pour monter sa racine. Bien plus petit, mais peut ne plus démarrer si le matériel change |
+| `MODULES=list` | Seulement ce qui est listé dans `/etc/initramfs-tools/modules` |
+| `COMPRESS=zstd` | Compression : `gzip`, `lz4`, `xz`, `zstd` et d'autres |
+
+La compression est un compromis entre la taille et le temps de démarrage. `xz` est le plus petit mais lent à décompresser, `lz4`
+est plus gros mais rapide, et `zstd` est un bon compromis, ce qui explique que beaucoup de distributions récentes l'utilisent par
+défaut. Après un changement de configuration, `update-initramfs -u -k all` reconstruit l'initramfs de tous les noyaux installés,
+et `lsinitramfs` permet de vérifier le résultat. Sur les distributions qui utilisent dracut, `--hostonly` correspond à
+`MODULES=dep`.
+
+Quand on construit des images pour du matériel embarqué, le matériel est fixe, donc une configuration proche de `dep` convient
+bien. Quand la même image doit tourner sur beaucoup de machines, comme une distribution généraliste, garder `most` est le choix
+prudent.
+
 ## Déboguer : break=
 
 Quand l'initramfs ne trouve pas la racine, il tombe en général dans un shell avec l'invite `(initramfs)`. Pour

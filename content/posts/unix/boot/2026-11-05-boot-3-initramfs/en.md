@@ -219,6 +219,26 @@ failed` warning in the log comes from the busybox test root, which has no `/run`
 `root=PARTLABEL=` is handled by `resolve_device` in `scripts/functions`, together with `LABEL=`, `UUID=` and
 `PARTUUID=`, using links udev creates such as `/dev/disk/by-partlabel/`.
 
+### Choosing size and modules
+
+initramfs-tools is configured in `/etc/initramfs-tools/initramfs.conf`, and the two lines with the most effect are `MODULES` and
+`COMPRESS`.
+
+| Setting | Meaning |
+|---|---|
+| `MODULES=most` | Default. Includes most storage and filesystem modules, so the disk still boots after moving to another machine |
+| `MODULES=dep` | Only what this machine needs to mount its root. Much smaller, but may not boot if the hardware changes |
+| `MODULES=list` | Only what is listed in `/etc/initramfs-tools/modules` |
+| `COMPRESS=zstd` | Compression: `gzip`, `lz4`, `xz`, `zstd` and others |
+
+Compression is a trade between size and boot time. `xz` is the smallest but slow to unpack, `lz4` is larger but unpacks fast, and
+`zstd` sits in a good middle, which is why many current distributions default to it. After changing the configuration,
+`update-initramfs -u -k all` rebuilds the initramfs for every installed kernel, and `lsinitramfs` shows the result. On
+distributions that use dracut, `--hostonly` is the equivalent of `MODULES=dep`.
+
+When you build images for embedded hardware, the hardware is fixed, so something close to `dep` fits well. When the same image has
+to run on many machines, like a general-purpose distribution, keeping `most` is the safe choice.
+
 ## Debugging: break=
 
 When the initramfs can't find the root, it usually drops to a shell with an `(initramfs)` prompt. To stop on

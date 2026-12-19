@@ -371,3 +371,24 @@ la mise à jour du fait qu'il n'a pas démarré le premier slot de `ORDER`, marq
 La ligne de commande du noyau au démarrage 3 était `root=PARTLABEL=rootfs_A ro rauc.slot=A console=ttyS0`.
 Les deux slots portent exactement le même grub.cfg ; c'est le `$SLOT` développé par GRUB qui y a mis les
 bonnes valeurs.
+
+## Comment font les autres chargeurs d'amorçage
+
+Choisir un slot avec un compteur de démarrages n'est pas propre à GRUB, et la comparaison avec d'autres chargeurs fait mieux
+ressortir le cœur de ce montage.
+
+| Chargeur | Où vit le compteur | Marquer un démarrage réussi |
+|---|---|---|
+| GRUB (cet article) | `grubenv` sur l'ESP | Linux remet `*_TRY` à zéro avec `grub-editenv` |
+| U-Boot | Variables d'environnement, ou un registre `bootcount` | `fw_setenv` remet le compteur à zéro |
+| systemd-boot | Le nom du fichier de l'entrée (`linux+3.conf`) | `systemd-bless-boot` retire le compteur du nom |
+
+L'approche de systemd-boot est un peu particulière. On ajoute au nom du fichier de l'entrée le nombre d'essais restants, par
+exemple `+3`, et le chargeur renomme le fichier à chaque démarrage, `+2-1`, `+1-2` et ainsi de suite ; une entrée arrivée à zéro
+est considérée comme mauvaise et passe en dernier. Quand le démarrage atteint `boot-complete.target`,
+`systemd-bless-boot.service` retire le compteur du nom et l'entrée est confirmée. L'état est enregistré uniquement par des
+renommages, en s'appuyant sur le fait qu'un renommage reste une opération assez sûre, même sur FAT.
+
+Le principe est le même partout : garder « combien d'essais restent » dans un petit espace que le chargeur peut écrire, ne laisser
+le chargeur que décrémenter, et ne le remettre à zéro qu'une fois Linux complètement démarré. Le côté U-Boot est traité dans
+l'[article sur U-Boot](/fr/posts/unix/boot/boot-2-u-boot/).

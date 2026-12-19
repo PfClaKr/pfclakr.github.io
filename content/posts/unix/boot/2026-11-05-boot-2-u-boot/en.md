@@ -397,3 +397,27 @@ survives a reset; when it is kept in the environment (`CONFIG_BOOTCOUNT_ENV`), i
 `upgrade_available=1`, to spare the flash. Once Linux confirms a good boot it resets `bootcount` and
 `upgrade_available` to 0. Update tools such as SWUpdate use this scheme. The QEMU build used here doesn't have
 it enabled (there is no `bootcount` command).
+
+## Building U-Boot yourself
+
+This post used the distribution package, but on a real board you usually build U-Boot yourself. The process is close to building a
+kernel: pick the board's default configuration (defconfig), change options in the menu if needed, and build with a cross compiler.
+
+```bash
+git clone https://source.denx.de/u-boot/u-boot.git && cd u-boot
+export CROSS_COMPILE=aarch64-linux-gnu-
+make qemu_arm64_defconfig      # per-board defaults under configs/
+make menuconfig                # change options if needed (BOOTDELAY, ENV location...)
+make -j"$(nproc)"              # result: u-boot.bin
+qemu-system-aarch64 -machine virt -cpu cortex-a57 -m 1G -nographic -bios u-boot.bin
+```
+
+Most of the behaviour in this post comes from that configuration. `CONFIG_BOOTDELAY` is the autoboot delay, `CONFIG_ENV_IS_IN_*`
+with `CONFIG_ENV_OFFSET` and `CONFIG_ENV_SIZE` set where the environment is stored and how big it is, `CONFIG_BOOTSTD` turns
+standard boot on, and `CONFIG_FIT_SIGNATURE` turns on FIT signature checks. That is why `fw_env.config` on the Linux side must use
+exactly the offset and size U-Boot was built with; if they disagree, U-Boot prints `bad CRC` on every boot and falls back to its
+defaults.
+
+A build for a real SoC rarely ends with a single `u-boot.bin`. The SPL (`spl/u-boot-spl.bin`), TF-A's BL31 and sometimes DRAM
+training firmware have to be packed into one image, and both that combination and the header format the boot ROM expects differ
+from chip to chip, so the board documentation under `doc/board/` in the U-Boot source is the place to start.

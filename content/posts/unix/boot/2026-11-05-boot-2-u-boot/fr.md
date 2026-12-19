@@ -407,3 +407,29 @@ exécute `altbootcmd` au lieu de `bootcmd`. Le compteur est en général placé 
 l'environnement (`CONFIG_BOOTCOUNT_ENV`), il n'est compté que si `upgrade_available=1`, pour ménager la flash.
 Une fois le bon démarrage confirmé, Linux remet `bootcount` et `upgrade_available` à 0. Des outils de mise à jour
 comme SWUpdate utilisent ce schéma. La version QEMU utilisée ici ne l'active pas (il n'y a pas de commande `bootcount`).
+
+## Compiler U-Boot soi-même
+
+Cet article utilise le paquet de la distribution, mais sur une vraie carte on compile en général U-Boot soi-même. La démarche
+ressemble à celle du noyau : choisir la configuration par défaut de la carte (defconfig), changer des options dans le menu si
+besoin, puis compiler avec un compilateur croisé.
+
+```bash
+git clone https://source.denx.de/u-boot/u-boot.git && cd u-boot
+export CROSS_COMPILE=aarch64-linux-gnu-
+make qemu_arm64_defconfig      # configurations par carte dans configs/
+make menuconfig                # changer des options si besoin (BOOTDELAY, emplacement de l'ENV...)
+make -j"$(nproc)"              # résultat : u-boot.bin
+qemu-system-aarch64 -machine virt -cpu cortex-a57 -m 1G -nographic -bios u-boot.bin
+```
+
+L'essentiel du comportement décrit ici vient de cette configuration. `CONFIG_BOOTDELAY` fixe le délai avant le démarrage
+automatique, `CONFIG_ENV_IS_IN_*` avec `CONFIG_ENV_OFFSET` et `CONFIG_ENV_SIZE` fixent l'emplacement et la taille de
+l'environnement, `CONFIG_BOOTSTD` active le standard boot et `CONFIG_FIT_SIGNATURE` active la vérification des signatures FIT.
+C'est pour cela que le `fw_env.config` côté Linux doit reprendre exactement l'offset et la taille utilisés à la compilation
+d'U-Boot ; s'ils diffèrent, U-Boot affiche `bad CRC` à chaque démarrage et repart sur ses valeurs par défaut.
+
+Pour un vrai SoC, la compilation se termine rarement par un seul `u-boot.bin`. Il faut assembler en une image la SPL
+(`spl/u-boot-spl.bin`), le BL31 de TF-A et parfois un firmware d'entraînement de la DRAM, et cette combinaison comme le format
+d'en-tête attendu par la ROM de démarrage changent d'une puce à l'autre : la documentation de la carte dans `doc/board/` des
+sources d'U-Boot est le bon point de départ.

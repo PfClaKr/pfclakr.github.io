@@ -211,6 +211,26 @@ exec run-init ${drop_caps} "${rootmnt}" "${init}" "$@" <"${rootmnt}/dev/console"
 `root=PARTLABEL=`은 `scripts/functions`의 `resolve_device`가 `LABEL=`, `UUID=`, `PARTUUID=`와 함께 처리하는데, udev가 만든
 `/dev/disk/by-partlabel/` 같은 링크를 쓰는 방식입니다.
 
+### 크기와 포함할 모듈 정하기
+
+initramfs-tools의 동작은 `/etc/initramfs-tools/initramfs.conf`에서 정하는데, 가장 영향이 큰 건 `MODULES`와 `COMPRESS` 두
+줄입니다.
+
+| 설정 | 의미 |
+|---|---|
+| `MODULES=most` | 기본값. 저장장치와 파일시스템 모듈 대부분을 넣어서, 디스크를 다른 장비로 옮겨도 부팅됨 |
+| `MODULES=dep` | 지금 장비에서 루트를 마운트하는 데 필요한 모듈만 넣음. 훨씬 작아지지만 하드웨어가 바뀌면 부팅 못 할 수 있음 |
+| `MODULES=list` | `/etc/initramfs-tools/modules`에 적은 것만 넣음 |
+| `COMPRESS=zstd` | 압축 방식. `gzip`, `lz4`, `xz`, `zstd` 등에서 고를 수 있음 |
+
+압축 방식은 크기와 부팅 속도 사이의 선택입니다. `xz`는 가장 작지만 푸는 데 시간이 걸리고, `lz4`는 크지만 빠르게 풀리며, `zstd`는
+그 중간에서 균형이 좋아서 요즘 배포판의 기본값으로 많이 쓰입니다. 설정을 바꾼 뒤에는 `update-initramfs -u -k all`로 설치된 모든
+커널의 initramfs를 다시 만들어야 하고, 결과는 `lsinitramfs`로 확인할 수 있습니다. dracut을 쓰는 배포판이라면 `--hostonly`가
+`MODULES=dep`에 해당합니다.
+
+이미지를 직접 만드는 임베디드 환경이라면 하드웨어가 고정되어 있으니 `dep`에 가까운 구성이 잘 맞고, 범용 배포판처럼 여러
+장비에서 같은 이미지를 써야 한다면 `most`를 유지하는 게 안전합니다.
+
 ## 디버깅: break=
 
 initramfs에서 루트를 찾지 못하면 보통 `(initramfs)` 프롬프트의 셸로 떨어집니다. 일부러 멈추고 싶다면 커널 명령줄에

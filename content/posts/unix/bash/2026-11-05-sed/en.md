@@ -193,6 +193,25 @@ printf 'a\nb\nMATCH\nc\n' | sed -n '/MATCH/{x;p;x;}; h'    # b
 Every line is saved with `h`; when a line matches, swap to get the previous one, print it, and
 swap back.
 
+## Putting shell variables in
+
+In scripts you end up passing the replacement value as a shell variable, and this is where most mistakes happen. Single quotes do
+not expand variables, so you switch to double quotes, and now the characters inside the variable are read as sed syntax.
+
+```bash
+v='a/b&c'
+echo 'X here' | sed "s/X/$v/"        # error: the / in the value is read as a delimiter
+esc=$(printf '%s' "$v" | sed 's/[\/&]/\\&/g')
+echo 'X here' | sed "s/X/$esc/"      # a/b&c here
+```
+
+In the replacement only three characters are special: the delimiter, `&` and `\`, so putting a backslash in front of those is
+enough. A variable inside the regex is much more work, because `.`, `*`, `[`, `^`, `$` and the other metacharacters need escaping
+too. For that, a fixed-string match with `grep -F` or awk's `index()` is the better tool.
+
+Data that can contain newlines, such as file names, can be handled with GNU sed's `-z` option. It uses the NUL character instead of
+the newline as the line separator, so the output of `find -print0` can be edited and passed straight on to `xargs -0`.
+
 ## GNU vs BSD at a glance
 
 | | GNU sed | BSD / macOS sed |

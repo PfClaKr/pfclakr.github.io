@@ -76,6 +76,21 @@ While awk reads the first file, `NR` (global) equals `FNR` (per file), so the fi
 key and `next` skips the rest. For the second file that is no longer true, and `$1 in ok` keeps only
 the lines whose key was seen. It is a join without sorting either input.
 
+### Passing shell values into awk
+
+An awk program sits inside single quotes, so a `$var` in it is not expanded by the shell. You can close the quotes and splice the
+variable in, but that breaks as soon as the value contains a quote or a space. Passing it with `-v` is the proper way.
+
+```bash
+limit=100
+awk -v max="$limit" '$3 > max { print $1 }' data.txt
+s='a\tb' awk 'BEGIN { print ENVIRON["s"] }'    # a\tb, unchanged
+awk -v s='a\tb' 'BEGIN { print s }'            # a<TAB>b: -v interprets escapes
+```
+
+The trap is that a value passed with `-v` has its escapes such as `\t` and `\n` interpreted, like a string literal. To pass a value
+with backslashes untouched, a Windows path for example, export it as an environment variable and read it with `ENVIRON["name"]`.
+
 ## xargs: turning lines into arguments
 
 Many commands take file names as arguments, not on standard input. So it is tempting to write
@@ -141,6 +156,22 @@ find . -name '*.tmp' -delete                         # find's own delete, no xar
 The `-prune -o … -print` shape looks odd until you read it as: "if the path is `node_modules`, prune
 it (and print nothing); otherwise, if it is a `.js` file, print it". Without the explicit `-print`,
 the pruned directory itself would be printed too.
+
+### find expressions are evaluated left to right
+
+find's tests are really a boolean expression evaluated from left to right, with an implicit `-and` between them. If a test is
+false the rest is skipped, so the order changes the result. The most dangerous example is `-delete`.
+
+```bash
+find . -name '*.tmp' -delete     # deletes only .tmp files
+find . -delete -name '*.tmp'     # deletes everything: -delete runs first and is always true
+find . \( -name '*.o' -o -name '*.tmp' \) -print   # group with parentheses when using -o
+```
+
+`-o` (or) binds more loosely than `-and`, so without the parentheses, `-name '*.o' -o -name '*.tmp' -print` attaches `-print` to
+the second test only. Time tests are easy to get wrong too: `-mtime -1` means less than 24 hours, `-mtime +1` means older than 48
+hours (the age is rounded down to whole days), `-mmin` works in minutes, and `-newer ref` finds files newer than a reference
+file. Before deleting anything, put `-print` where `-delete` will go and check the list first.
 
 ## Small tools that replace a loop
 

@@ -364,3 +364,23 @@ that it didn't boot the first slot in `ORDER`, mark B bad and report back.
 
 The kernel command line in boot 3 was `root=PARTLABEL=rootfs_A ro rauc.slot=A console=ttyS0`. Both slots
 carry the very same grub.cfg; the `$SLOT` expanded by GRUB is what put the right values in.
+
+## How other bootloaders do it
+
+Choosing a slot with a boot counter is not unique to GRUB, and comparing with other bootloaders makes the core of this design
+easier to see.
+
+| Bootloader | Where the counter lives | Marking a good boot |
+|---|---|---|
+| GRUB (this post) | `grubenv` on the ESP | Linux resets `*_TRY` with `grub-editenv` |
+| U-Boot | Environment variables, or a `bootcount` register | `fw_setenv` resets the counter |
+| systemd-boot | The boot entry's file name (`linux+3.conf`) | `systemd-bless-boot` removes the counter from the name |
+
+systemd-boot's approach is a little unusual. Add the number of tries left to the entry's file name, as in `+3`, and the bootloader
+renames the file on each boot, `+2-1`, `+1-2` and so on, and an entry that reaches zero is treated as bad and sorted last. When the
+boot reaches `boot-complete.target`, `systemd-bless-boot.service` removes the counter from the name and the entry is confirmed as
+good. The state is recorded with nothing but renames, relying on the fact that a rename is a fairly safe operation even on FAT.
+
+The principle is the same in every case: keep "how many more tries" in a small piece of storage the bootloader can write, let the
+bootloader only ever decrement it, and reset it only once Linux has come all the way up. The U-Boot side is covered in the
+[U-Boot post](/posts/unix/boot/boot-2-u-boot/).

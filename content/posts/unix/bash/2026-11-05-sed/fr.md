@@ -197,6 +197,28 @@ printf 'a\nb\nMATCH\nc\n' | sed -n '/MATCH/{x;p;x;}; h'    # b
 Chaque ligne est mémorisée avec `h` ; quand une ligne correspond, on échange pour récupérer la
 précédente, on l'affiche, puis on échange à nouveau.
 
+## Y mettre des variables du shell
+
+Dans un script, on finit par passer la valeur de remplacement dans une variable du shell, et c'est là que la plupart des erreurs
+arrivent. Les apostrophes n'étendent pas les variables, donc on passe aux guillemets doubles, et ce sont alors les caractères de la
+variable qui sont lus comme de la syntaxe sed.
+
+```bash
+v='a/b&c'
+echo 'X here' | sed "s/X/$v/"        # erreur : le / de la valeur est lu comme délimiteur
+esc=$(printf '%s' "$v" | sed 's/[\/&]/\\&/g')
+echo 'X here' | sed "s/X/$esc/"      # a/b&c here
+```
+
+Dans la chaîne de remplacement, seuls trois caractères sont spéciaux : le délimiteur, `&` et `\`, il suffit donc de les précéder
+d'une barre oblique inverse. Une variable dans l'expression régulière demande beaucoup plus de travail, parce qu'il faut aussi
+échapper `.`, `*`, `[`, `^`, `$` et les autres métacaractères. Dans ce cas, une comparaison de chaîne fixe avec `grep -F` ou la
+fonction `index()` d'awk est le meilleur outil.
+
+Les données qui peuvent contenir des retours à la ligne, comme les noms de fichiers, se traitent avec l'option `-z` de GNU sed.
+Elle utilise le caractère NUL au lieu du retour à la ligne comme séparateur, ce qui permet de modifier la sortie de `find -print0`
+et de la passer directement à `xargs -0`.
+
 ## GNU vs BSD en un coup d'œil
 
 | | GNU sed | sed BSD / macOS |

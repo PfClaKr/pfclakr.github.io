@@ -386,3 +386,26 @@ RAUC 문서와 RAUC 글의 스크립트는 `for BOOT_SLOT in "${BOOT_ORDER}"`처
 설정(`CONFIG_BOOTCOUNT_ENV`)에서는 플래시 마모를 줄이려고 `upgrade_available=1`일 때만 셉니다. 리눅스는 정상 부팅을 확인하면
 `bootcount`와 `upgrade_available`을 0으로 되돌리면 되고, SWUpdate 같은 업데이트 도구가 이 방식을 씁니다. 다만 이 글에서 쓴
 QEMU용 빌드에는 이 기능이 켜져 있지 않습니다(`bootcount` 명령이 없습니다).
+
+## U-Boot 직접 빌드하기
+
+이 글에서는 배포판 패키지를 썼지만, 실제 보드에서는 보통 U-Boot를 직접 빌드하게 됩니다. 빌드 방식은 커널과 거의 같아서, 보드별
+기본 설정(defconfig)을 고르고, 필요하면 메뉴에서 옵션을 바꾼 다음, 크로스 컴파일러를 지정해서 빌드합니다.
+
+```bash
+git clone https://source.denx.de/u-boot/u-boot.git && cd u-boot
+export CROSS_COMPILE=aarch64-linux-gnu-
+make qemu_arm64_defconfig      # configs/ 아래의 보드별 기본 설정
+make menuconfig                # 필요하면 옵션 변경 (BOOTDELAY, ENV 위치 등)
+make -j"$(nproc)"              # 결과: u-boot.bin
+qemu-system-aarch64 -machine virt -cpu cortex-a57 -m 1G -nographic -bios u-boot.bin
+```
+
+이 글에서 다룬 동작은 대부분 이 설정에서 정해집니다. `CONFIG_BOOTDELAY`가 자동 부팅 대기 시간, `CONFIG_ENV_IS_IN_*`과
+`CONFIG_ENV_OFFSET`, `CONFIG_ENV_SIZE`가 환경 변수를 저장하는 위치와 크기, `CONFIG_BOOTSTD`가 standard boot 사용 여부,
+`CONFIG_FIT_SIGNATURE`가 FIT 서명 검사 여부입니다. 그래서 리눅스 쪽의 `fw_env.config`는 U-Boot를 빌드한 설정과 정확히 같은
+오프셋과 크기를 써야 하고, 둘이 어긋나면 U-Boot는 매번 `bad CRC`를 출력하면서 기본값으로 부팅하게 됩니다.
+
+실제 SoC용 빌드에서는 `u-boot.bin` 하나로 끝나지 않는 경우가 많습니다. SPL(`spl/u-boot-spl.bin`)과 TF-A의 BL31, 경우에 따라
+DRAM 트레이닝 펌웨어까지 한 이미지로 묶어야 하는데, 이 조합과 부트 ROM이 기대하는 헤더 형식은 칩마다 달라서 U-Boot 소스의
+`doc/board/` 아래에 있는 보드별 문서를 먼저 보시는 걸 추천드립니다.

@@ -85,6 +85,31 @@ efi: EFI v2.7 by Ubuntu distribution of EDK II
 secureboot: Secure boot disabled
 ```
 
+### ESP 안에는 무엇이 있나
+
+Debian이나 Ubuntu를 UEFI로 설치하면 ESP는 보통 `/boot/efi`에 마운트되고, 안을 들여다보면 대략 이런 구조입니다.
+
+```text
+/boot/efi/EFI/
+├── BOOT/
+│   ├── BOOTX64.EFI     # 기본 경로. 실제로는 shim의 복사본
+│   └── fbx64.efi       # fallback. 부트 항목을 다시 만들어 줌
+└── ubuntu/
+    ├── shimx64.efi     # 마이크로소프트 키로 서명된 1단계
+    ├── grubx64.efi     # 배포판 키로 서명된 GRUB
+    ├── mmx64.efi       # MokManager. 사용자 키 등록 화면
+    ├── BOOTX64.CSV     # fallback이 만들 부트 항목 정보
+    └── grub.cfg        # /boot/grub/grub.cfg를 불러오는 짧은 설정
+```
+
+`EFI/ubuntu/` 아래가 NVRAM의 `Boot000X` 항목이 가리키는 "정식" 경로이고, `EFI/BOOT/BOOTX64.EFI`는 항목이 없을 때 펌웨어가 찾는
+예비 경로입니다. 펌웨어 업데이트나 CMOS 초기화로 NVRAM 항목이 날아가면 펌웨어는 이 예비 경로로 shim을 실행하고, shim은 옆에 있는
+`fbx64.efi`를 실행해서 `BOOTX64.CSV`를 읽고 부트 항목을 다시 만든 뒤 재부팅합니다. USB 설치 이미지가 아무 설정 없이 부팅되는
+것도 같은 원리인데, 이동식 매체에는 처음부터 이 기본 경로 하나만 들어 있습니다.
+
+ESP 안의 `grub.cfg`는 보통 세 줄짜리로, 루트 파일시스템의 UUID로 `/boot`가 있는 파티션을 찾은 다음 진짜 설정인
+`/boot/grub/grub.cfg`를 불러오는 역할만 합니다. 그래서 `update-grub`이 바꾸는 건 ESP가 아니라 루트 쪽 파일입니다.
+
 ## x86: 레거시 BIOS
 
 BIOS 방식에서 펌웨어가 아는 건 디스크의 첫 섹터 512바이트, MBR뿐입니다.
@@ -174,6 +199,27 @@ EFI stub: Loaded initrd from LINUX_EFI_INITRD_MEDIA_GUID device path
 [    1.963893] Freeing initrd memory: 1084K
 [    2.923005] Run /init as init process
 ```
+
+## 자주 만나는 부팅 문제
+
+단계를 알고 나면, 부팅이 멈췄을 때 어느 단계에서 멈췄는지부터 좁혀 볼 수 있습니다.
+
+- 펌웨어 화면에서 "No bootable device": 펌웨어가 다음 단계를 찾지 못한 경우입니다. UEFI라면 NVRAM 항목이 사라졌는데 ESP에 예비
+  경로(`\EFI\BOOT\BOOTX64.EFI`)도 없는 경우가 많고, 설치 USB로 부팅해서 `grub-install`이나 `efibootmgr --create`로 항목을 다시
+  만들어 주면 됩니다.
+- 시큐어 부트 위반 메시지: 서명되지 않은 부트로더나 커널을 실행하려 한 경우입니다. 직접 빌드한 커널이나 DKMS로 빌드한 모듈이
+  흔한 원인이고, 자체 키를 만들어 `mokutil --import`로 MOK에 등록하고 그 키로 서명하는 방법이 있습니다.
+- `grub>` 또는 `grub rescue>` 프롬프트: 펌웨어는 일을 마쳤고 GRUB이 설정 파일이나 모듈을 찾지 못한 경우입니다. `rescue`가 붙어
+  있으면 파일시스템 모듈조차 못 읽은 상태라서, `ls`로 파티션을 찾고 `set prefix=`와 `insmod normal`로 정상 메뉴를 불러올 수
+  있습니다.
+- 커널 패닉 "VFS: Unable to mount root fs": 부트로더와 커널까지는 왔고, 명령줄의 `root=`가 틀렸거나 initramfs에 필요한 드라이버가
+  없는 경우입니다. 이건 [3편](/ko/posts/unix/boot/boot-3-initramfs/)의 영역입니다.
+- ARM 보드가 아무 출력 없이 USB 장치로만 잡힘: 부트 ROM이 부팅 매체에서 유효한 이미지를 못 찾아서 복구 모드로 떨어진 경우입니다.
+  i.MX의 Serial Download Protocol, Rockchip의 MaskROM 모드가 이것이고, 제조사 도구(`uuu`, `rkdeveloptool`)로 USB를 통해 이미지를
+  다시 써 넣을 수 있습니다.
+
+임베디드 보드에서는 시리얼 콘솔이 가장 확실한 도구입니다. 부트 ROM과 SPL, U-Boot는 화면보다 시리얼에 먼저 출력하기 때문에, 어느
+단계의 메시지까지 나왔는지가 곧 어디서 멈췄는지를 알려 줍니다.
 
 ## 실행 중인 시스템에서 확인하기
 
