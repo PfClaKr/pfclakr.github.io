@@ -36,7 +36,7 @@ flowchart TD
 
 **La tokenisation** transforme `echo "hi $USER" > out | wc -c` en tokens typés. Chaque token reçoit un
 type (`T_WORD`, `T_PIPE`, `INFILE_CHAR` pour `<`, `HEREDOC_CHAR` pour `<<`…), et le mot qui suit un
-opérateur de redirection est re-typé en `INFILE`, `OUTFILE` ou `LIMITOR`, pour que l'exécuteur n'ait
+opérateur de redirection prend le type `INFILE`, `OUTFILE` ou `LIMITOR`, pour que l'exécuteur n'ait
 jamais à deviner ce qu'est un nom de fichier.
 
 **Les guillemets** sont la partie difficile. Ils changent la lecture des caractères autour d'eux, et

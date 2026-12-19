@@ -21,8 +21,8 @@ la barre d'état restent indépendants.
 
 En C et C++, clangd doit connaître les chemins d'include et les defines, en général grâce à un
 `compile_commands.json` dans le projet. Beaucoup de projets n'en ont pas. vimzip configure lui-même les
-projets CMake, en arrière-plan, la première fois qu'un fichier C/C++ s'ouvre, puis après l'enregistrement
-d'un `CMakeLists.txt`. La construction va dans le cache de vimzip, donc le dossier du projet reste tel
+projets CMake, en arrière-plan, la première fois qu'un fichier C/C++ s'ouvre, puis de nouveau après
+l'enregistrement d'un `CMakeLists.txt`. La construction va dans le cache de vimzip, donc le dossier du projet reste tel
 quel. Si CMake échoue (un paquet manquant), ou si le projet n'utilise pas CMake du tout, vimzip se rabat
 sur les dossiers du projet qui contiennent des en-têtes, comme le chemin d'include par défaut de VS Code.
 Le `compile_commands.json` propre au projet passe toujours en premier, et `cmake-language-server` aide à
