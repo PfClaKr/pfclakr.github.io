@@ -12,9 +12,9 @@ find without reading anything first, and scrolling that feels smooth.
 
 Half blocks, two pixels per cell, work in any terminal. Terminals that can draw real pixels get them:
 
-- **sixel**, in the terminals that tell Vim they support it: Windows Terminal, Konsole, WezTerm, foot,
+- sixel, in the terminals that tell Vim they support it: Windows Terminal, Konsole, WezTerm, foot,
   xterm, and GNOME Terminal or Terminator when their VTE is built with it;
-- **kitty's graphics protocol**, in kitty and Ghostty.
+- kitty's graphics protocol, in kitty and Ghostty.
 
 `vimzip-view` encodes the picture for the cell size the terminal reports. The hard part is on Vim's side: a
 sixel picture is drawn *over* Vim's screen, and Vim doesn't know it's there. Any redraw would erase it, so
@@ -22,10 +22,26 @@ vimzip draws it again whenever the windows, their scrolling or a popup over them
 way: with `pdftoppm` (poppler) installed, their pages are shown as pictures, `n` / `p` turn the page and
 `t` switches to the text.
 
-Terminals without pixels have a finer option too. Unicode 16 adds **octants**, characters that split a
+Terminals without pixels have a finer option too. Unicode 16 adds octants, characters that split a
 cell into 2 × 4 parts, four times finer than half blocks. VTE 0.80 is the first version that draws them
 itself rather than relying on the font, so GNOME Terminal and Terminator get octants. Everything else,
 including tmux, keeps half blocks. The Markdown preview uses the same viewer for the pictures it links to.
+
+### How sixel and the kitty protocol differ
+
+Both send pictures to the terminal as escape sequences, but they start from quite different places.
+
+| | sixel | kitty graphics protocol |
+|---|---|---|
+| Origin | 1980s DEC terminals and printers | The kitty terminal, around 2017 |
+| Data | A palette format writing colour numbers in bands six pixels tall | Raw PNG or RGB(A), base64-encoded |
+| Colour | Bound by the palette size (usually 256 colours) | True colour and transparency |
+| After drawing | Treated like text on screen, gone when overwritten | Kept under an image id, can be moved or deleted |
+
+sixel is old but widely supported, while the kitty protocol can send a picture once and place it again by id, which is far more
+efficient when the same picture has to be drawn many times, as when scrolling. Whether a terminal supports sixel is usually checked by
+looking for a `4` in the reply to the Primary Device Attributes query (`ESC [ c`), and kitty support by sending a small query command
+and seeing whether an answer comes back.
 
 ## The same keys everywhere
 
@@ -78,14 +94,14 @@ about 10 ms after output stops. Vim has four habits that fight this, and vimzip 
 +#define OUT_SIZE	65535
 ```
 
-- **One write per frame.** Vim's output buffer is 8 KB, so a full screen update goes out in pieces over
+- One write per frame. Vim's output buffer is 8 KB, so a full screen update goes out in pieces over
   several milliseconds, and Konsole merges two frames into one. The patch makes it 64 KB.
-- **Nothing sent for nothing.** A mapping or a timer that hides and shows the cursor with nothing drawn in
+- Nothing sent for nothing. A mapping or a timer that hides and shows the cursor with nothing drawn in
   between still produces output, 100 times a second with a touchpad, which keeps Konsole waiting 40 ms per
   frame: 25 frames a second. With the patch, Vim sends nothing then.
-- **Wheel steps in one frame.** Steps arriving faster than a frame (a touchpad every 7 ms) each trigger a
+- Wheel steps in one frame. Steps arriving faster than a frame (a touchpad every 7 ms) each trigger a
   redraw. The patch adds them up into one, halving the output and the CPU.
-- **Scrolling beside the tree and under popups.** Vim redraws every row when a window beside another one
+- Scrolling beside the tree and under popups. Vim redraws every row when a window beside another one
   scrolls, or when popups (sticky lines, git marks) sit over it. The patch lets it move the rows instead:
   two to three times less output per wheel step in terminals without left/right margins, like Konsole.
 

@@ -41,6 +41,21 @@ wrong password fails at once with a clear message instead of somewhere in the mi
 that whoever holds a copy of the vault can test passwords offline as fast as Argon2id allows. That's the price
 of not having a server to rate-limit guesses, and the reason the master password has to be a real one.
 
+### The three costs of Argon2id
+
+Argon2id is a key derivation function made slow and memory-hungry on purpose, and three values set how much.
+
+- Memory (m): how much memory must be filled during the computation. GPUs and dedicated hardware have many cores but little memory
+  per core, so this value does the most to hold back an attacker's parallel guessing.
+- Iterations (t): how many passes over that memory. It is the knob for adding time when memory cannot grow any further.
+- Parallelism (p): the number of lanes used at once. It shortens the legitimate user's computation, but does the same for an
+  attacker.
+
+RFC 9106 recommends t=1, p=4, m=2 GiB where plenty of memory is available, and t=3, p=4, m=64 MiB otherwise, while OWASP gives
+combinations such as m=19 MiB, t=2, p=1 as a floor for places like web services that handle many requests at once. For an app where
+a phone and a desktop open the same vault, the usual choice is values that unlock in about a second on the weakest device, and the
+chosen values are stored with the vault, like the salt, so that raising them later still lets old vaults open.
+
 ## Why a CRDT, not last-write-wins
 
 The obvious merge is to replay every record in timestamp order and let the last write win. It's simple, and it
@@ -82,10 +97,10 @@ From then on, the two devices write logs the other can't decrypt, and Syncthing,
 
 Two things prevent and repair it:
 
-- **The first screen asks.** When no `vault.json` exists yet, the lock screen offers two explicit choices:
+- The first screen asks. When no `vault.json` exists yet, the lock screen offers two explicit choices:
   create a new vault, or connect to an existing device. Choosing to connect doesn't allow creating anything until
   the vault arrives.
-- **Opening a vault heals a divergent log.** If this device's own log doesn't decrypt with the key derived from
+- Opening a vault heals a divergent log. If this device's own log doesn't decrypt with the key derived from
   the surviving `vault.json`, the vault looks for the salt in Syncthing's conflict copies, derives the old key
   from the same password, and re-encrypts the device's log with the right key. Devices that already diverged
   come back together the next time they're unlocked.

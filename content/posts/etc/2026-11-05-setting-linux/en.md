@@ -6,8 +6,8 @@ tags = ["linux", "vim", "bash", "zsh", "shell", "dotfiles"]
 
 The files I copy first onto every new Linux machine live in the
 [setting_linux](https://github.com/PfClaKr/setting_linux) repository. At its core are a vimrc and a bash prompt,
-applied by a single install script. Needing nothing but bash, the same environment works on servers and containers,
-and a zsh theme with the same look is there for machines that use oh-my-zsh.
+applied by a single install script. Since it only needs bash, I can use the same environment on servers and containers too,
+and I added a zsh theme with the same look for machines that use oh-my-zsh.
 
 ```text
 setting_linux/
@@ -19,14 +19,14 @@ setting_linux/
 └── .zshrc
 ```
 
-This post goes through the new-machine checklist, the install script, and then the repository's files in turn
-(vimrc, bash prompt, `extras.bash`, zsh theme). Everything was checked on Ubuntu 24.04 with Vim 9.1, bash 5.2 and zsh 5.9.
+In this post I go through the new-machine checklist, the install script, and then the repository's files in turn
+(vimrc, bash prompt, `extras.bash`, zsh theme). I checked everything on Ubuntu 24.04 with Vim 9.1, bash 5.2 and zsh 5.9.
 
 ## On a new Linux machine
 
 This is for Debian and Ubuntu. Desktop or server, it's mostly the same; server-only steps are marked.
 
-**1. Bring packages up to date and install the basic tools.**
+1. Bring packages up to date and install the basic tools.
 
 ```bash
 sudo apt update && sudo apt full-upgrade -y
@@ -35,7 +35,7 @@ sudo apt install -y git vim curl wget build-essential htop tmux tree unzip ripgr
 
 On Debian-family systems the `fd-find` binary is called `fdfind`, not `fd`.
 
-**2. Set the hostname, time zone and locales.**
+2. Set the hostname, time zone and locales.
 
 ```bash
 sudo hostnamectl set-hostname robot-dev        # also fix the 127.0.1.1 line in /etc/hosts
@@ -46,7 +46,7 @@ sudo update-locale LANG=en_US.UTF-8
 
 Messages stay in English, but generating `ko_KR.UTF-8` too avoids trouble with Korean file names and programs.
 
-**3. Make vim the default editor.** `visudo`, `crontab -e`, `git commit` and others follow this setting.
+3. Make vim the default editor. `visudo`, `crontab -e`, `git commit` and others follow this setting.
 
 ```bash
 sudo update-alternatives --config editor       # system-wide (pick vim.basic)
@@ -54,7 +54,7 @@ sudo update-alternatives --config editor       # system-wide (pick vim.basic)
 
 Per user it's the `EDITOR`/`VISUAL` environment variables, which `extras.bash` from the install script sets.
 
-**4. Give git a name and some defaults.**
+4. Give git a name and some defaults.
 
 ```bash
 git config --global user.name "PfClaKr"
@@ -63,7 +63,7 @@ git config --global init.defaultBranch main
 git config --global push.autoSetupRemote true  # no -u needed on a new branch's first push (git 2.37+)
 ```
 
-**5. Create an SSH key and add it to GitHub.**
+5. Create an SSH key and add it to GitHub.
 
 ```bash
 ssh-keygen -t ed25519 -C "me@example.com"
@@ -71,7 +71,7 @@ cat ~/.ssh/id_ed25519.pub                       # paste into GitHub → Settings
 ssh -T git@github.com                           # "Hi PfClaKr! ..." means it works
 ```
 
-**6. (Server) Only accept key-based SSH logins.** Don't edit `/etc/ssh/sshd_config` directly; add a drop-in file:
+6. (Server) Only accept key-based SSH logins. Don't edit `/etc/ssh/sshd_config` directly; add a drop-in file:
 
 ```bash
 sudo tee /etc/ssh/sshd_config.d/10-local.conf <<'EOF'
@@ -82,14 +82,14 @@ EOF
 sudo sshd -t && sudo systemctl restart ssh
 ```
 
-When an option appears several times, `sshd_config` uses the **first** value. Ubuntu cloud images sometimes ship a
+When an option appears several times, `sshd_config` uses the first value. Ubuntu cloud images sometimes ship a
 `50-cloud-init.conf` with `PasswordAuthentication yes`, so the file name has to sort before it (`10-`).
 
 :::warning
 Before restarting, check from another terminal that key login works. Sessions already connected aren't dropped.
 :::
 
-**7. (Server) Turn on the firewall and automatic security updates.**
+7. (Server) Turn on the firewall and automatic security updates.
 
 ```bash
 sudo ufw allow OpenSSH && sudo ufw enable
@@ -100,7 +100,7 @@ sudo apt install -y unattended-upgrades && sudo dpkg-reconfigure -plow unattende
 Running `ufw enable` before allowing SSH cuts off a remote session on the spot.
 :::
 
-**8. Apply setting_linux.**
+8. Apply setting_linux.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/PfClaKr/setting_linux/main/install.sh | bash
@@ -136,11 +136,11 @@ unset f
 # <<< setting_linux <<<
 ```
 
-- **Backups:** an existing file with different content is kept with a timestamp, as `file.bak.20261105-141235`.
-- **Safe to run again:** files are just copied again, and the marker lines keep `~/.bashrc` to a single block.
-- **No clone needed:** run as `curl … | bash`, the script has no files next to it, so it downloads them from GitHub
+- Backups: an existing file with different content is kept with a timestamp, as `file.bak.20261105-141235`.
+- Safe to run again: files are just copied again, and the marker lines keep `~/.bashrc` to a single block.
+- No clone needed: run as `curl … | bash`, the script has no files next to it, so it downloads them from GitHub
   into a temporary directory, installs them and removes it. `SETTING_LINUX_RAW` points it at another location.
-- **The distribution's defaults stay:** `~/.bashrc` isn't replaced, only appended to, so only what's needed is
+- The distribution's defaults stay: `~/.bashrc` isn't replaced, only appended to, so only what's needed is
   overridden on top of Ubuntu's default `.bashrc`.
 
 I checked it in empty HOMEs holding only Ubuntu's default `.bashrc`: a first install, a second run, an existing
@@ -195,7 +195,7 @@ set fileencodings=utf-8,cp949   " cp949 also covers EUC-KR files
 
 ### Why load defaults.vim explicitly
 
-When there is **no** user vimrc, Vim loads `$VIMRUNTIME/defaults.vim`: syntax highlighting (`syntax on`), filetype
+When there is no user vimrc, Vim loads `$VIMRUNTIME/defaults.vim`: syntax highlighting (`syntax on`), filetype
 plugins and indenting (`filetype plugin indent on`), search as you type (`incsearch`), five lines of context
 around the cursor (`scrolloff=5`), `showcmd`, `wildmenu`, jumping back to the last position when reopening a file,
 and more. But as soon as `~/.vimrc` exists, that file is no longer loaded automatically, so the first lines load it
@@ -228,9 +228,9 @@ With Vim's default (`ucs-bom,utf-8,default,latin1`), a file that isn't UTF-8 ope
 containing "안녕하세요" shows as `¾È³çÇÏ¼¼¿ä`. `utf-8,cp949` tries UTF-8 first and, if the bytes aren't valid
 UTF-8, reads the file again as CP949. Saving writes it back in its original encoding.
 
-- **Order:** UTF-8's byte rules are strict enough that files in other encodings are almost never mistaken for
+- Order: UTF-8's byte rules are strict enough that files in other encodings are almost never mistaken for
   UTF-8, so the strict one goes first. ASCII-only files are detected as UTF-8.
-- **CP949 rather than EUC-KR:** EUC-KR only covers 2,350 precomposed Hangul syllables. Korean files made on Windows
+- CP949 rather than EUC-KR: EUC-KR only covers 2,350 precomposed Hangul syllables. Korean files made on Windows
   are usually CP949, its superset, and read as EUC-KR a syllable like "똠" breaks into `<8c>c`. CP949 is a superset of
   EUC-KR, so EUC-KR files read fine too.
 
@@ -274,17 +274,17 @@ hi
 | first line, right | the exit code and `↵` when the previous command failed, and the time the prompt was drawn |
 | second line | commands are typed after `➤` |
 
-- **As root**, the user name and `➤` are red: hard to forget you are in a root shell from `sudo -i`.
-- **In a shell reached over SSH** (`SSH_CONNECTION` or `SSH_CLIENT` set), the host name is red, so a local terminal
+- As root, the user name and `➤` are red: hard to forget you are in a root shell from `sudo -i`.
+- In a shell reached over SSH (`SSH_CONNECTION` or `SSH_CLIENT` set), the host name is red, so a local terminal
   and one attached to a server are easy to tell apart.
-- **The git branch** is a yellow `‹main›`, or `‹main*›` with uncommitted changes. Without a branch (detached HEAD)
+- The git branch is a yellow `‹main›`, or `‹main*›` with uncommitted changes. Without a branch (detached HEAD)
   it shows a tag or a short commit hash.
 - The time is when the prompt was drawn, i.e. when the previous command finished: handy to see when a long command ended.
 - User and host use the terminal's default colour, so they stay readable on light backgrounds.
 
 ### How it works
 
-**Values are computed in `PROMPT_COMMAND`; `PS1` only refers to variables.** bash runs whatever is in
+Values are computed in `PROMPT_COMMAND`; `PS1` only refers to variables. bash runs whatever is in
 `PROMPT_COMMAND` right before drawing the prompt. The theme puts `__ychun_prompt` at its front:
 
 ```bash
@@ -298,10 +298,10 @@ PROMPT_COMMAND="__ychun_prompt${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
 ```
 
 The previous command's exit code `$?` is overwritten by any command at all, so it is captured on the function's
-**first line**. Returning the same value at the end lets any other `PROMPT_COMMAND` that follows (one added by the
+first line. Returning the same value at the end lets any other `PROMPT_COMMAND` that follows (one added by the
 terminal, for instance) see the original `$?` too.
 
-**The branch name never goes into `PS1` as text.** If `PS1` were rebuilt each time with the branch name pasted in,
+The branch name never goes into `PS1` as text. If `PS1` were rebuilt each time with the branch name pasted in,
 bash would also run any `$(…)` in it when expanding `PS1` (`promptvars`). And git accepts a branch named `$(id)`:
 
 ```text
@@ -315,11 +315,11 @@ $ git check-ref-format --branch '$(id)' && git checkout -q -b '$(id)'
 Just cloning someone else's repository and stepping into it could run a command. With a variable name such as
 `${__ychun_git}` in `PS1`, bash expands the value once and doesn't interpret what's inside.
 
-**Colour codes are wrapped in `\[ \]`.** readline counts the prompt's characters to place the cursor and wrap
+Colour codes are wrapped in `\[ \]`. readline counts the prompt's characters to place the cursor and wrap
 lines. Invisible colour codes not wrapped in `\[` and `\]` get counted too, and long commands or history browsing
 then wrap in the wrong place and overwrite text.
 
-**The right side is drawn by moving the cursor.** bash has no right prompt like zsh's `RPROMPT`. So before drawing
+The right side is drawn by moving the cursor. bash has no right prompt like zsh's `RPROMPT`. So before drawing
 the first line, the prompt saves the cursor (`\e7`), moves to the right-hand column (`\e[colG`), prints the exit code
 and time, and restores the cursor (`\e8`). All of it sits inside `\[ \]`, so readline sees it as zero width. When the
 left side is long enough to collide, the right side isn't drawn at all. In a 44-column terminal the time disappears on
@@ -342,7 +342,7 @@ ouch f
 ╰─➤ ls  # typing here
 ```
 
-**The git information comes from three git commands.**
+The git information comes from three git commands.
 
 ```bash
 __ychun_git_info() {
@@ -361,6 +361,22 @@ __ychun_git_info() {
 The branch name; failing that a tag; failing that a short commit hash. `GIT_OPTIONAL_LOCKS=0` stops `git status` from
 taking a lock to refresh the index, so it doesn't collide with a git command running in another terminal. Outside a
 repository it prints nothing.
+
+### Which files bash reads, and when
+
+When a setting in `~/.bashrc` does not apply in some environment, bash is usually running as a kind of shell that does not read that
+file. bash reads different files depending on whether it is a login shell and whether it is interactive.
+
+| Kind of shell | Example | Files read |
+|---|---|---|
+| Login shell | SSH session, console login, `bash -l` | `/etc/profile`, then the first that exists of `~/.bash_profile`, `~/.bash_login`, `~/.profile` |
+| Interactive, non-login | A terminal opened on the desktop, `bash` run inside a shell | `~/.bashrc` |
+| Non-interactive | Running a script | Neither (the file in `BASH_ENV`, if set) |
+
+So in principle an SSH login does not read `~/.bashrc`, but the default `~/.profile` on Ubuntu and Debian has lines that load
+`~/.bashrc` when running bash, which usually hides the problem. Create a `~/.bash_profile`, though, and bash reads only that file and
+skips `~/.profile`, and from then on the prompt seems to vanish over SSH. If you need a `~/.bash_profile`, have it load `~/.bashrc`
+itself.
 
 ## extras.bash
 
@@ -465,7 +481,7 @@ Every time zsh draws `PROMPT` it replaces the escapes starting with `%`:
 | `%*` | 24-hour time with seconds |
 
 The quoting matters. `PROMPT` is defined in double quotes, so `${user_host}`, `${current_dir}` and `$PR_PROMPT` are
-replaced by their values **at definition time**; that's why the `PR_*` variables can be `local` to the anonymous
+replaced by their values at definition time; that's why the `PR_*` variables can be `local` to the anonymous
 function `() { … }`. `$(git_prompt_info)`, on the other hand, is spliced in from a single-quoted string and
 `\$(ruby_prompt_info)` is protected by a backslash, so both stay in `PROMPT` literally. With `setopt prompt_subst`,
 zsh runs those `$(…)` every time it draws the prompt.

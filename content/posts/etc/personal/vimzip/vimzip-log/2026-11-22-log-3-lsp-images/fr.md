@@ -28,12 +28,31 @@ en entier :
 
 ![l'erreur complète de pyright, sous la ligne concernée](pyerr.webp)
 
+### Ce qu'échange le protocole des serveurs de langage
+
+Le Language Server Protocol (LSP) est une convention selon laquelle un éditeur et un serveur de langage échangent des messages
+JSON-RPC sur l'entrée et la sortie standard. Chaque message porte un en-tête `Content-Length`, un peu comme en HTTP, suivi d'une ligne
+vide et du corps JSON.
+
+```text
+Content-Length: 151
+
+{"jsonrpc":"2.0","id":1,"method":"textDocument/definition","params":{"textDocument":{"uri":"file:///src/main.c"},"position":{"line":11,"character":4}}}
+```
+
+Le déroulement est à peu près le suivant. L'éditeur annonce ce qu'il sait faire avec `initialize`, le serveur répond avec ce qu'il
+sait faire, puis l'éditeur envoie `textDocument/didOpen` à l'ouverture d'un fichier et `didChange` à chaque modification. Aller à la
+définition ou compléter sont des requêtes que l'éditeur pose et auxquelles le serveur répond, tandis que la liste des erreurs est une
+notification que le serveur pousse de lui-même avec `textDocument/publishDiagnostics` chaque fois qu'une analyse se termine. Comme
+l'éditeur et le langage sont séparés ainsi, un éditeur qui implémente ce seul protocole prend en charge tous les langages qui ont un
+serveur.
+
 ## Des images et des PDF dans un terminal
 
 Ouvrir `logo.png` dans Vim affiche d'habitude un écran de binaire. Dans vimzip, images et PDF s'ouvrent
 comme n'importe quel fichier (depuis l'arbre, `Ctrl+p`, `:e`) dans un onglet en lecture seule. Vim ne sait
 pas dessiner de pixels, alors un petit programme en Go, `vimzip-view`, s'occupe du décodage. Il ajuste
-l'image aux cellules de la fenêtre et sort chaque rangée en suites de **demi-blocs** : le caractère `▀`,
+l'image aux cellules de la fenêtre et sort chaque rangée en suites de demi-blocs : le caractère `▀`,
 avec sa couleur de texte réglée sur le pixel du haut et son fond sur celui du bas, soit deux pixels carrés
 par cellule. Vim transforme ces suites en couleurs et redessine l'image quand la fenêtre change de taille.
 Un PDF s'ouvre en texte (via `pdftotext` s'il est installé), qu'on peut lire, chercher et copier. `o`
@@ -55,6 +74,18 @@ ouvre très bien, puis refuse de les enregistrer avec `E213: Cannot convert`, pa
 sait *lire* les encodages CJK mais pas les écrire. La construction de vimzip compile donc GNU libiconv en
 statique et y lie Vim, avec une liste de miroirs GNU de secours quand ftp.gnu.org ne répond pas. Les
 fichiers CP949, EUC-KR, Shift-JIS et GBK s'enregistrent dans leur propre encodage.
+
+### Ce qui distingue CP949 d'EUC-KR
+
+EUC-KR encode le jeu de caractères KS X 1001, qui ne contient que les 2 350 syllabes hangeul les plus courantes, si bien que des
+caractères comme « 똠 » ou « 햏 » ne peuvent pas s'y écrire. Les syllabes hangeul modernes, formées d'une initiale, d'une médiane et
+d'une finale, sont 11 172 en tout, et CP949 (Unified Hangul Code, UHC) est l'encodage de Microsoft qui loge les 8 822 restantes dans
+des plages d'octets qu'EUC-KR n'utilisait pas.
+
+CP949 contient donc EUC-KR, et un fichier en EUC-KR se lit de la même façon quand on l'ouvre en CP949. L'inverse échoue : lisez en
+EUC-KR un fichier qui contient un seul caractère propre à CP949, et la conversion s'arrête sur ce caractère. L'encodage que le Windows
+coréen appelle « ANSI » est CP949, donc pour ouvrir un fichier coréen créé sous Windows, le lire en CP949, comme avec
+`:e ++enc=cp949`, est le choix sûr.
 
 ## Les petites choses
 

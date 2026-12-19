@@ -49,14 +49,14 @@ vault/
 
 Trois propriétés la font s'accorder avec le reste de la conception :
 
-- **Les blobs sont immuables**, parce que leur nom est le hachage de leur contenu. Comme les journaux, ils ne
+- Les blobs sont immuables, parce que leur nom est le hachage de leur contenu. Comme les journaux, ils ne
   peuvent pas entrer en conflit, et la même photo jointe sur deux appareils devient un seul fichier.
-- **Le chiffrement est convergent** : le nonce est dérivé du hachage du clair au lieu d'être tiré au hasard. La même
+- Le chiffrement est convergent : le nonce est dérivé du hachage du clair au lieu d'être tiré au hasard. La même
   photo se chiffre donc en les mêmes octets sur chaque appareil. Avec un nonce aléatoire, deux appareils ajoutant la
   même photo écriraient deux fichiers différents sous un même nom, et Syncthing en ferait des copies de conflit. Des
   photos différentes ont des hachages différents, donc un nonce n'est jamais réutilisé. Le prix : qui détient le
   coffre peut voir que deux blobs sont la même photo, sans pouvoir voir la photo.
-- **Rien n'est jamais supprimé.** Retirer une photo d'une note laisse son blob sur le disque. Dans un système en ajout
+- Rien n'est jamais supprimé. Retirer une photo d'une note laisse son blob sur le disque. Dans un système en ajout
   seul, un appareil ne peut pas savoir si la note d'un autre appareil y fait encore référence, et une mauvaise
   suppression ferait disparaître une photo ailleurs. L'espace disque est le prix de ne jamais perdre une image.
 
@@ -66,7 +66,7 @@ de l'appareil photo.
 ## Une clé de données derrière le mot de passe
 
 Si le mot de passe maître dérivait la clé qui chiffre tout, le changer coûterait cher (chaque journal rechiffré,
-sur chaque appareil) et un mot de passe oublié serait définitif. Le coffre a donc une **clé de données** aléatoire
+sur chaque appareil) et un mot de passe oublié serait définitif. Le coffre a donc une clé de données aléatoire
 de 32 octets qui chiffre les journaux et les blobs, et le mot de passe ne fait que l'envelopper :
 
 ```mermaid
@@ -79,7 +79,7 @@ flowchart TB
 ```
 
 Changer le mot de passe réécrit une seule enveloppe dans `vault.json` : instantané, quelle que soit la taille du
-coffre, et rien d'autre ne change sur aucun appareil. Un **code de récupération** enveloppe la même clé de données
+coffre, et rien d'autre ne change sur aucun appareil. Un code de récupération enveloppe la même clé de données
 une seconde fois. Il n'est affiché qu'une fois, juste après la création du coffre : huit groupes de quatre caractères
 tirés d'un alphabet sans les paires qu'on confond en recopiant à la main (`I`/`1`, `O`/`0`), soit 160 bits
 d'entropie. Avec lui, un mot de passe oublié devient un nouveau mot de passe plutôt qu'un coffre perdu. C'est aussi
@@ -88,6 +88,23 @@ code perdu l'est pour de bon.
 
 Les coffres créés avant l'enveloppement s'ouvrent toujours (une enveloppe vide veut dire « la clé de données est la
 clé du mot de passe ») et sont réécrits au nouveau format au premier changement de mot de passe.
+
+### Là où l'on retrouve la même structure
+
+Chiffrer les données avec une clé aléatoire puis envelopper cette clé avec une autre s'appelle en général le chiffrement par
+enveloppe (envelope encryption), et on le trouve à plus d'endroits qu'on ne le croit.
+
+- Le chiffrement de disque LUKS : le disque est chiffré avec une seule clé maîtresse, et chaque phrase de passe ou fichier de clé se
+  trouve dans un emplacement de clé sous forme de copie enveloppée de cette clé. LUKS2 accepte jusqu'à 32 emplacements, donc changer
+  une phrase de passe ou ajouter une clé de secours ne rechiffre jamais tout le disque.
+- Les gestionnaires de mots de passe : une clé dérivée du mot de passe maître qui enveloppe la clé symétrique du coffre est la
+  conception habituelle.
+- Les KMS dans le cloud : le service fournit une clé de données, les données sont chiffrées avec elle, et seule la clé de données
+  enveloppée par la clé du KMS est stockée à côté des données.
+
+L'avantage commun est celui vu plus haut : changer la clé extérieure coûte peu, quelle que soit la taille des données. La limite
+commune est la même aussi : si la clé de données elle-même fuit, la ré-envelopper ne sert à rien, et il faut rechiffrer les données
+sous une nouvelle clé.
 
 ## L'historique, déjà dans les journaux
 
@@ -119,11 +136,11 @@ moitiés.
 
 ## Le reste
 
-- **Le verrouillage** : verrouiller tout de suite, après une période d'inactivité, ou rester déverrouillé un nombre
+- Le verrouillage : verrouiller tout de suite, après une période d'inactivité, ou rester déverrouillé un nombre
   de jours donné.
-- **Une seule instance par utilisateur**, et `ymemo --quit` pour la fermer ; les installateurs ferment
+- Une seule instance par utilisateur, et `ymemo --quit` pour la fermer ; les installateurs ferment
   l'application en cours avant de la remplacer, et la désinstallation supprime les données locales de l'appareil.
-- **Une vérification de mise à jour**, la seule requête que Ymemo envoie au serveur de qui que ce soit : environ une
+- Une vérification de mise à jour, la seule requête que Ymemo envoie au serveur de qui que ce soit : environ une
   fois par jour, une simple requête à l'API de GitHub pour la dernière version, sans aucun identifiant. Elle ne fait
   qu'informer ; rien n'est téléchargé ni installé, et elle peut être désactivée.
 

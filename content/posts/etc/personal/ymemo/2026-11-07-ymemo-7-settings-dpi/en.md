@@ -27,8 +27,8 @@ list's find box.
 On a screen at 150%, a note closed at 300×220 can come back at 450×330, then 675×495: half as big again on every
 restart, unlock or reopen. The cause is a unit mix-up that only appears at a scale other than 100%.
 
-A window's **position** can only be given in physical pixels, the unit screens are described in. A new window's
-**size**, though, is given before the window exists, and until the windowing layer has made it, Slint knows no scale
+A window's position can only be given in physical pixels, the unit screens are described in. A new window's
+size, though, is given before the window exists, and until the windowing layer has made it, Slint knows no scale
 factor and reads any size at 1.0. Saving the size in physical pixels and restoring it as a logical size therefore
 multiplies it by the scale each time. So sizes are remembered in logical pixels and positions in physical ones,
 which also keeps a note the same size to read when the scale changes under it. Settings written before hold sizes the
@@ -56,16 +56,32 @@ very first thing on screen after a return to the desk. And a note's title-bar bu
 logical width, are refitted when the scale changes even if no resize follows, because after a Remote Desktop session
 none may.
 
+### How Windows handles scaling
+
+On Windows, 100% is 96 DPI and 150% is 144 DPI, and an app declares how much it knows about this value as its "DPI awareness".
+
+| Level | Behaviour |
+|---|---|
+| Unaware | The app always draws at 96 DPI, and Windows stretches the bitmap, which looks blurry |
+| System | Draws at the DPI at startup; Windows stretches it on a monitor with a different scale |
+| Per-monitor (v1) | Gets `WM_DPICHANGED` when the monitor changes and redraws itself |
+| Per-monitor v2 | Like v1, plus Windows scales title bars, scrollbars, dialogs and child windows |
+
+Most recent UI toolkits run as per-monitor v2, and so lean heavily on a single `WM_DPICHANGED` at the moment the scale changes. The
+message carries the new DPI along with a suggested rectangle, "move to this size and position", and when it does not arrive, as
+above, the scale the app holds and the real screen drift apart. Remote Desktop changes the session's DPI to fit the screen of the
+connecting device, which makes it an environment where this drift shows up particularly often.
+
 ## Two races on the phone
 
 Both are about something finishing later than it was asked for.
 
-**Saving while typing.** The editor writes a note asynchronously. Recording as saved whatever the field holds *after*
+Saving while typing. The editor writes a note asynchronously. Recording as saved whatever the field holds *after*
 the write returns would mark letters typed while the write was in flight as saved without their ever being written;
 every later save would find nothing changed, and those letters would be lost when the app went away. So what's
 recorded as saved is what was taken before the write started.
 
-**Search results arriving out of order.** The list reloads from several places at once (the merge timer, the log
+Search results arriving out of order. The list reloads from several places at once (the merge timer, the log
 watch, the catch-up after resume, every keystroke of a search), and each reload is a series of calls into the core that
 can finish in any order. A slower, older reload could land last, leaving the matches for "br" on screen under "bre".
 So each reload carries a serial number, and only the newest one reaches the screen.

@@ -35,7 +35,7 @@ personnel.
 
 Un bureau avec huit notes n'est pas huit applications, donc les notes restent hors de la barre des tâches, et elles
 se placent parmi les autres fenêtres plutôt que toujours au-dessus, puisqu'une note qu'il faut déplacer pour lire ce
-qu'il y a dessous gêne. Une **épingle** dans la barre de titre place au-dessus de tout celle qu'on veut garder sous
+qu'il y a dessous gêne. Une épingle dans la barre de titre place au-dessus de tout celle qu'on veut garder sous
 les yeux ; la zone de notification ramène les autres au premier plan. Retirer des fenêtres de la barre des tâches
 demande Windows ou X11 : une session Wayland native n'a aucun moyen de le demander, donc les notes y gardent leur
 bouton.
@@ -74,6 +74,23 @@ illimité. La question posée à Android est « ce réseau est-il illimité ? »
 d'accès Wi-Fi partagé depuis un autre téléphone est justement le cas à éviter. Les rapports de plantage de Syncthing
 sont désactivés, puisque tout le principe est que rien ne part ailleurs que vers les appareils appairés.
 
+### Comment Android décide qu'un réseau est facturé à l'usage
+
+Android attribue à chaque réseau une capacité « non facturé à l'usage » (`NET_CAPABILITY_NOT_METERED`), et l'approche recommandée est
+que les applications regardent cette capacité plutôt que le type de connexion. Les données mobiles sont facturées à l'usage par défaut
+et le Wi-Fi est considéré comme illimité par défaut, avec des exceptions.
+
+- Le point d'accès d'un autre téléphone Android : le téléphone qui partage sa connexion marque ses réponses DHCP, si bien que le
+  téléphone qui s'y connecte traite automatiquement ce Wi-Fi comme facturé à l'usage.
+- Le choix de l'utilisateur : chaque réseau Wi-Fi enregistré a un réglage pour le traiter comme facturé à l'usage, qu'on peut activer
+  ou désactiver.
+- L'économiseur de données : quand il est activé, les données en arrière-plan sur les réseaux facturés à l'usage sont limitées tout
+  court.
+
+Pour un travail en arrière-plan, une approche courante est une contrainte WorkManager `NetworkType.UNMETERED`, pour que le système
+lance lui-même le travail quand la condition est remplie. Une application qui veut surveiller directement enregistre un rappel réseau
+auprès de `ConnectivityManager` et est prévenue dès que les capacités changent.
+
 ## Un journal qu'on peut joindre
 
 Une version Windows n'a pas de console, et sur Android la sortie d'erreur d'un processus ne va nulle part : sur les
@@ -90,7 +107,7 @@ n'y paraît. Un numéro de position ne survit pas à deux appareils qui réorgan
 renumérote toutes celles qui suivent, donc deux appareils écrivent des numéros contradictoires pour des notes que ni
 l'un ni l'autre n'a touchées, et un des rangements disparaît sans bruit.
 
-L'ordre est donc un **index fractionnaire** : chaque note a une clé, une chaîne comparée alphabétiquement, et il y a
+L'ordre est donc un index fractionnaire : chaque note a une clé, une chaîne comparée alphabétiquement, et il y a
 toujours de la place pour une autre clé entre deux. Déplacer une note n'écrit qu'une nouvelle clé, pour cette note
 seule. Deux appareils qui déposent quelque chose dans le même intervalle produisent deux clés différentes, les deux
 survivent, et tous les appareils s'accordent sur le résultat ; quand deux clés sont égales, l'identifiant de la note

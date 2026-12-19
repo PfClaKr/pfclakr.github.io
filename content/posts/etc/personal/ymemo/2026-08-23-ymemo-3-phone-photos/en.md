@@ -45,14 +45,14 @@ vault/
 
 Three properties make that work with the rest of the design:
 
-- **Blobs are immutable**, because their name is the hash of their content. Like the logs, they can't conflict,
+- Blobs are immutable, because their name is the hash of their content. Like the logs, they can't conflict,
   and the same photo attached on two devices becomes one file.
-- **Encryption is convergent**: the nonce is derived from the plaintext's hash instead of drawn at random. The
+- Encryption is convergent: the nonce is derived from the plaintext's hash instead of drawn at random. The
   same photo therefore encrypts to the same bytes on every device. With a random nonce, two devices adding the same
   photo would write two different files under one name, and Syncthing would turn that into conflict copies.
   Different photos hash differently, so nonces are never reused. The cost is that someone holding the vault can see
   that two blobs are the same photo, without being able to see the photo.
-- **Nothing is ever deleted.** Removing a photo from a note leaves its blob on disk. In an append-only system a
+- Nothing is ever deleted. Removing a photo from a note leaves its blob on disk. In an append-only system a
   device can't know whether another device's note still refers to it, and a wrong delete would make a photo vanish
   elsewhere. Disk space is the price of never losing a picture.
 
@@ -62,7 +62,7 @@ On the desktop a photo shows on the sticky and can be resized; on the phone it c
 
 If the master password derived the key that encrypts everything, changing the password would be expensive (every
 log re-encrypted, on every device) and a forgotten password would be final. So the vault has a random 32-byte
-**data key** that encrypts the logs and blobs, and the password only wraps it:
+data key that encrypts the logs and blobs, and the password only wraps it:
 
 ```mermaid
 flowchart TB
@@ -74,7 +74,7 @@ flowchart TB
 ```
 
 Changing the password rewrites one wrapper in `vault.json`: instant, whatever the size of the vault, and nothing
-else on any device changes. A **recovery code** wraps the same data key a second time. It's shown exactly once,
+else on any device changes. A recovery code wraps the same data key a second time. It's shown exactly once,
 right after the vault is created: eight groups of four characters from an alphabet without the pairs people
 confuse when copying by hand (`I`/`1`, `O`/`0`), which is 160 bits of entropy. With it, a forgotten password
 becomes a new password instead of a lost vault. It's also a second key to the vault, so it deserves the same care
@@ -82,6 +82,22 @@ as the password; only its wrapper is stored, so a lost code is gone for good.
 
 Vaults created before the wrapping still open (an empty wrapper means "the data key is the password key") and are
 rewritten into the new format the first time their password changes.
+
+### Where the same structure shows up
+
+Encrypting data with a random key and wrapping that key with another one is usually called envelope encryption, and it is used in
+more places than one might think.
+
+- LUKS disk encryption: the disk is encrypted with a single master key, and each passphrase or key file sits in a key slot as a
+  wrapped copy of that master key. LUKS2 allows up to 32 slots, so changing a passphrase or adding a recovery key never re-encrypts
+  the whole disk.
+- Password managers: a key derived from the master password wrapping the vault's symmetric key is the usual design.
+- Cloud KMS: the service hands out a data key, the data is encrypted with it, and only the data key wrapped by the KMS key is stored
+  next to the data.
+
+The shared advantage is the one seen above: changing the outer key costs little, whatever the size of the data. The shared
+limitation is the same too: if the data key itself leaks, rewrapping does not help, and the data has to be re-encrypted under a new
+key.
 
 ## History, already in the logs
 
@@ -110,10 +126,10 @@ rotating shared secret, and it already completes both halves.
 
 ## The rest
 
-- **Locking**: lock now, lock after a period idle, or stay unlocked for a set number of days.
-- **One instance per user**, and `ymemo --quit` to close it; installers close a running app before replacing it,
+- Locking: lock now, lock after a period idle, or stay unlocked for a set number of days.
+- One instance per user, and `ymemo --quit` to close it; installers close a running app before replacing it,
   and uninstalling removes the device's local data.
-- **An update check**, the only request Ymemo makes to anyone's server: about once a day, a plain request to
+- An update check, the only request Ymemo makes to anyone's server: about once a day, a plain request to
   GitHub's API for the latest release, carrying no identifier. It only tells the user; nothing is downloaded or
   installed, and it can be switched off.
 

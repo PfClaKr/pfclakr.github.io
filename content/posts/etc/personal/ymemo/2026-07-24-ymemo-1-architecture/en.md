@@ -15,10 +15,10 @@ into the encryption and how two devices' edits merge.
 
 ## Four principles
 
-- **Local-first.** Every device has the whole vault on its disk. Opening a note never waits for the network.
-- **Peer to peer.** Devices find each other and copy changes directly.
-- **End-to-end encryption.** Anything that leaves a device is ciphertext.
-- **Merge, don't overwrite.** Two devices that changed things at the same time end up with both changes, not
+- Local-first. Every device has the whole vault on its disk. Opening a note never waits for the network.
+- Peer to peer. Devices find each other and copy changes directly.
+- End-to-end encryption. Anything that leaves a device is ciphertext.
+- Merge, don't overwrite. Two devices that changed things at the same time end up with both changes, not
   one of them.
 
 ## The pieces
@@ -71,13 +71,31 @@ Syncthing's interface, or even its name in the process list.
 The important property is that Syncthing doesn't need to be trusted. It carries files that are already
 encrypted, and since every file only ever grows at one end, it never has to decide which version wins.
 
+### How Syncthing finds and connects devices
+
+A Syncthing device ID is the SHA-256 hash of a TLS certificate each device generates, written in base32, so the identity is the key
+itself rather than a name. Two devices accept a connection only when each knows the other's ID, and the connection always runs the
+Block Exchange Protocol (BEP) over TLS.
+
+There are three ways to find the other side.
+
+| Method | How it works | When it is used |
+|---|---|---|
+| Local discovery | Announces "this ID is here" on the local network over UDP 21027 | Same Wi-Fi or LAN |
+| Global discovery | Registers its own address with public discovery servers and looks up the peer's address by ID | Different networks |
+| Relays | Connects through a relay server when the two devices cannot reach each other directly | Both behind NAT |
+
+Even through a relay, TLS is established between the two devices, so the relay cannot read anything and only passes bytes along.
+Files are cut into blocks whose hashes are compared, and only changed blocks are sent, which suits logs that only grow at the end
+particularly well: the earlier blocks stay the same, so only the newly appended end travels.
+
 ## Pairing
 
 Two devices sync once each knows the other's Syncthing device ID, a 56-character string nobody wants to type.
 There are two ways to exchange it:
 
-- **A QR code**: the device shows `YMEMO1:` followed by its device ID, as a QR code or as text to paste.
-- **A six-digit code on the local network**: each device shows a code that changes every minute. Typing the
+- A QR code: the device shows `YMEMO1:` followed by its device ID, as a QR code or as text to paste.
+- A six-digit code on the local network: each device shows a code that changes every minute. Typing the
   other device's code broadcasts a request over UDP on the local network; the device whose code it is answers,
   and both learn each other's ID.
 

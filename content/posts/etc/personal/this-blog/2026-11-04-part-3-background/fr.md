@@ -40,20 +40,47 @@ compterait comme le « plus grand élément affiché » de la page, qui semblera
 pas dessiné ; un canvas ne compte jamais. Et le canvas reste caché jusqu'à ce que le script l'ait
 dimensionné et placé, si bien que le placer ne compte pas comme un décalage de mise en page.
 
+### Ce qui décide de la taille d'un module WebAssembly
+
+Du Rust compilé en WebAssembly atteint souvent des centaines de Ko, et l'essentiel ne vient pas du code lui-même mais de ce qu'il
+entraîne avec lui. Voici les endroits à regarder en premier pour réduire la taille.
+
+- Le formatage : un seul `format!`, ou un message de `panic!` avec `{}`, embarque tout `core::fmt`, qui devient facilement le plus
+  gros morceau d'un petit module.
+- Les paniques : par défaut, le code qui déroule la pile en cas de panique est inclus, et `panic = "abort"` dans le profil release
+  l'enlève.
+- L'allocateur : utiliser le tas fait entrer un allocateur, et garder l'état dans des tableaux statiques permet de s'en passer.
+- Les liaisons : `wasm-bindgen` est pratique mais génère du code de liaison, et quand seuls des nombres traversent la frontière,
+  des fonctions `extern "C"` suffisent.
+
+Côté compilateur, un profil release comme celui ci-dessous est courant, et passer ensuite le `wasm-opt -Oz` de Binaryen retire
+souvent encore quelques dizaines de pour cent.
+
+```toml
+[profile.release]
+opt-level = "z"      # priorité à la taille
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+```
+
+Quand on ne sait pas ce qui pèse, `twiggy top` donne la taille par fonction et `twiggy dominators` montre ce qui a entraîné quoi.
+
 ## Trois simulations
 
-**ripple** est l'équation d'onde sur deux tampons. Chaque cellule devient la moyenne de ses quatre
+ripple est l'équation d'onde sur deux tampons. Chaque cellule devient la moyenne de ses quatre
 voisines multipliée par deux, moins sa propre valeur précédente, amortie par 0,965 pour que les vagues
 s'éteignent. Le pointeur ajoute de la hauteur sous lui (davantage au clic), une goutte tombe au hasard de
 temps en temps, et la hauteur choisit un caractère dans `" .:-=+*oO#@"`.
 
-**life** est le jeu de la vie de Conway sur un plateau dont les bords se rejoignent. Déplacer le pointeur
+life est le jeu de la vie de Conway sur un plateau dont les bords se rejoignent. Déplacer le pointeur
 dessine des cellules vivantes et un clic lâche un planeur. Les cellules comptent leur âge : les jeunes
 s'affichent `o`, les anciennes `#`, et les cellules mortes laissent une trace (`:` puis `.`) pendant
 quelques générations. Une génération passe toutes les cinq images, et quand le plateau devient trop calme,
 une petite zone aléatoire est réensemencée.
 
-**field** est un champ de vecteurs. Quatre charges dérivent et rebondissent sur la grille, et une colonne
+field est un champ de vecteurs. Quatre charges dérivent et rebondissent sur la grille, et une colonne
 sur trois d'une ligne sur deux montre la direction de leur champ combiné par `-`, `|`, `/` ou `\`, ou un
 point là où il est faible. Le pointeur ajoute un tourbillon qui courbe les flèches autour de lui, et un
 clic inverse son sens. Comme une cellule de caractère est plus haute que large, les distances verticales

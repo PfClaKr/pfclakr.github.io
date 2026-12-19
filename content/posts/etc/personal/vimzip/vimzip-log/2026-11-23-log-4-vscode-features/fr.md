@@ -28,6 +28,27 @@ sur les dossiers du projet qui contiennent des en-têtes, comme le chemin d'incl
 Le `compile_commands.json` propre au projet passe toujours en premier, et `cmake-language-server` aide à
 éditer le `CMakeLists.txt` lui-même.
 
+### Ce que contient compile_commands.json
+
+`compile_commands.json` est une liste qui indique, fichier par fichier, « dans quel répertoire et avec quelle commande ce fichier
+est compilé », et clangd y reprend tels quels les chemins d'inclusion, les define et la norme du langage.
+
+```json
+[
+  {
+    "directory": "/src/app/build",
+    "file": "/src/app/src/main.c",
+    "arguments": ["cc", "-I../include", "-DDEBUG=1", "-std=c11", "-c", "../src/main.c"]
+  }
+]
+```
+
+Chaque outil de construction le produit à sa façon. CMake l'écrit dans le répertoire de build quand on le configure avec
+`-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`, et Meson l'y met sans qu'on le demande. Pour un projet avec un simple Makefile, une approche
+courante consiste à envelopper une compilation, comme avec `bear -- make`, pour recueillir les commandes de compilateur réellement
+exécutées. clangd cherche le fichier dans les répertoires parents du fichier source et dans un `build/` en dessous, donc on lie souvent
+le fichier généré dans le répertoire de build à la racine du projet.
+
 ## Éditer comme dans VS Code
 
 | VS Code | vimzip |

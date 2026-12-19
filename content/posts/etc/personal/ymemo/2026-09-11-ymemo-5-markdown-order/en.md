@@ -15,9 +15,9 @@ A sticky note is mostly plain writing: a shopping list, a phone number, a line t
 Markdown means `**` in a shopping list turns into bold and a line starting with `#` turns into a heading, and the
 user has to escape things they never meant as formatting. So a note works the way a chat box does:
 
-- ordinary lines are **plain text**, exactly as typed;
-- a bare ```` ``` ```` fence opens a **Markdown region**, where the marks mean what they say;
-- a fence that names a language, ```` ```rust ````, opens a **code block**, coloured.
+- ordinary lines are plain text, exactly as typed;
+- a bare ```` ``` ```` fence opens a Markdown region, where the marks mean what they say;
+- a fence that names a language, ```` ```rust ````, opens a code block, coloured.
 
 The stored note is always the text the user typed. Formatting is only how a note is *shown* while nobody is writing
 in it: click into it and the markers come back. On the desktop, Slint's `StyledText` handles the inline marks (bold,
@@ -33,9 +33,26 @@ block is fine; it's the first block of the Hangul syllable range, the one whose 
 
 Slint does compose *conjoining* jamo correctly, so the workaround is to take those 27 syllables apart into their
 conjoining letters on the way to the screen and leave everything else alone. It's applied only where text is
-**read**: interface strings, list rows, a sticky's title, the read view. Never to the body being typed in, because
+read: interface strings, list rows, a sticky's title, the read view. Never to the body being typed in, because
 that field *is* the note: a body held decomposed would delete one letter at a time under backspace and reach the
 vault in a form the phone never writes. It lives in one file, with a note to delete it when Slint draws 각 correctly.
+
+### Hangul syllable codes are computed
+
+Unicode's 11,172 modern Hangul syllables sit in order with no gaps from `U+AC00`, so a code can be computed from the numbers of the
+initial, medial and final. There are 19 initials, 21 medials and 28 finals, counting "none".
+
+```text
+code = 0xAC00 + (initial × 21 + medial) × 28 + final
+가 = 0xAC00 + (0 × 21 + 0) × 28 + 0
+각 = 0xAC00 + (0 × 21 + 0) × 28 + 1   = U+AC01
+갛 = 0xAC00 + (0 × 21 + 0) × 28 + 27  = U+AC1B
+```
+
+That the 27 characters above run exactly from `U+AC01` to `U+AC1B` follows from this formula: they are initial ㄱ (0) and medial ㅏ
+(0) with finals 1 to 27. The same characters can also be written as conjoining jamo (the `U+1100` block), and in Unicode
+normalisation, gathering them into precomposed form is NFC while splitting them into jamo is NFD. macOS's older file system stored
+file names in NFD, which is exactly why Korean file names made on a Mac can show up elsewhere with their jamo pulled apart.
 
 ## Text that merges, labels that don't
 
@@ -60,7 +77,7 @@ Each vault knows which devices share it, and removing a device has to hold. That
 peer introduces the devices it knows to the others, so a device dropped on one machine is handed straight back by the
 machines that still have it. A removal that only one device knows about doesn't stick.
 
-So the list of removed devices lives in the **vault document**, synced like the notes, with who removed which device
+So the list of removed devices lives in the vault document, synced like the notes, with who removed which device
 and when. Every machine applies the same list and stops sharing with those devices, and once all of them have,
 nobody offers the device again. Devices are paused rather than deleted from Syncthing's configuration, because peers
 apply the list at slightly different moments and an outright deletion gets bounced back and forth between them.
@@ -87,7 +104,7 @@ every note in the vault per change: 0.44 seconds. What works is one key lookup t
 point, then a diff scoped to the note's own object. That's 0.27 s down to 0.11 s on an ordinary vault, and 3.2 s down
 to 1.6 s on a very large one.
 
-Each version is read at the **causal frontier** after a change, not at the change alone: when two devices edited at
+Each version is read at the causal frontier after a change, not at the change alone: when two devices edited at
 once, reading one change by itself shows that branch without the other's edit, and restoring the newest version would
 quietly undo it.
 

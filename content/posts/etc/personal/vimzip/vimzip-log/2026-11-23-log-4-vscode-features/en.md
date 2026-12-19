@@ -27,6 +27,27 @@ missing package), or the project doesn't use CMake at all, vimzip falls back to 
 contain headers, the way VS Code's default include path does. A project's own `compile_commands.json`
 always wins, and `cmake-language-server` helps with editing the `CMakeLists.txt` itself.
 
+### What is in compile_commands.json
+
+`compile_commands.json` is a list that records, per file, "which directory this file is compiled in and with which command", and
+clangd takes include paths, defines and the language standard straight from it.
+
+```json
+[
+  {
+    "directory": "/src/app/build",
+    "file": "/src/app/src/main.c",
+    "arguments": ["cc", "-I../include", "-DDEBUG=1", "-std=c11", "-c", "../src/main.c"]
+  }
+]
+```
+
+Each build tool produces it differently. CMake writes it into the build directory when configured with
+`-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`, and Meson puts it there without being asked. For a plain Makefile project, a common approach is
+to wrap one build, as in `bear -- make`, and collect the compiler commands that actually ran. clangd looks for the file in the source
+file's parent directories and in a `build/` below them, so the file generated in the build directory is often linked into the
+project root.
+
 ## Editing like VS Code
 
 | VS Code | vimzip |

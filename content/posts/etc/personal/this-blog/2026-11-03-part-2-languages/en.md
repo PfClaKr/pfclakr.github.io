@@ -48,6 +48,21 @@ Each page carries what a crawler needs to understand it without running anything
 Next to the pages, the build writes a `sitemap.xml` in which every URL lists its translations, a
 `robots.txt`, and one Atom feed per language with the latest 20 posts in full.
 
+### Common hreflang mistakes
+
+`hreflang` looks simple, but break a few rules and search engines quietly ignore it, so it is worth going over them once.
+
+- Links must be reciprocal: if the English page points to the Korean one, the Korean page must point back. A one-sided pair is
+  ignored.
+- Include the page itself: each page's list must also contain the link for its own language.
+- Codes are about language: use ISO 639-1 language codes such as `ko`, `fr` and `en`, adding an ISO 3166-1 country code only when a
+  region matters, as in `fr-CA`. A country code alone, such as `kr`, is wrong.
+- `canonical` must point to itself: point a translation's `canonical` at the English original and search engines may treat the
+  translation as a copy of the same page and drop it from the index.
+
+`x-default` is the page shown to readers who match none of the languages. It usually points to a language picker if there is one,
+and otherwise to the page in the most widely read language.
+
 ## Comments shared by translations
 
 Comments come from [giscus](https://giscus.app), which keeps them in GitHub Discussions. Each page asks

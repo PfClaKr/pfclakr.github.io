@@ -49,6 +49,22 @@ Chaque page porte ce dont un robot a besoin pour la comprendre sans rien exécut
 À côté des pages, la construction écrit un `sitemap.xml` où chaque URL liste ses traductions, un
 `robots.txt`, et un flux Atom par langue avec les 20 derniers articles en entier.
 
+### Les erreurs fréquentes avec hreflang
+
+`hreflang` a l'air simple, mais il suffit d'enfreindre quelques règles pour que les moteurs de recherche l'ignorent sans rien dire,
+donc mieux vaut les passer en revue une fois.
+
+- Les liens doivent être réciproques : si la page anglaise pointe vers la page coréenne, la page coréenne doit pointer en retour.
+  Une paire à sens unique est ignorée.
+- La page elle-même doit figurer : la liste de chaque page contient aussi le lien vers sa propre langue.
+- Les codes désignent une langue : on utilise les codes de langue ISO 639-1 comme `ko`, `fr` et `en`, et on n'ajoute un code pays
+  ISO 3166-1 que si la région compte, comme dans `fr-CA`. Un code pays seul, comme `kr`, est faux.
+- Le `canonical` doit pointer vers la page elle-même : faites pointer le `canonical` d'une traduction vers l'original anglais, et
+  les moteurs risquent de la traiter comme une copie de la même page et de la retirer de l'index.
+
+`x-default` est la page montrée aux lecteurs qui ne correspondent à aucune des langues. Elle pointe en général vers un sélecteur de
+langue s'il existe, sinon vers la page dans la langue la plus lue.
+
 ## Des commentaires partagés entre traductions
 
 Les commentaires viennent de [giscus](https://giscus.app), qui les garde dans GitHub Discussions. Chaque

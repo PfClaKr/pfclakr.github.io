@@ -15,19 +15,19 @@ Chaque enregistrement d'un journal est une longueur suivie d'autant d'octets chi
 ([partie 2](/fr/posts/etc/personal/ymemo/ymemo-2-vault-merge/)). Trois choses peuvent mal tourner, et chacune demande
 une réponse différente.
 
-**Une fin déchirée.** L'application est tuée pendant l'écriture d'un enregistrement, et le fichier s'arrête au milieu.
+Une fin déchirée. L'application est tuée pendant l'écriture d'un enregistrement, et le fichier s'arrête au milieu.
 Sur le journal de cet appareil, le demi-enregistrement est coupé à la prochaine ouverture du coffre : il n'a jamais été
 écrit, donc le retirer ne perd rien, et le prochain ajout repart sur une frontière propre. Sur le journal d'un autre
 appareil, la même chose signifie en général que Syncthing est en train de livrer le fichier, et ce journal n'est pas
 à nous : la lecture s'arrête au dernier enregistrement complet et reprend la suite plus tard.
 
-**Une suite de zéros.** Une coupure peut laisser un fichier dont la taille a grandi mais dont les données n'ont jamais
+Une suite de zéros. Une coupure peut laisser un fichier dont la taille a grandi mais dont les données n'ont jamais
 été écrites, et le système de fichiers renvoie des zéros. Des zéros se lisent comme une longueur nulle, qui ressemble
 à un enregistrement vide parfaitement délimité, et quand il échouait au déchiffrement il pouvait emporter toutes les
 notes du journal. Un enregistrement plus court que le plus petit que puisse écrire `append` (un nonce et une étiquette
 d'authentification autour d'un clair vide) n'est donc pas considéré comme un enregistrement.
 
-**Un enregistrement abîmé au milieu.** Quand la structure d'un enregistrement semble saine mais qu'il ne se déchiffre
+Un enregistrement abîmé au milieu. Quand la structure d'un enregistrement semble saine mais qu'il ne se déchiffre
 pas, le lecteur n'abandonne pas le journal. Il cherche le prochain endroit où un enregistrement commence vraiment et ne
 fait confiance qu'à celui qui se déchiffre : l'étiquette d'authentification rend un faux départ pratiquement
 impossible, et une longueur brouillée n'est jamais suivie aveuglément.
@@ -50,6 +50,21 @@ soit rechiffré au lieu de voir ses anciens enregistrements ignorés pour toujou
 d'abord le fichier puis écrit le nouveau contenu, donc un plantage entre les deux laisse un fichier vide ou à moitié
 écrit que le démarrage suivant ne sait pas lire. Ces fichiers sont écrits dans un fichier temporaire à côté de la
 cible puis renommés par-dessus : un plantage laisse l'ancien contenu ou le nouveau, jamais un entre-deux.
+
+### Renommer suffit-il ?
+
+Écrire dans un fichier temporaire puis le renommer résiste aux plantages, mais survivre à une coupure de courant demande aussi de
+s'occuper de l'ordre dans lequel les choses atteignent réellement le disque. Le système d'exploitation regroupe les écritures dans son
+cache et les vide plus tard : si le renommage atteint le disque en premier et que le courant tombe avant le contenu, un fichier vide
+peut rester sous le nouveau nom. L'ordre habituel sur les systèmes POSIX est le suivant :
+
+1. Écrire le fichier temporaire et faire un `fsync` dessus, pour que son contenu atteigne le disque en premier.
+2. Le `rename` par-dessus le nom cible. Au sein d'un même système de fichiers, cette étape est atomique.
+3. Faire un `fsync` du répertoire qui contient le fichier, pour que le renommage lui-même soit sur le disque.
+
+ext4 repère parfois le motif du renommage par-dessus et vide les données en premier, mais ce comportement n'est pas garanti, et
+d'autres systèmes de fichiers ne le font même pas. Windows n'a pas de notion de `fsync` sur un répertoire ; à la place, une API qui
+remplace la cible avec un indicateur demandant d'écrire directement sur le disque joue le même rôle.
 
 ## Un démon qui ne répond plus
 
@@ -78,16 +93,16 @@ Une image glissée depuis un gestionnaire de fichiers sur une note en devient pa
 
 Le reste de ces semaines est allé à l'apparence de l'application, sur les deux plateformes à la fois :
 
-- **Pretendard** sur le bureau et le téléphone, pour que le coréen et le latin partagent une même police bien dessinée
+- Pretendard sur le bureau et le téléphone, pour que le coréen et le latin partagent une même police bien dessinée
   plutôt que le repli choisi par chaque système.
-- **Une nouvelle icône**, deux notes autocollantes or et bleue, dessinée une fois à partir d'un seul jeu de
+- Une nouvelle icône, deux notes autocollantes or et bleue, dessinée une fois à partir d'un seul jeu de
   coordonnées et utilisée par la zone de notification, les fenêtres, les installateurs et le lanceur.
-- **Le mode sombre**, qui suit le système, les notes gardant la couleur de leur papier au lieu d'être inversées.
-- **L'or** pour les actions principales, des interrupteurs pour les réglages oui/non, les boutons principaux à droite
+- Le mode sombre, qui suit le système, les notes gardant la couleur de leur papier au lieu d'être inversées.
+- L'or pour les actions principales, des interrupteurs pour les réglages oui/non, les boutons principaux à droite
   partout, et un premier écran qui accueille au lieu d'interroger.
-- **La liste** montre un aperçu de chaque note et son heure, et **la recherche** montre le passage qui correspond,
+- La liste montre un aperçu de chaque note et son heure, et la recherche montre le passage qui correspond,
   commençant sur un mot et sans les clôtures de code.
-- **Le bureau dit si la synchro atteint quelqu'un**, ou qu'elle est coupée ; un nouveau mot de passe demande huit
+- Le bureau dit si la synchro atteint quelqu'un, ou qu'elle est coupée ; un nouveau mot de passe demande huit
   caractères ; une note peut se supprimer depuis elle-même.
 
 ## Sortir les notes, et en faire entrer

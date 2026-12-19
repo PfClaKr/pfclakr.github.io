@@ -8,10 +8,10 @@ updated = 2026-11-29
 This is every key [vimzip](/posts/etc/personal/vimzip/vimzip/) adds to Vim, as of November 27. It mirrors the first page of
 vimzip's own help, `Space ?` (or `F1`), so the two always say the same thing. A few rules cover most of it:
 
-- **`Space` is the leader**, and the keys are grouped under it by topic: `f` find, `g` git, `c` code,
+- `Space` is the leader, and the keys are grouped under it by topic: `f` find, `g` git, `c` code,
   `t` terminal, `d` debug. Hold `Space` a moment and a menu shows what can follow.
-- **Every list takes the same keys**: `Enter` opens, `Ctrl+v` opens beside, `Ctrl+x` below, `q` closes.
-- **Vim's own keys all work.** They're on the second page of `Space ?`, and the `:` commands on the third.
+- Every list takes the same keys: `Enter` opens, `Ctrl+v` opens beside, `Ctrl+x` below, `q` closes.
+- Vim's own keys all work. They're on the second page of `Space ?`, and the `:` commands on the third.
 
 The [vimzip devlog](/posts/etc/personal/vimzip/vimzip-log/log-1-vscode-look/) covers the features behind these keys.
 
@@ -198,6 +198,22 @@ The [vimzip devlog](/posts/etc/personal/vimzip/vimzip-log/log-1-vscode-look/) co
 | `Space`, then wait | a menu of the keys after it |
 
 ![Space ?: every key on three pages, searchable as you type](keys.webp)
+
+## When a key does not do what you expect
+
+In Vim, a key that misbehaves has usually collided with another mapping, so the first step is to find where it was defined.
+
+- `:verbose nmap <Space>f`: shows normal-mode mappings starting with `Space f`, with the file and line that defined each. Replace
+  `nmap` with `imap`, `vmap` or `tmap` for the other modes.
+- Overlapping prefixes: if both `Space g` and `Space gs` exist, after `Space g` Vim waits `timeoutlen` (1000 ms by default) for the
+  next key. A key that feels slow to respond is usually this wait.
+- The Esc delay in terminals: in a terminal, `Alt` combinations and arrow keys arrive as strings starting with Esc, so Vim waits
+  `ttimeoutlen` after an Esc to tell them apart. A large value makes leaving a mode with Esc feel slow.
+- When the terminal does not pass a key on: press `Ctrl+v` in insert mode and then the key, and Vim inserts exactly what it received.
+  If nothing appears, the terminal or tmux took the key first.
+
+When adding mappings in your own configuration, prefer the commands with `nore`, such as `nnoremap`: `nmap` interprets its right-hand
+side as mappings again, which can tangle with other mappings and do something unexpected.
 
 ## Notes
 

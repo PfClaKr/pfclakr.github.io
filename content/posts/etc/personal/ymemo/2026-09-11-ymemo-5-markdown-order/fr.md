@@ -17,9 +17,9 @@ retenir. Tout rendre en Markdown voudrait dire que `**` dans une liste de course
 commençant par `#` devient un titre, et l'utilisateur devrait échapper ce qu'il n'a jamais voulu comme mise en forme.
 Une note fonctionne donc comme une zone de discussion :
 
-- les lignes ordinaires sont du **texte simple**, tel que tapé ;
-- une clôture nue ```` ``` ```` ouvre une **région Markdown**, où les marques veulent dire ce qu'elles disent ;
-- une clôture qui nomme un langage, ```` ```rust ````, ouvre un **bloc de code**, coloré.
+- les lignes ordinaires sont du texte simple, tel que tapé ;
+- une clôture nue ```` ``` ```` ouvre une région Markdown, où les marques veulent dire ce qu'elles disent ;
+- une clôture qui nomme un langage, ```` ```rust ````, ouvre un bloc de code, coloré.
 
 La note stockée est toujours le texte tapé par l'utilisateur. La mise en forme n'est que la façon de *montrer* une
 note quand personne n'y écrit : un clic dedans, et les marques reviennent. Sur le bureau, le `StyledText` de Slint
@@ -37,10 +37,28 @@ dont l'indice initiale-voyelle vaut zéro.
 
 Slint compose correctement les jamo *conjoints*, donc le contournement consiste à décomposer ces 27 syllabes en
 lettres conjointes en chemin vers l'écran, et à laisser tout le reste tel quel. Il ne s'applique que là où le texte
-est **lu** : textes de l'interface, lignes de la liste, titre d'une note, vue de lecture. Jamais au corps en cours de
+est lu : textes de l'interface, lignes de la liste, titre d'une note, vue de lecture. Jamais au corps en cours de
 frappe, parce que ce champ *est* la note : un corps gardé décomposé effacerait une lettre à la fois sous la touche
 retour et arriverait dans le coffre sous une forme que le téléphone n'écrit jamais. Le contournement tient dans un
 fichier, avec une note pour le supprimer quand Slint dessinera 각 correctement.
+
+### Les codes des syllabes hangeul se calculent
+
+Les 11 172 syllabes hangeul modernes d'Unicode se suivent sans trou à partir de `U+AC00`, donc on peut calculer un code à partir des
+numéros de l'initiale, de la médiane et de la finale. Il y a 19 initiales, 21 médianes et 28 finales, en comptant « aucune ».
+
+```text
+code = 0xAC00 + (initiale × 21 + médiane) × 28 + finale
+가 = 0xAC00 + (0 × 21 + 0) × 28 + 0
+각 = 0xAC00 + (0 × 21 + 0) × 28 + 1   = U+AC01
+갛 = 0xAC00 + (0 × 21 + 0) × 28 + 27  = U+AC1B
+```
+
+Que les 27 caractères vus plus haut aillent exactement de `U+AC01` à `U+AC1B` découle de cette formule : ce sont l'initiale ㄱ (0)
+et la médiane ㅏ (0) avec les finales 1 à 27. Les mêmes caractères peuvent aussi s'écrire en jamo conjoints (le bloc `U+1100`), et
+dans la normalisation Unicode, les regrouper en forme précomposée s'appelle NFC et les décomposer en jamo NFD. L'ancien système de
+fichiers de macOS stockait les noms de fichiers en NFD, et c'est précisément pour cela que des noms de fichiers coréens créés sur un
+Mac apparaissent ailleurs avec leurs jamo séparés.
 
 ## Du texte qui fusionne, des étiquettes qui non
 
@@ -66,7 +84,7 @@ Chaque coffre sait quels appareils le partagent, et retirer un appareil doit ten
 Syncthing : chaque pair présente aux autres les appareils qu'il connaît, donc un appareil retiré sur une machine est
 aussitôt rendu par les machines qui l'ont encore. Un retrait connu d'un seul appareil ne tient pas.
 
-La liste des appareils retirés vit donc dans le **document du coffre**, synchronisée comme les notes, avec qui a
+La liste des appareils retirés vit donc dans le document du coffre, synchronisée comme les notes, avec qui a
 retiré quel appareil et quand. Chaque machine applique la même liste et cesse de partager avec ces appareils, et une
 fois que toutes l'ont fait, plus personne ne propose l'appareil. Les appareils sont mis en pause plutôt que supprimés
 de la configuration de Syncthing, parce que les pairs appliquent la liste à des moments légèrement différents et
@@ -95,7 +113,7 @@ coûte toutes les notes du coffre par changement : 0,44 seconde. Ce qui marche, 
 si la note existe à ce point, puis un diff limité à l'objet de la note. De 0,27 s à 0,11 s sur un coffre ordinaire, et
 de 3,2 s à 1,6 s sur un très gros.
 
-Chaque version est lue à la **frontière causale** qui suit un changement, pas au changement seul : quand deux
+Chaque version est lue à la frontière causale qui suit un changement, pas au changement seul : quand deux
 appareils ont modifié en même temps, lire un changement isolé montre cette branche sans la modification de l'autre,
 et restaurer la version la plus récente l'annulerait sans bruit.
 
