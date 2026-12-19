@@ -1,15 +1,14 @@
 +++
 title = "ft_ping: raw ICMP 소켓으로 ping 다시 만들기"
-description = "`ping` 뒤에서 일어나는 일: ICMP echo 요청을 직접 만들고, RFC 1071 체크섬을 계산하고, IP 헤더 아래의 응답을 해석하고, Welford 알고리즘으로 RTT 통계를 내는 과정."
+description = "`ping` 뒤에서 일어나는 일을 따라가면서, ICMP echo 요청을 직접 만들고, RFC 1071 체크섬을 계산하고, IP 헤더 아래의 응답을 해석하고, Welford 알고리즘으로 RTT 통계를 내는 과정을 정리했습니다."
 tags = ["42", "network", "c", "linux"]
 +++
 
-`ping`은 대부분 처음 배우는 네트워크 도구입니다. **ft_ping**은 `inetutils-2.0`의 동작과 출력을 기준으로 이를
-C로 다시 작성하는 과제입니다. 대신 일해 주는 라이브러리는 없습니다. 패킷을 직접 만들어 raw 소켓으로
-보내고, 돌아오는 것을 직접 해석합니다.
+`ping`은 대부분 처음 배우는 네트워크 도구인데, ft_ping은 `inetutils-2.0`의 동작과 출력을 기준으로 이걸 C로 다시 작성하는
+과제입니다. 대신 일해 주는 라이브러리는 없어서, 패킷을 직접 만들어 raw 소켓으로 보내고 돌아오는 것도 직접 해석해야 합니다.
 
-[저장소](https://github.com/PfClaKr/Ecole42Paris_ft_ping)의 전체 구현은 400줄 남짓입니다. 어떻게 맞물려 있는지
-살펴보겠습니다.
+[저장소](https://github.com/PfClaKr/Ecole42Paris_ft_ping)의 전체 구현은 400줄 남짓인데, 각 부분이 어떻게 맞물려 있는지 살펴보려고
+합니다.
 
 ## 루프
 
@@ -27,8 +26,8 @@ flowchart TD
     TE --> Z
 ```
 
-`Ctrl+C`(`SIGINT`)를 누르거나, `-c`로 정한 개수를 처리하거나, `alarm()`과 `SIGALRM`으로 `-w` 시간이 다 될
-때까지 돕니다. 두 시그널 핸들러는 전역 플래그만 내리고, 루프가 빠져나오면서 요약을 출력합니다.
+`Ctrl+C`(`SIGINT`)를 누르거나, `-c`로 정한 개수를 처리하거나, `alarm()`과 `SIGALRM`으로 `-w` 시간이 다 될 때까지 돕니다. 두 시그널
+핸들러는 전역 플래그만 내리고, 루프가 빠져나오면서 요약을 출력합니다.
 
 ## raw 소켓
 
@@ -38,9 +37,8 @@ setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)); // -W, �
 setsockopt(sockfd, IPPROTO_IP, IP_TTL, &opts.ttl, sizeof(opts.ttl));     // --ttl
 ```
 
-raw 소켓은 TCP와 UDP를 완전히 건너뜁니다. ICMP 헤더는 우리가 직접 쓰고, 커널은 IP 헤더만 붙입니다. 이런
-권한 때문에 root(또는 `CAP_NET_RAW`)가 필요합니다. `SO_RCVTIMEO`를 걸어 두면 응답이 사라졌을 때 멈춰 서는
-대신 `EAGAIN`이 돌아옵니다.
+raw 소켓은 TCP와 UDP를 완전히 건너뛰어서, ICMP 헤더는 직접 쓰고 커널은 IP 헤더만 붙여 줍니다. 이런 권한 때문에 root(또는
+`CAP_NET_RAW`)가 필요하고, `SO_RCVTIMEO`를 걸어 두면 응답이 사라졌을 때 멈춰 서는 대신 `EAGAIN`이 돌아옵니다.
 
 ## echo 요청 만들기
 
@@ -55,8 +53,8 @@ ICMP echo 요청은 8바이트 헤더 뒤에 페이로드가 붙은 형태입니
 | sequence | 2바이트 | 0, 1, 2… |
 | payload | 56바이트 | 패딩 |
 
-identifier는 생각보다 중요합니다. raw ICMP 소켓은 기기에 도착하는 **모든** ICMP 패킷을 받습니다. 동시에 돌고
-있는 다른 `ping`의 응답까지요. 요청에 PID를 찍어 두는 게 내 응답을 알아보는 방법입니다.
+identifier는 생각보다 중요합니다. raw ICMP 소켓은 기기에 도착하는 모든 ICMP 패킷을, 동시에 돌고 있는 다른 `ping`의 응답까지 받기
+때문에, 요청에 PID를 찍어 두는 게 내 응답을 알아보는 방법이 됩니다.
 
 ## 인터넷 체크섬 (RFC 1071)
 
@@ -78,13 +76,12 @@ unsigned short checksum(void *b, int len)
 }
 ```
 
-계산할 때 checksum 필드는 0으로 둡니다. 받는 쪽은 패킷 전체에 같은 합을 구해서 `0xFFFF`가 나오는지
-확인합니다.
+계산할 때 checksum 필드는 0으로 두고, 받는 쪽은 패킷 전체에 같은 합을 구해서 `0xFFFF`가 나오는지 확인합니다.
 
 ## 응답 읽기
 
-`recvfrom`으로 받은 데이터는 ICMP가 아니라 **IP 헤더**로 시작합니다. 길이가 가변(`ihl`은 32비트 워드 단위)이라
-ICMP 헤더는 `ihl * 4` 위치에서 시작합니다.
+`recvfrom`으로 받은 데이터는 ICMP가 아니라 IP 헤더로 시작합니다. 길이가 가변(`ihl`은 32비트 워드 단위)이라서 ICMP 헤더는 `ihl * 4`
+위치에서 시작합니다.
 
 ```c
 struct iphdr   *ip_hdr   = (struct iphdr *)packet;
@@ -99,15 +96,15 @@ if (icmp_hdr->un.echo.id != htons(getpid() & 0xFFFF))
 return ICMP_NORMAL;
 ```
 
-다이어그램의 세 가지 경우가 여기서 나뉩니다. 정상 응답이면 `64 bytes from …: icmp_seq=… ttl=… time=… ms`를
-출력하는데, TTL은 응답의 IP 헤더에서 읽습니다. *time exceeded*는 TTL이 다 떨어진 라우터가 보내는 메시지로,
-`--ttl 1`을 주면 일부러 일으킬 수 있습니다. `-v`를 주면 IP 헤더를 inetutils와 같은 형식으로 덤프하고, 라우터가
-에러 메시지 안에 되돌려 준 원래 echo 헤더도 함께 보여 줍니다. 내 것이 아닌 패킷은 건너뛰고 다시 읽습니다.
+다이어그램의 세 가지 경우가 여기서 나뉩니다. 정상 응답이면 `64 bytes from …: icmp_seq=… ttl=… time=… ms`를 출력하는데, TTL은
+응답의 IP 헤더에서 읽습니다. *time exceeded*는 TTL이 다 떨어진 라우터가 보내는 메시지로, `--ttl 1`을 주면 일부러 일으킬 수
+있습니다. `-v`를 주면 IP 헤더를 inetutils와 같은 형식으로 덤프하고, 라우터가 에러 메시지 안에 되돌려 준 원래 echo 헤더도 함께
+보여 줍니다. 내 것이 아닌 패킷은 건너뛰고 다시 읽습니다.
 
 ## 샘플을 저장하지 않는 RTT 통계
 
-요약 줄은 `min/avg/max/stddev`로 끝납니다. 왕복 시간을 전부 배열에 쌓는 대신, ft_ping은 **Welford 알고리즘**으로
-평균과 분산을 그때그때 갱신합니다.
+요약 줄은 `min/avg/max/stddev`로 끝나는데, 왕복 시간을 전부 배열에 쌓는 대신 ft_ping은 Welford 알고리즘으로 평균과 분산을 그때그때
+갱신합니다.
 
 ```c
 rtt->count++;
@@ -117,8 +114,7 @@ rtt->s   += delta * (time_diff - rtt->avg); // 편차 제곱의 누적 합
 // 마지막에: stddev = sqrt(s / count)
 ```
 
-메모리를 일정하게만 쓰고, "제곱의 합 − 합의 제곱" 같은 단순한 공식에서 생기는 정밀도 손실도 피할 수
-있습니다.
+이렇게 하면 메모리를 일정하게만 쓰면서, "제곱의 합 − 합의 제곱" 같은 단순한 공식에서 생기는 정밀도 손실도 피할 수 있습니다.
 
 ## 옵션
 
@@ -133,5 +129,5 @@ rtt->s   += delta * (time_diff - rtt->avg); // 편차 제곱의 누적 합
 
 옵션은 `getopt_long`으로 파싱하고, 숫자 값은 쓰기 전에 범위를 검사합니다.
 
-소스는 [GitHub](https://github.com/PfClaKr/Ecole42Paris_ft_ping)에 있습니다. `make`로 빌드한 뒤
-`sudo ./ft_ping -c 4 example.com`으로 실행해 보세요.
+소스는 [GitHub](https://github.com/PfClaKr/Ecole42Paris_ft_ping)에 올려 두었고, `make`로 빌드한 뒤
+`sudo ./ft_ping -c 4 example.com`으로 실행해 보시면 됩니다.

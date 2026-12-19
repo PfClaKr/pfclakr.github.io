@@ -4,7 +4,7 @@ description = "Re-implementing printf for %c %s %p %d %i %u %x %X and %%: walkin
 tags = ["42", "c"]
 +++
 
-After libft, the next step is **ft_printf**: rewrite `printf` for the conversions `%c`, `%s`, `%p`,
+After libft, the next step is ft_printf: rewrite `printf` for the conversions `%c`, `%s`, `%p`,
 `%d`, `%i`, `%u`, `%x`, `%X` and `%%`, and return the number of characters written, exactly like the
 real one. The point isn't formatting. It's learning how a C function can take *any number* of
 arguments ([source](https://github.com/PfClaKr/Ecole42Paris_ftprintf)).
@@ -49,9 +49,9 @@ else if (format == 'x' || format == 'X')
 
 Two details hide in there:
 
-- **Default promotions.** A `char` passed through `...` arrives as an `int`, and a `float` as a
+- Default promotions. A `char` passed through `...` arrives as an `int`, and a `float` as a
   `double`. `va_arg(ap, char)` is undefined behaviour.
-- **Nothing is checked.** If the format says `%s` and the caller passed an `int`, `va_arg` happily
+- Nothing is checked. If the format says `%s` and the caller passed an `int`, `va_arg` happily
   reinterprets it as a pointer. That's why compilers warn about format strings and why
   `printf(user_input)` is a security bug (see [RainFall](/posts/42/outer-core/security/rainfall/)).
 

@@ -4,7 +4,7 @@ description = "A client and a server that talk using only SIGUSR1 and SIGUSR2: e
 tags = ["42", "c", "unix"]
 +++
 
-**minitalk** is a tiny client/server pair with one constraint: the only way the client may talk to
+minitalk is a tiny client/server pair with one constraint: the only way the client may talk to
 the server is with two signals, `SIGUSR1` and `SIGUSR2`. No pipes, no sockets, no files. The server
 prints its PID, and `./client <pid> "hello"` must make it print `hello`
 ([source](https://github.com/PfClaKr/Ecole42Paris_Minitalk)).
@@ -38,12 +38,12 @@ static void bit_to_str(int sig, siginfo_t *info, void *context)
 ```
 
 It's installed with `sigaction` and `SA_SIGINFO` instead of `signal()`, because that's the only way
-to learn **who** sent the signal (`info->si_pid`), and the server needs it to answer.
+to learn who sent the signal (`info->si_pid`), and the server needs it to answer.
 
 ## Why signals get lost
 
 The naive client fires eight `kill()` calls per byte as fast as it can. It works for "hello" and
-then garbles a long message. The reason: standard signals **don't queue**. While a signal is pending,
+then garbles a long message. The reason: standard signals don't queue. While a signal is pending,
 sending the same one again is merged into a single delivery. If the client sends `SIGUSR1` twice
 before the server has run its handler once, the server sees one 0 instead of two, and every byte
 after it is shifted.

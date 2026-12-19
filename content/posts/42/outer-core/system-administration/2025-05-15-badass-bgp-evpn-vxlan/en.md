@@ -4,23 +4,23 @@ description = "A GNS3 + FRRouting lab in three steps: hand-made VXLAN tunnels, t
 tags = ["42", "network", "bgp", "vxlan"]
 +++
 
-**BADASS** (*BGP At Doors of Autonomous Systems is Simple*) is a 42 networking project built in
+BADASS (*BGP At Doors of Autonomous Systems is Simple*) is a 42 networking project built in
 [GNS3](https://www.gns3.com/). Every router is a Docker container running
 [FRRouting](https://frrouting.org/), and every host is a tiny Alpine container. The goal fits in
 one sentence: hosts sitting on different routers, across a routed network, should behave as if
-they were plugged into the **same switch**.
+they were plugged into the same switch.
 
 The project gets there in three parts. This post follows them using the configs from the
 [repository](https://github.com/PfClaKr/Ecole42Paris_BADASS).
 
 ## Part 1: the building blocks
 
-**GNS3** emulates rather than simulates: the GUI only draws the topology, while `gns3-server`
+GNS3 emulates rather than simulates: the GUI only draws the topology, while `gns3-server`
 starts real containers and `ubridge` wires them together with veth pairs. That means real Linux
 kernels forward the packets, and you can right-click any link to capture it in Wireshark.
 
-**FRR** is not one program but a set of daemons. Each protocol (`bgpd`, `ospfd`, `isisd`)
-computes its own routes and hands them to **zebra**, which picks the winners by administrative
+FRR is not one program but a set of daemons. Each protocol (`bgpd`, `ospfd`, `isisd`)
+computes its own routes and hands them to zebra, which picks the winners by administrative
 distance and installs them in the kernel's routing table. The kernel forwards packets; FRR decides
 where they should go.
 
@@ -40,8 +40,8 @@ only a few megabytes.
 
 ## Part 2: VXLAN by hand
 
-**VXLAN** wraps a complete Ethernet frame in UDP (port 4789) and sends it across an IP network.
-A 24-bit **VNI** identifies the segment:
+VXLAN wraps a complete Ethernet frame in UDP (port 4789) and sends it across an IP network.
+A 24-bit VNI identifies the segment:
 
 | | VLAN | VXLAN |
 |---|---|---|
@@ -51,7 +51,7 @@ A 24-bit **VNI** identifies the segment:
 
 On each router, a Linux bridge joins the port facing the host (`eth1`) and a VXLAN interface. To
 the host, the bridge is the switch, and the VXLAN interface is a cable that happens to cross the
-network. In the **static** version, each router names its peer explicitly:
+network. In the static version, each router names its peer explicitly:
 
 ```sh
 ip link add br0 type bridge
@@ -63,7 +63,7 @@ brctl addif br0 eth1
 brctl addif br0 vxlan10
 ```
 
-The **multicast** version replaces `remote … local …` with `group 239.1.1.1`. Every router joins
+The multicast version replaces `remote … local …` with `group 239.1.1.1`. Every router joins
 the same group, and broadcast traffic is sent once to the group instead of once per peer:
 
 | | Static (unicast) | Multicast group |
@@ -73,13 +73,13 @@ the same group, and broadcast traffic is sent once to the group instead of once 
 | Adding a router | edit every existing router | configure only the new one |
 | Requirement | none | the underlay must route multicast |
 
-Both versions still learn MAC addresses by **flood and learn**: if you don't know where a MAC is,
+Both versions still learn MAC addresses by flood and learn: if you don't know where a MAC is,
 send the frame everywhere and watch the replies. And public networks rarely carry multicast. Part 3
 fixes both problems with a control plane.
 
 ## Part 3: BGP-EVPN on a spine-leaf fabric
 
-**EVPN** uses multiprotocol BGP (the `l2vpn evpn` address family) to *advertise* MAC addresses,
+EVPN uses multiprotocol BGP (the `l2vpn evpn` address family) to *advertise* MAC addresses,
 the way BGP normally advertises IP prefixes. The data plane is still VXLAN; only the learning moves
 into the control plane.
 
@@ -100,11 +100,11 @@ flowchart TB
 
 It works in two layers.
 
-- **Underlay (OSPF).** Every router has a loopback (`1.1.1.x/32`), and OSPF makes those loopbacks
+- Underlay (OSPF). Every router has a loopback (`1.1.1.x/32`), and OSPF makes those loopbacks
   reachable from each other. BGP sessions and VXLAN tunnels use the loopbacks, so they survive the
   loss of any single physical link.
-- **Overlay (iBGP + route reflector).** iBGP doesn't forward routes learned from one iBGP peer to
-  another, so normally every pair of routers needs its own session. A **route reflector** is
+- Overlay (iBGP + route reflector). iBGP doesn't forward routes learned from one iBGP peer to
+  another, so normally every pair of routers needs its own session. A route reflector is
   allowed to reflect them instead, and each leaf only talks to the spine.
 
 The spine's config uses a peer group and a listen range, so a new leaf needs no change on the
@@ -121,7 +121,7 @@ router bgp 1
         neighbor ibgp route-reflector-client
 ```
 
-On a leaf, the VXLAN interface has **no peer and no group** anymore. EVPN fills that in:
+On a leaf, the VXLAN interface has no peer and no group anymore. EVPN fills that in:
 
 ```text
 ip link add vxlan10 type vxlan id 10 dstport 4789
@@ -136,10 +136,10 @@ router bgp 1
 
 ### Two route types do the work
 
-- **Type 3 (inclusive multicast).** "I am a VTEP for VNI 10, and my address is 1.1.1.2." It exists
+- Type 3 (inclusive multicast). "I am a VTEP for VNI 10, and my address is 1.1.1.2." It exists
   as soon as the VNI is up, even with no host attached, and builds the list of peers that receive
   broadcast traffic. No multicast is needed.
-- **Type 2 (MAC/IP advertisement).** "MAC `aa:bb:…` (and IP 20.1.1.1) is behind me." It appears once
+- Type 2 (MAC/IP advertisement). "MAC `aa:bb:…` (and IP 20.1.1.1) is behind me." It appears once
   a host has sent traffic and its MAC has been learned, and it gains the IP part once the host has
   an address.
 
@@ -166,7 +166,7 @@ bridge fdb show dev vxlan10 | grep 00:00:00:00:00:00  # dst 1.1.1.3, dst 1.1.1.4
 ```
 
 Start one host without an IP and a MAC-only Type 2 route (`[2]:[0]:[48]:[mac]`) appears on
-**every** leaf. Give the hosts addresses and the route grows an IP (`…:[32]:[20.1.1.1]`). Then
+every leaf. Give the hosts addresses and the route grows an IP (`…:[32]:[20.1.1.1]`). Then
 `ping` works across the fabric, and Wireshark shows ICMP inside UDP 4789 between loopbacks.
 
 Configs for all three parts are on [GitHub](https://github.com/PfClaKr/Ecole42Paris_BADASS).

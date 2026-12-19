@@ -4,7 +4,7 @@ description = "Un client et un serveur qui ne communiquent qu'avec SIGUSR1 et SI
 tags = ["42", "c", "unix"]
 +++
 
-**minitalk**, c'est un petit couple client/serveur avec une contrainte : le client ne peut parler au
+minitalk, c'est un petit couple client/serveur avec une contrainte : le client ne peut parler au
 serveur qu'avec deux signaux, `SIGUSR1` et `SIGUSR2`. Pas de pipe, pas de socket, pas de fichier. Le
 serveur affiche son PID, et `./client <pid> "hello"` doit lui faire afficher `hello`
 ([source](https://github.com/PfClaKr/Ecole42Paris_Minitalk)).
@@ -39,12 +39,12 @@ static void bit_to_str(int sig, siginfo_t *info, void *context)
 ```
 
 Il est installé avec `sigaction` et `SA_SIGINFO` plutôt qu'avec `signal()`, parce que c'est le seul
-moyen de savoir **qui** a envoyé le signal (`info->si_pid`), et le serveur en a besoin pour répondre.
+moyen de savoir qui a envoyé le signal (`info->si_pid`), et le serveur en a besoin pour répondre.
 
 ## Pourquoi des signaux se perdent
 
 Le client naïf enchaîne huit `kill()` par octet le plus vite possible. Ça marche pour « hello », puis
-ça brouille un long message. La raison : les signaux standards **ne sont pas mis en file**. Tant
+ça brouille un long message. La raison : les signaux standards ne sont pas mis en file. Tant
 qu'un signal est en attente, renvoyer le même est fusionné en une seule livraison. Si le client envoie
 deux `SIGUSR1` avant que le serveur ait exécuté son handler une fois, le serveur voit un seul 0 au lieu
 de deux, et tous les octets suivants sont décalés.

@@ -4,9 +4,9 @@ description = "The last common-core project, built as a team of three: a 2-vs-2 
 tags = ["42", "python", "web"]
 +++
 
-**ft_transcendence** closes the 42 common core: a single-page web app around a game of Pong, with
+ft_transcendence closes the 42 common core: a single-page web app around a game of Pong, with
 modules to pick from (backend framework, OAuth, remote players, 3D, log management, and more). We were
-a team of three, chose 9.5 modules, and finished at **125/100**
+a team of three, chose 9.5 modules, and finished at 125/100
 ([source](https://github.com/sleepychloe/ft_transcendance)).
 
 | Area | What we built |
@@ -24,7 +24,7 @@ pipeline. That's what this post is about.
 
 In the first version of Pong, each browser simulates the ball itself. With remote players, that falls
 apart: two clients drift out of sync after a few bounces, and anyone with the devtools open can move
-the ball. The "Server-Side Pong" module fixes this by making the server **authoritative**. Clients
+the ball. The "Server-Side Pong" module fixes this by making the server authoritative. Clients
 send only their inputs, the server runs the physics, and everyone draws the same state.
 
 ```mermaid
@@ -42,7 +42,7 @@ sequenceDiagram
 
 ## A room is a channel group
 
-Each WebSocket connection gets a Channels **consumer**. Every consumer in the same game joins a group
+Each WebSocket connection gets a Channels consumer. Every consumer in the same game joins a group
 named after the room, so one `group_send` reaches all four players:
 
 ```python
@@ -76,7 +76,7 @@ async def ball_move_thread(self):
 Four consumers update the same room at the same time: joining, toggling "ready", moving paddles,
 disconnecting. Without locking, two players clicking "ready" at the same moment can both read
 `QuantityPlayerReady = 2`, both write 3, and the game never starts. The fix was to make every update
-a **read-modify-write inside a transaction with a row lock**:
+a read-modify-write inside a transaction with a row lock:
 
 ```python
 @database_sync_to_async
@@ -117,11 +117,11 @@ failure modes.
 
 ## What I'd change
 
-- **Game state lives in the database.** The loop re-reads the room row every 15 ms, so each running
+- Game state lives in the database. The loop re-reads the room row every 15 ms, so each running
   game costs about 66 queries a second. Keeping the state in memory (or in Redis, which would also
   replace the in-memory channel layer and allow more than one server process) and writing only results
   to PostgreSQL would scale far better.
-- **The loop belongs to one player's consumer.** It works, but the game's lifetime is tied to a
+- The loop belongs to one player's consumer. It works, but the game's lifetime is tied to a
   connection. A dedicated worker per room would be cleaner.
-- **Collision is checked at discrete steps.** As the ball speeds up, it can jump past a 10-pixel paddle
+- Collision is checked at discrete steps. As the ball speeds up, it can jump past a 10-pixel paddle
   in one tick. Sweeping the ball's path between ticks fixes that.

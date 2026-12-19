@@ -4,7 +4,7 @@ description = "Recoder printf pour %c %s %p %d %i %u %x %X et %% : parcourir la 
 tags = ["42", "c"]
 +++
 
-Après libft vient **ft_printf** : réécrire `printf` pour les conversions `%c`, `%s`, `%p`, `%d`,
+Après libft vient ft_printf : réécrire `printf` pour les conversions `%c`, `%s`, `%p`, `%d`,
 `%i`, `%u`, `%x`, `%X` et `%%`, et renvoyer le nombre de caractères écrits, comme le vrai. Le
 formatage n'est pas le sujet. Le sujet, c'est comprendre comment une fonction C peut recevoir
 *n'importe quel nombre* d'arguments ([source](https://github.com/PfClaKr/Ecole42Paris_ftprintf)).
@@ -49,9 +49,9 @@ else if (format == 'x' || format == 'X')
 
 Deux détails s'y cachent :
 
-- **Les promotions par défaut.** Un `char` passé via `...` arrive en `int`, un `float` en `double`.
+- Les promotions par défaut. Un `char` passé via `...` arrive en `int`, un `float` en `double`.
   `va_arg(ap, char)` est un comportement indéfini.
-- **Rien n'est vérifié.** Si le format dit `%s` et que l'appelant a passé un `int`, `va_arg` le
+- Rien n'est vérifié. Si le format dit `%s` et que l'appelant a passé un `int`, `va_arg` le
   réinterprète sans broncher comme un pointeur. C'est pour ça que les compilateurs avertissent sur
   les chaînes de format, et que `printf(saisie_utilisateur)` est une faille
   (voir [RainFall](/fr/posts/42/outer-core/security/rainfall/)).

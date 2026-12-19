@@ -4,7 +4,7 @@ description = "Un reste statique, des read() par blocs de taille fixe, et la com
 tags = ["42", "c"]
 +++
 
-**get_next_line** a l'air simple : chaque appel renvoie la ligne suivante d'un descripteur de
+get_next_line a l'air simple : chaque appel renvoie la ligne suivante d'un descripteur de
 fichier, saut de ligne compris, et `NULL` à la fin. Le piège, c'est que `read()` ne connaît pas les
 lignes. Il renvoie au plus `BUFFER_SIZE` octets, et cette taille est fixée à la compilation
 (`-D BUFFER_SIZE=42`) par la personne qui vous évalue. Ça peut être 1, ça peut être 10 millions.
@@ -36,11 +36,11 @@ char *get_next_line(int fd)
 
 Chaque appel fait trois choses :
 
-1. **Remplir.** Lire et concaténer tant que le reste ne contient pas de `\n` et que `read()` ne
+1. Remplir. Lire et concaténer tant que le reste ne contient pas de `\n` et que `read()` ne
    renvoie pas 0.
-2. **Couper.** Copier tout ce qui précède le premier `\n`, inclus, dans une nouvelle chaîne. C'est
+2. Couper. Copier tout ce qui précède le premier `\n`, inclus, dans une nouvelle chaîne. C'est
    la ligne qu'on renvoie.
-3. **Garder.** Remplacer le reste par ce qui suit le `\n`. En fin de fichier, il ne reste rien : on
+3. Garder. Remplacer le reste par ce qui suit le `\n`. En fin de fichier, il ne reste rien : on
    le libère et on le remet à `NULL`.
 
 ```mermaid
@@ -65,11 +65,11 @@ Toutes les fonctions travaillent ensuite sur `final_line[fd]` au lieu d'un point
 
 ## Là où ça casse
 
-- **La mémoire.** Chaque `strjoin` alloue une nouvelle chaîne et libère l'ancienne. Un `free`
+- La mémoire. Chaque `strjoin` alloue une nouvelle chaîne et libère l'ancienne. Un `free`
   oublié, et un long fichier fuit des mégaoctets. Un oubli de remise à `NULL`, et le fichier
   suivant commence avec des déchets.
-- **Les tailles de buffer extrêmes.** Avec `BUFFER_SIZE=1`, c'est un appel système par octet :
+- Les tailles de buffer extrêmes. Avec `BUFFER_SIZE=1`, c'est un appel système par octet :
   lent mais correct. Avec une valeur énorme, le buffer doit être alloué sur le tas, parce qu'il ne
   tient pas sur la pile.
-- **La dernière ligne.** Un fichier qui ne se termine pas par `\n` a quand même une dernière
+- La dernière ligne. Un fichier qui ne se termine pas par `\n` a quand même une dernière
   ligne, et il faut la renvoyer sans saut de ligne.

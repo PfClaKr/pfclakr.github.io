@@ -4,8 +4,8 @@ description = "Un shell à la bash en C, réalisé en binôme : un tokenizer qui
 tags = ["42", "c", "unix"]
 +++
 
-**minishell** est le gros projet du tronc commun de 42 : écrire un shell qui se comporte comme bash
-sur un sous-ensemble bien défini. On l'a réalisé en binôme, avec une note finale de **101/100**
+minishell est le gros projet du tronc commun de 42 : écrire un shell qui se comporte comme bash
+sur un sous-ensemble bien défini. On l'a réalisé en binôme, avec une note finale de 101/100
 ([source](https://github.com/PfClaKr/Ecole42Paris_MiniShell)).
 
 Ce qu'il doit gérer :
@@ -34,19 +34,19 @@ flowchart TD
     G --> H["fork + execve"]
 ```
 
-**La tokenisation** transforme `echo "hi $USER" > out | wc -c` en tokens typés. Chaque token reçoit un
+La tokenisation transforme `echo "hi $USER" > out | wc -c` en tokens typés. Chaque token reçoit un
 type (`T_WORD`, `T_PIPE`, `INFILE_CHAR` pour `<`, `HEREDOC_CHAR` pour `<<`…), et le mot qui suit un
 opérateur de redirection prend le type `INFILE`, `OUTFILE` ou `LIMITOR`, pour que l'exécuteur n'ait
 jamais à deviner ce qu'est un nom de fichier.
 
-**Les guillemets** sont la partie difficile. Ils changent la lecture des caractères autour d'eux, et
+Les guillemets sont la partie difficile. Ils changent la lecture des caractères autour d'eux, et
 ils marquent aussi où les mots commencent et finissent : `"a"'b'c` est un seul argument, `abc`. Le
 tokenizer suit s'il est entre guillemets simples ou doubles. `$` est développé entre guillemets
 doubles mais pas entre simples, et une variable qui se développe en rien doit disparaître
 complètement (`echo $NOPE x` affiche `x`), sauf si elle était entre guillemets (`echo "$NOPE" x` passe
 un argument vide).
 
-**Les erreurs de syntaxe** sont détectées avant toute exécution : `| ls`, `ls >`, `cat << ` affichent
+Les erreurs de syntaxe sont détectées avant toute exécution : `| ls`, `ls >`, `cat << ` affichent
 le `syntax error near unexpected token` de bash et mettent `$?` à 2.
 
 ## Pipes et redirections
@@ -65,7 +65,7 @@ le bug classique : `cat | ls` bloque pour toujours, parce qu'un processus garde 
 que `cat` ne voit jamais la fin de fichier. Une redirection l'emporte sur le pipe, donc
 `ls > out | wc` envoie la sortie de `ls` dans le fichier et `wc` ne lit rien, comme dans bash.
 
-Le parent attend tous les enfants, et `$?` est le code de sortie de la **dernière** commande du pipeline.
+Le parent attend tous les enfants, et `$?` est le code de sortie de la dernière commande du pipeline.
 
 ## Les builtins qui ne peuvent pas forker
 
@@ -82,7 +82,7 @@ sont des opérations de liste, et on ne reconstruit un `char **envp` qu'au momen
 `cat << EOF` lit des lignes jusqu'à `EOF` et les donne à `cat`. Notre implémentation forke un enfant
 qui lit avec `readline("> ")` et écrit dans un fichier temporaire, qui devient le stdin de la commande.
 Le fichier est supprimé après l'exécution. Si le délimiteur est entre guillemets (`<< 'EOF'`), les
-variables du corps ne sont pas développées. Tous les heredocs s'exécutent **avant** la moindre
+variables du corps ne sont pas développées. Tous les heredocs s'exécutent avant la moindre
 commande, comme dans bash.
 
 Forker pour le heredoc simplifie Ctrl-C : l'enfant installe un handler qui quitte avec un code

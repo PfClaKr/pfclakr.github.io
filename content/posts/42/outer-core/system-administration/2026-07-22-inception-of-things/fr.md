@@ -4,19 +4,19 @@ description = "Un projet Kubernetes en trois parties, réalisé en binôme : un 
 tags = ["42", "kubernetes", "devops"]
 +++
 
-**Inception-of-Things** (IoT) est le projet Kubernetes de 42, la suite dans l'esprit du travail Docker
+Inception-of-Things (IoT) est le projet Kubernetes de 42, la suite dans l'esprit du travail Docker
 d'[Inception](/fr/posts/42/common-core/inception/). Il se construit en trois parties : un cluster multi-nœuds sur des
 VMs, du routage vers l'intérieur, et enfin le GitOps, où un dépôt Git est la source de vérité de ce qui
 tourne. On l'a fait en binôme ([source](https://github.com/PfClaKr/Ecole42Paris_Inception_of_Things)).
 
-Du début à la fin, la distribution est **K3s**, un Kubernetes en un seul binaire de Rancher, assez léger
+Du début à la fin, la distribution est K3s, un Kubernetes en un seul binaire de Rancher, assez léger
 pour tourner dans une VM de 1 Go, et c'est toute la raison pour laquelle le projet reste abordable sur un
 portable.
 
-## P1 — un cluster à deux nœuds avec Vagrant
+## P1 : un cluster à deux nœuds avec Vagrant
 
-La partie 1 provisionne deux VMs VirtualBox avec Vagrant : un **serveur** K3s (plan de contrôle) et un
-**agent** K3s (worker), sur un réseau privé.
+La partie 1 provisionne deux VMs VirtualBox avec Vagrant : un serveur K3s (plan de contrôle) et un
+agent K3s (worker), sur un réseau privé.
 
 ```mermaid
 flowchart LR
@@ -45,10 +45,10 @@ Les deux s'installent avec `--flannel-iface eth1` pour que le réseau du cluster
 privée, pas par l'interface NAT que Vagrant utilise pour le SSH. Se tromper là-dessus donne des nœuds qui
 « rejoignent » mais ne peuvent pas se parler : la première de plusieurs leçons de réseau.
 
-## P2 — trois applications derrière un Ingress
+## P2 : trois applications derrière un Ingress
 
-La partie 2, c'est un seul serveur K3s qui fait tourner trois petites applications web, routées par **nom
-d'hôte**. K3s embarque Traefik comme contrôleur Ingress par défaut, donc le routage n'est qu'un objet
+La partie 2, c'est un seul serveur K3s qui fait tourner trois petites applications web, routées par nom
+d'hôte. K3s embarque Traefik comme contrôleur Ingress par défaut, donc le routage n'est qu'un objet
 `Ingress` :
 
 ```yaml
@@ -66,13 +66,13 @@ retombe sur app3 par défaut. C'est la même idée d'hôte virtuel que la config
 exprimée cette fois de façon déclarative et gérée par le cluster au lieu d'un bloc de serveur écrit à la
 main. Une application tourne aussi en trois répliques, donc le Service répartit la charge entre les pods.
 
-## P3 — le GitOps avec Argo CD
+## P3 : le GitOps avec Argo CD
 
 La partie 3, c'est le but de tout le projet. Au lieu de lancer `kubectl apply` à la main, un contrôleur
-surveille un dépôt Git et fait correspondre le cluster à son contenu. C'est le **GitOps** : le dépôt est
+surveille un dépôt Git et fait correspondre le cluster à son contenu. C'est le GitOps : le dépôt est
 l'état désiré, et le cluster se réconcilie en continu vers lui.
 
-Le script de mise en place (idempotent, relançable) installe Docker, **K3d** (K3s dans des conteneurs
+Le script de mise en place (idempotent, relançable) installe Docker, K3d (K3s dans des conteneurs
 Docker, donc pas de VM cette fois) et `kubectl`, puis :
 
 ```bash
@@ -97,7 +97,7 @@ spec:
 
 Avec `selfHeal` et `prune`, Argo CD ne déploie pas qu'une fois. Changez le manifeste dans Git et le cluster
 suit ; supprimez quelque chose de Git et Argo CD le retire du cluster ; changez quelque chose
-**directement** dans le cluster et Argo CD le ramène à l'état de Git. La version déployée de l'application,
+directement dans le cluster et Argo CD le ramène à l'état de Git. La version déployée de l'application,
 c'est ce que dit le dépôt, et rien d'autre.
 
 ```mermaid

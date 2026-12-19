@@ -4,8 +4,8 @@ description = "A bash-like shell in C, built as a team of two: a tokenizer that 
 tags = ["42", "c", "unix"]
 +++
 
-**minishell** is the big project of the 42 common core: write a shell that behaves like bash for a
-well-defined subset. We built it as a team of two, and it finished at **101/100**
+minishell is the big project of the 42 common core: write a shell that behaves like bash for a
+well-defined subset. We built it as a team of two, and it finished at 101/100
 ([source](https://github.com/PfClaKr/Ecole42Paris_MiniShell)).
 
 What it has to support:
@@ -34,18 +34,18 @@ flowchart TD
     G --> H["fork + execve"]
 ```
 
-**Tokenizing** turns `echo "hi $USER" > out | wc -c` into typed tokens. Each token gets a type
+Tokenizing turns `echo "hi $USER" > out | wc -c` into typed tokens. Each token gets a type
 (`T_WORD`, `T_PIPE`, `INFILE_CHAR` for `<`, `HEREDOC_CHAR` for `<<`…), and the word right after a
 redirection operator is re-typed as `INFILE`, `OUTFILE` or `LIMITOR`, so the executor never has to
 guess what a filename is.
 
-**Quotes** are the hard part. They change how characters around them are read, and they also mark
+Quotes are the hard part. They change how characters around them are read, and they also mark
 where words begin and end: `"a"'b'c` is a single argument, `abc`. The tokenizer tracks whether it's
 inside single or double quotes. `$` is expanded inside double quotes but not inside single ones,
 and a variable that expands to nothing must disappear entirely (`echo $NOPE x` prints `x`), unless it
 was quoted (`echo "$NOPE" x` passes an empty argument).
 
-**Syntax errors** are caught before anything runs: `| ls`, `ls >`, `cat << ` all print bash's
+Syntax errors are caught before anything runs: `| ls`, `ls >`, `cat << ` all print bash's
 `syntax error near unexpected token` and set `$?` to 2.
 
 ## Pipes and redirections
@@ -64,7 +64,7 @@ Then every unused pipe end is closed. That last step is easy to forget and cause
 file. A redirection takes precedence over the pipe, so `ls > out | wc` sends `ls` output to the file
 and `wc` reads nothing, just like bash.
 
-The parent waits for all children, and `$?` is the exit status of the **last** command in the
+The parent waits for all children, and `$?` is the exit status of the last command in the
 pipeline.
 
 ## Builtins that can't fork
@@ -82,7 +82,7 @@ operations, and rebuild a `char **envp` only when calling `execve`.
 `cat << EOF` reads lines until `EOF` and feeds them to `cat`. Our implementation forks a child that
 reads with `readline("> ")` and writes into a temporary file, which becomes the command's stdin. The
 file is unlinked after execution. If the delimiter is quoted (`<< 'EOF'`), variables inside the body
-aren't expanded. All heredocs run **before** any command starts, just as in bash.
+aren't expanded. All heredocs run before any command starts, just as in bash.
 
 Forking for the heredoc makes Ctrl-C simple: the child installs a handler that exits with a special
 status, the parent sees it, cancels the whole command line, and returns to the prompt.

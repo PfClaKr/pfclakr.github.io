@@ -4,7 +4,7 @@ description = "Ce qui se passe derrière `ping` : construire des requêtes ICMP 
 tags = ["42", "network", "c", "linux"]
 +++
 
-`ping` est souvent le premier outil réseau qu’on apprend, et **ft_ping** demande de le réécrire en
+`ping` est souvent le premier outil réseau qu’on apprend, et ft_ping demande de le réécrire en
 C, en prenant `inetutils-2.0` comme référence pour le comportement et l’affichage. Aucune
 bibliothèque ne fait le travail : on construit les paquets, on les envoie sur une socket brute et
 on décode ce qui revient.
@@ -57,7 +57,7 @@ Une requête ICMP echo est un en-tête de 8 octets suivi d’une charge utile :
 | séquence | 2 octets | 0, 1, 2… |
 | charge utile | 56 octets | remplissage |
 
-L’identifiant compte plus qu’il n’y paraît. Une socket ICMP brute reçoit **tous** les paquets ICMP
+L’identifiant compte plus qu’il n’y paraît. Une socket ICMP brute reçoit tous les paquets ICMP
 qui arrivent sur la machine, y compris les réponses destinées à un autre `ping` lancé en même
 temps. Inscrire notre PID dans la requête permet de reconnaître nos propres réponses.
 
@@ -87,7 +87,7 @@ paquet et attend `0xFFFF`.
 
 ## Lire une réponse
 
-Ce que renvoie `recvfrom` commence par l’**en-tête IP**, pas par ICMP. Sa longueur est variable
+Ce que renvoie `recvfrom` commence par l’en-tête IP, pas par ICMP. Sa longueur est variable
 (`ihl` compte des mots de 32 bits), donc l’en-tête ICMP commence à `ihl * 4` :
 
 ```c
@@ -114,7 +114,7 @@ message d’erreur. Tout ce qui ne nous concerne pas est ignoré, et on relit.
 
 La ligne de résumé se termine par `min/avg/max/stddev`. Au lieu de garder chaque temps
 aller-retour dans un tableau, ft_ping met à jour la moyenne et la variance au fil de l’eau avec
-l’**algorithme de Welford** :
+l’algorithme de Welford :
 
 ```c
 rtt->count++;

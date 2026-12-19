@@ -4,7 +4,7 @@ description = "A static leftover buffer, read() in fixed-size chunks, and the bo
 tags = ["42", "c"]
 +++
 
-**get_next_line** looks simple: each call returns the next line from a file descriptor, newline
+get_next_line looks simple: each call returns the next line from a file descriptor, newline
 included, and `NULL` at the end. The catch is that `read()` doesn't know about lines. It returns up
 to `BUFFER_SIZE` bytes, and that size is chosen at compile time (`-D BUFFER_SIZE=42`) by whoever
 grades you. It might be 1, it might be 10 million.
@@ -36,10 +36,10 @@ char *get_next_line(int fd)
 
 Each call does three things:
 
-1. **Fill.** Keep reading and appending until the leftover contains a `\n` or `read()` returns 0.
-2. **Cut.** Copy everything up to and including the first `\n` into a new string. That's the line
+1. Fill. Keep reading and appending until the leftover contains a `\n` or `read()` returns 0.
+2. Cut. Copy everything up to and including the first `\n` into a new string. That's the line
    we return.
-3. **Keep.** Replace the leftover with what comes after the `\n`. At end of file there's nothing
+3. Keep. Replace the leftover with what comes after the `\n`. At end of file there's nothing
    left, so free it and reset it to `NULL`.
 
 ```mermaid
@@ -64,9 +64,9 @@ Every function then works on `final_line[fd]` instead of a single pointer.
 
 ## Where it goes wrong
 
-- **Memory.** Every `strjoin` allocates a new string and frees the old one. Miss one `free` and a
+- Memory. Every `strjoin` allocates a new string and frees the old one. Miss one `free` and a
   long file leaks megabytes. Forget the reset to `NULL` and the next file starts with garbage.
-- **Extreme buffer sizes.** With `BUFFER_SIZE=1` it's one syscall per byte: slow but correct. With
+- Extreme buffer sizes. With `BUFFER_SIZE=1` it's one syscall per byte: slow but correct. With
   a huge value, the buffer must be allocated on the heap, because it won't fit on the stack.
-- **The last line.** A file that doesn't end with `\n` still has a last line, and it must be
+- The last line. A file that doesn't end with `\n` still has a last line, and it must be
   returned without one.

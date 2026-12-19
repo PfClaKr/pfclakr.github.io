@@ -4,10 +4,10 @@ description = "A non-blocking web server in C++98, built as a team of two: an ng
 tags = ["42", "cpp", "networking"]
 +++
 
-**webserv** asks you to write an HTTP server in C++98 that a real browser can use: static files,
+webserv asks you to write an HTTP server in C++98 that a real browser can use: static files,
 directory listings, uploads, `DELETE`, redirections, custom error pages, CGI, and several virtual
-servers from one config file. The constraint that shapes everything: **one** `poll()`-like call for
-all I/O, and no blocking read or write anywhere. We built it as a team of two and got **100/100**
+servers from one config file. The constraint that shapes everything: one `poll()`-like call for
+all I/O, and no blocking read or write anywhere. We built it as a team of two and got 100/100
 ([source](https://github.com/PfClaKr/Ecole42Paris_Webserv)).
 
 ## The configuration
@@ -87,9 +87,9 @@ than `client_max_body_size` is answered with `413 Payload Too Large`.
 ## CGI
 
 For a `.php` file under a CGI location, the server runs `php-cgi` as a child process. CGI is an old,
-simple contract: request metadata goes in **environment variables** (`REQUEST_METHOD`,
-`CONTENT_LENGTH`, `QUERY_STRING`, `SCRIPT_FILENAME`…), the body goes to the script's **stdin**, and
-whatever it writes to **stdout** (headers, a blank line, then the body) becomes the response.
+simple contract: request metadata goes in environment variables (`REQUEST_METHOD`,
+`CONTENT_LENGTH`, `QUERY_STRING`, `SCRIPT_FILENAME`…), the body goes to the script's stdin, and
+whatever it writes to stdout (headers, a blank line, then the body) becomes the response.
 
 ```cpp
 FILE *body = tmpfile();                 // request body → temp file → child's stdin
@@ -113,13 +113,13 @@ might itself be blocked writing its output.
 
 The server passed every evaluation test, but reading it again with more experience:
 
-- **Per-connection state.** The "partial request" buffer and flag live in the `Server` object, not
+- Per-connection state. The "partial request" buffer and flag live in the `Server` object, not
   in a per-connection structure. Two clients uploading large files at the same moment would interleave
   their bodies. Everything about a request in progress belongs in a map keyed by file descriptor.
-- **CGI blocks the loop.** The parent calls `waitpid()` and then reads the pipe. A slow script stalls
+- CGI blocks the loop. The parent calls `waitpid()` and then reads the pipe. A slow script stalls
   every other client, and a script that prints more than 64 KiB blocks on a full pipe while the parent
   waits for it to exit: a deadlock. The pipe should be registered in epoll like any other fd, with a
   timeout that kills runaway scripts.
-- **Headers in one read.** Headers are assumed to fit in the first 2 KiB `recv()`. A slow client, or a
+- Headers in one read. Headers are assumed to fit in the first 2 KiB `recv()`. A slow client, or a
   request with many cookies, breaks that assumption.
-- **No idle timeout.** A client that opens a connection and sends nothing keeps its socket forever.
+- No idle timeout. A client that opens a connection and sends nothing keeps its socket forever.

@@ -4,7 +4,7 @@ description = "Le dîner des philosophes avec pthreads : un mutex par fourchette
 tags = ["42", "c", "concurrency"]
 +++
 
-**Philosophers** est la version 42 du dîner des philosophes de Dijkstra. *N* philosophes sont assis
+Philosophers est la version 42 du dîner des philosophes de Dijkstra. *N* philosophes sont assis
 autour d'une table, avec une fourchette entre chaque paire. Pour manger, un philosophe a besoin des
 deux fourchettes voisines. Ils mangent, dorment, pensent, et recommencent. Si l'un d'eux passe
 `time_to_die` millisecondes sans commencer un repas, il meurt et la simulation s'arrête
@@ -41,7 +41,7 @@ Si chaque philosophe prend sa fourchette droite au même instant, tout le monde 
 l'autre pour toujours. C'est l'interblocage classique, et il arrive immédiatement avec une version
 naïve.
 
-Ma solution est de **décaler le départ** : les philosophes pairs attendent `time_to_eat` avant leur
+Ma solution est de décaler le départ : les philosophes pairs attendent `time_to_eat` avant leur
 premier repas, donc les impairs prennent d'abord les deux fourchettes et la table trouve un rythme
 alterné.
 
@@ -50,7 +50,7 @@ if (philo->n % 2 == 0 && philo->info->num_philo != 1)
     usleep(1000 * philo->info->time_to_eat);
 ```
 
-La solution de manuel, plus robuste, est **l'ordre de verrouillage** : toujours prendre d'abord la
+La solution de manuel, plus robuste, est l'ordre de verrouillage : toujours prendre d'abord la
 fourchette de plus petit numéro. Le dernier philosophe vise alors la même fourchette que le premier,
 aucun cycle d'attente ne peut se former, et l'interblocage est impossible quel que soit
 l'ordonnancement. Le décalage marche en pratique ; l'ordre est une preuve.

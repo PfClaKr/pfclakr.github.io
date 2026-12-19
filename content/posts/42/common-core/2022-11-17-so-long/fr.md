@@ -4,7 +4,7 @@ description = "Un jeu en tuiles avec la MiniLibX : lire des cartes .ber, rejeter
 tags = ["42", "c", "graphics"]
 +++
 
-**so_long** est le premier projet de 42 avec une fenêtre. On écrit un petit jeu vu de dessus avec la
+so_long est le premier projet de 42 avec une fenêtre. On écrit un petit jeu vu de dessus avec la
 [MiniLibX](https://github.com/42Paris/minilibx-linux), l'enveloppe minimale de 42 autour de X11 et
 Cocoa : le joueur se déplace avec WASD, ramasse tous les objets, puis rejoint la sortie. Le nombre de
 déplacements s'affiche dans le terminal ([source](https://github.com/PfClaKr/Ecole42Paris_Solong)).
@@ -34,7 +34,7 @@ une carte invalide, et le programme doit afficher `Error` et quitter proprement 
 - elle n'est pas fermée par des murs sur les quatre côtés ;
 - il n'y a pas exactement un `P`, exactement un `E` et au moins un `C` ;
 - elle contient un autre caractère ;
-- **un objet ou la sortie est inatteignable.**
+- un objet ou la sortie est inatteignable.
 
 Les quatre premiers sont de simples boucles sur la grille. Le dernier demande une recherche.
 
@@ -60,7 +60,7 @@ int path_algo(t_map *m, char **map, int x, int y)
 }
 ```
 
-Comme le remplissage écrit dans la grille, il tourne sur une **copie** de la carte. Ma version lance
+Comme le remplissage écrit dans la grille, il tourne sur une copie de la carte. Ma version lance
 une recherche par cible (chaque objet plus la sortie), à chaque fois sur une copie neuve. C'est
 correct mais coûteux. Un seul remplissage depuis `P`, suivi d'une vérification qu'aucun `C` n'est
 resté non visité et qu'une case visitée touche `E`, fait le même travail en une passe. C'est ce que

@@ -4,7 +4,7 @@ description = "Ten modules from classes to the STL: the orthodox canonical form,
 tags = ["42", "cpp"]
 +++
 
-After a year of C, 42 switches to C++ with ten short modules, **CPP 00 to 09**. They're all in C++98
+After a year of C, 42 switches to C++ with ten short modules, CPP 00 to 09. They're all in C++98
 with `-Wall -Wextra -Werror -std=c++98`: no `auto`, no smart pointers, no move semantics. That sounds
 like a handicap, but it forces you to understand what modern C++ automates
 ([source](https://github.com/PfClaKr/Ecole42Paris_CppModule)).
@@ -28,7 +28,7 @@ Here are the parts that stuck.
 
 From module 02 on, every class must declare four members: a default constructor, a copy constructor,
 a copy assignment operator, and a destructor. In C++98, the compiler-generated versions copy pointers
-**shallowly**, so a class that owns heap memory gets freed twice the moment it's copied. Writing all
+shallowly, so a class that owns heap memory gets freed twice the moment it's copied. Writing all
 four by hand makes you decide, every time, what copying a resource means.
 
 The assignment operator has its own trap: `a = a`. If it frees its buffer before copying from `ref`,
@@ -65,7 +65,7 @@ Module 04 is where polymorphism bites. Delete a `Dog` through an `Animal *`, and
 `virtual`, only the `Animal` part is destroyed. The `Dog`'s `Brain` leaks, silently. The rule is
 simple: if a class has any virtual function, its destructor must be virtual too.
 
-The same module asks for a **deep copy** of `Dog`, including its `Brain`, so that copying a dog doesn't
+The same module asks for a deep copy of `Dog`, including its `Brain`, so that copying a dog doesn't
 give two dogs one brain. That's the canonical form paying off.
 
 ## Four casts instead of one
@@ -77,7 +77,7 @@ C has one cast, and it does everything. C++ splits it by intent:
 - `reinterpret_cast`: "treat these bits as something else", used in module 06 to turn a pointer into
   a `uintptr_t` and back;
 - `const_cast`: removing `const`, almost always a design smell;
-- `dynamic_cast`: a **checked** downcast using runtime type information.
+- `dynamic_cast`: a checked downcast using runtime type information.
 
 Module 06 asks you to identify the real type behind a `Base *` without `typeid`. With pointers, a failed
 `dynamic_cast` returns `NULL`. With references there is no null reference, so it throws instead:
@@ -96,23 +96,23 @@ void identify(Base &p)
 The last module rewards everything before it, with three exercises that each use a different container
 (and you may not reuse one).
 
-**Bitcoin exchange** (`std::map`). Given a CSV of daily prices and an input file of `date | amount`
-lines, print each amount's value. If the date isn't in the database, use the closest **earlier** date.
+Bitcoin exchange (`std::map`). Given a CSV of daily prices and an input file of `date | amount`
+lines, print each amount's value. If the date isn't in the database, use the closest earlier date.
 A sorted map makes that one call: `lower_bound(date)` returns the first entry not before the date, so
 stepping back once gives the previous day.
 
-**RPN** (`std::stack`). Evaluate `"8 9 * 9 - 9 - 9 - 4 - 1 +"`: push numbers, and on an operator pop
+RPN (`std::stack`). Evaluate `"8 9 * 9 - 9 - 9 - 4 - 1 +"`: push numbers, and on an operator pop
 two, apply it, and push the result. The interesting part is error handling: too few operands, division
 by zero, leftover values at the end.
 
-**PmergeMe**. Sort a sequence with the **Ford-Johnson merge-insertion** algorithm, twice, once with
+PmergeMe. Sort a sequence with the Ford-Johnson merge-insertion algorithm, twice, once with
 `std::vector` and once with `std::deque`, and time both. Ford-Johnson minimizes *comparisons*, not
 time:
 
 1. Pair up the elements and compare each pair. The larger ones are the "main chain".
 2. Sort the main chain recursively.
-3. Insert the smaller elements into it with binary search, in an order given by the **Jacobsthal
-   numbers** (1, 3, 5, 11, 21, …), chosen so that each binary search runs on a range whose size is just
+3. Insert the smaller elements into it with binary search, in an order given by the Jacobsthal
+   numbers (1, 3, 5, 11, 21, …), chosen so that each binary search runs on a range whose size is just
    under a power of two, where binary search wastes no comparison.
 
 The hard part is doing this without copying everything at each level of recursion. My version uses a

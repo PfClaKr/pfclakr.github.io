@@ -4,7 +4,7 @@ description = "What happens behind `ping`: building ICMP echo requests by hand, 
 tags = ["42", "network", "c", "linux"]
 +++
 
-`ping` is the first network tool most of us learn, and **ft_ping** asks you to rewrite it in C,
+`ping` is the first network tool most of us learn, and ft_ping asks you to rewrite it in C,
 using `inetutils-2.0` as the reference for behavior and output. There is no library doing the work:
 you build the packets, send them on a raw socket, and decode whatever comes back.
 
@@ -56,7 +56,7 @@ An ICMP echo request is an 8-byte header followed by a payload:
 | sequence | 2 bytes | 0, 1, 2… |
 | payload | 56 bytes | padding |
 
-The identifier matters more than it looks. A raw ICMP socket receives **every** ICMP packet that
+The identifier matters more than it looks. A raw ICMP socket receives every ICMP packet that
 reaches the machine, including replies meant for another `ping` running at the same time. Stamping
 our PID into the request is how we recognize our own replies.
 
@@ -86,7 +86,7 @@ packet and expects `0xFFFF`.
 
 ## Reading a reply
 
-What comes back from `recvfrom` starts with the **IP header**, not ICMP. Its length is variable
+What comes back from `recvfrom` starts with the IP header, not ICMP. Its length is variable
 (`ihl` counts 32-bit words), so the ICMP header begins at `ihl * 4`:
 
 ```c
@@ -111,7 +111,7 @@ inetutils, plus our original echo header, which the router quotes back inside it
 ## RTT statistics without storing samples
 
 The summary line ends with `min/avg/max/stddev`. Instead of keeping every round-trip time in an
-array, ft_ping updates the mean and variance as it goes, using **Welford's algorithm**:
+array, ft_ping updates the mean and variance as it goes, using Welford's algorithm:
 
 ```c
 rtt->count++;

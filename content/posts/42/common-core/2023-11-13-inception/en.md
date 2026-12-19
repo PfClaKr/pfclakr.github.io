@@ -4,10 +4,10 @@ description = "nginx with TLS, WordPress on PHP-FPM, and MariaDB, each built fro
 tags = ["42", "docker", "devops"]
 +++
 
-**Inception** is 42's introduction to containers. The goal sounds ordinary, a WordPress site over
-HTTPS, but the rules make it instructive: every service must run in its **own** container, built from
+Inception is 42's introduction to containers. The goal sounds ordinary, a WordPress site over
+HTTPS, but the rules make it instructive: every service must run in its own container, built from
 your own `Dockerfile` on top of a bare Debian or Alpine image. Pulling `wordpress:latest` or
-`nginx:latest` from Docker Hub is forbidden. The project got **100/100**
+`nginx:latest` from Docker Hub is forbidden. The project got 100/100
 ([source](https://github.com/PfClaKr/Ecole42Paris_Inception)).
 
 ## The architecture
@@ -28,7 +28,7 @@ host, so the site and the database survive `docker compose down`.
 
 ## One process, in the foreground
 
-The first thing Docker teaches is that a container lives exactly as long as its **PID 1**. A
+The first thing Docker teaches is that a container lives exactly as long as its PID 1. A
 `Dockerfile` ending with `CMD service nginx start` exits immediately: the init script forks nginx into
 the background and returns, PID 1 is gone, and the container stops. Every service must run in the
 foreground:
@@ -88,7 +88,7 @@ server {
 }
 ```
 
-That's why the WordPress volume is mounted in **both** containers: nginx serves static files (images,
+That's why the WordPress volume is mounted in both containers: nginx serves static files (images,
 CSS) directly from it, and php-fpm executes the PHP files from the same path. The TLS certificate is
 self-signed with `openssl req -x509` at build time, so the browser warns, which is expected.
 
@@ -96,14 +96,14 @@ self-signed with `openssl req -x509` at build time, so the browser warns, which 
 
 Inception passed, but reading it again, a few things stand out:
 
-- **Fixed IPs.** I pinned each container to an address in `172.31.0.0/16`. Compose already gives
+- Fixed IPs. I pinned each container to an address in `172.31.0.0/16`. Compose already gives
   every service a DNS name on its network, so `fastcgi_pass wordpress:9000` is simpler and doesn't
   break when the subnet changes.
-- **Secrets in `.env`.** Database and admin passwords sat in a `.env` file committed to the repository.
+- Secrets in `.env`. Database and admin passwords sat in a `.env` file committed to the repository.
   Compose `secrets:` mounts them as files under `/run/secrets/` instead, and they stay out of Git and
   out of `docker inspect`.
-- **Startup order.** Nothing makes WordPress wait for MariaDB to accept connections. A `healthcheck`
+- Startup order. Nothing makes WordPress wait for MariaDB to accept connections. A `healthcheck`
   on MariaDB plus `depends_on: condition: service_healthy` would.
-- **Non-idempotent config.** The WordPress entrypoint appends `listen = 0.0.0.0:9000` to the php-fpm
-  pool config on **every** start. It works because the last line wins, but the file grows each restart.
+- Non-idempotent config. The WordPress entrypoint appends `listen = 0.0.0.0:9000` to the php-fpm
+  pool config on every start. It works because the last line wins, but the file grows each restart.
   This belongs in the image, at build time.

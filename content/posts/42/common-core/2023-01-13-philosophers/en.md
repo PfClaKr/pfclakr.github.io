@@ -4,7 +4,7 @@ description = "The dining philosophers problem with pthreads: one mutex per fork
 tags = ["42", "c", "concurrency"]
 +++
 
-**Philosophers** is 42's take on Dijkstra's dining philosophers. *N* philosophers sit around a table
+Philosophers is 42's take on Dijkstra's dining philosophers. *N* philosophers sit around a table
 with one fork between each pair. To eat, a philosopher needs both forks next to them. They eat, sleep,
 think, and repeat. If one goes `time_to_die` milliseconds without starting a meal, they die and the
 simulation stops ([source](https://github.com/PfClaKr/Ecole42Paris_Philosophers)).
@@ -38,7 +38,7 @@ Eating means locking both mutexes, recording the meal time, waiting `time_to_eat
 If every philosopher grabs their right fork at the same moment, everyone holds one fork and waits
 forever for the other. That's the classic deadlock, and it happens immediately with a naive version.
 
-My fix is to **stagger the start**: even-numbered philosophers wait `time_to_eat` before their first
+My fix is to stagger the start: even-numbered philosophers wait `time_to_eat` before their first
 meal, so the odd ones get both forks first and the table settles into an alternating rhythm.
 
 ```c
@@ -46,7 +46,7 @@ if (philo->n % 2 == 0 && philo->info->num_philo != 1)
     usleep(1000 * philo->info->time_to_eat);
 ```
 
-The more robust textbook fix is **lock ordering**: always take the lower-numbered fork first. Then
+The more robust textbook fix is lock ordering: always take the lower-numbered fork first. Then
 the last philosopher reaches for the same fork as the first one, a cycle of waiting can't form, and
 deadlock is impossible no matter how the threads are scheduled. Staggering works in practice;
 ordering is a proof.

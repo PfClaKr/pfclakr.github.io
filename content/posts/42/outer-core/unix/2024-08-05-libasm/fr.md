@@ -4,7 +4,7 @@ description = "strlen, strcpy, strcmp, strdup, read et write en NASM : la conven
 tags = ["42", "assembly", "low-level"]
 +++
 
-**libasm** renvoie aux toutes premières fonctions de libft, `strlen`, `strcpy`, `strcmp`, `strdup`,
+libasm renvoie aux toutes premières fonctions de libft, `strlen`, `strcpy`, `strcmp`, `strdup`,
 plus `read` et `write`, et demande de les écrire en assembleur 64 bits (syntaxe Intel, NASM). Elles
 doivent être appelables depuis le C comme les vraies, ce qui veut dire respecter la convention d'appel
 à la lettre ([source](https://github.com/PfClaKr/libasm-x86_64)).
@@ -36,7 +36,7 @@ ft_strlen:
         ret
 ```
 
-`strcmp` a un point subtil : le résultat doit venir des octets comparés comme **non signés**. `movzx`
+`strcmp` a un point subtil : le résultat doit venir des octets comparés comme non signés. `movzx`
 étend chaque octet avec des zéros dans un registre 64 bits avant la soustraction, donc `'\x80'` est plus
 grand que `'a'`, comme l'exige la page de manuel.
 
@@ -70,11 +70,11 @@ ft_write:
 
 Deux détails dans ces quelques lignes :
 
-- **`wrt ..plt`.** Les chaînes de compilation modernes produisent par défaut des exécutables
+- `wrt ..plt`. Les chaînes de compilation modernes produisent par défaut des exécutables
   indépendants de la position. Un appel direct à un symbole de la libc ne peut pas être résolu à
   l'édition de liens, donc l'appel passe par la Procedure Linkage Table, que l'éditeur de liens
   dynamique remplit au chargement.
-- **L'alignement de la pile.** L'ABI exige que `rsp` soit aligné sur 16 octets à chaque `call`. À
+- L'alignement de la pile. L'ABI exige que `rsp` soit aligné sur 16 octets à chaque `call`. À
   l'entrée de notre fonction, il est décalé de 8, parce que `call` a empilé l'adresse de retour. Le
   `push rax` corrige l'alignement *et* protège la valeur pendant l'appel, puisque `rax` n'est pas
   préservé. L'oublier marche la plupart du temps, puis plante dans la libc sur un `movaps`.
@@ -101,7 +101,7 @@ ft_strdup:
 ## Le bug du chemin d'erreur
 
 En le relisant pour cet article, j'ai trouvé un bug que les tests n'ont jamais déclenché. Si `malloc`
-échoue, le code saute à `.error` **sans dépiler** le `rdi` empilé. Le chemin d'erreur empile et dépile
+échoue, le code saute à `.error` sans dépiler le `rdi` empilé. Le chemin d'erreur empile et dépile
 sa propre valeur, met `rax = 0`, puis exécute `ret`, qui dépile le pointeur de chaîne sauvegardé et y
 saute comme si c'était une adresse de retour. Un `NULL` de `malloc` devient un plantage au lieu d'un
 retour `NULL`.

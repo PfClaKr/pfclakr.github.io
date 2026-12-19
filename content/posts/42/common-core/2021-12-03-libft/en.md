@@ -4,7 +4,7 @@ description = "The first project of the 42 common core: re-implementing libc str
 tags = ["42", "c"]
 +++
 
-**libft** is the first project of the 42 common core. You rewrite a slice of the C standard
+libft is the first project of the 42 common core. You rewrite a slice of the C standard
 library, add a few helpers that libc lacks, and package everything as a static library,
 `libft.a`. From then on you are expected to reuse it in later projects instead of the real libc.
 Mine shows up again in `push_swap`, `so_long` and `minishell`.
@@ -22,7 +22,7 @@ groups.
 
 Most functions are a loop, but a few teach something real.
 
-**`memmove` vs `memcpy`.** Both copy `n` bytes, but `memmove` must work when the two regions
+`memmove` vs `memcpy`. Both copy `n` bytes, but `memmove` must work when the two regions
 overlap. The trick is the copy direction: if the destination comes before the source, copy forward;
 otherwise copy backward, so you never overwrite bytes you haven't read yet.
 
@@ -39,11 +39,11 @@ else
 }
 ```
 
-**`strlcpy` and `strlcat`.** They come from BSD rather than standard C. They always NUL-terminate
+`strlcpy` and `strlcat`. They come from BSD rather than standard C. They always NUL-terminate
 and return the length of the string they *tried* to create, so the caller can detect truncation
 with `if (ret >= size)`.
 
-**`split`.** It returns an array of freshly allocated strings, so any allocation can fail halfway
+`split`. It returns an array of freshly allocated strings, so any allocation can fail halfway
 through. When that happens, everything allocated so far must be freed before returning `NULL`:
 
 ```c
@@ -52,7 +52,7 @@ if (!new_s[i])
     return (ft_split_free(new_s));   // don't leak the words already copied
 ```
 
-**`calloc`.** `nmemb * size` can overflow and silently allocate a tiny buffer, so that
+`calloc`. `nmemb * size` can overflow and silently allocate a tiny buffer, so that
 multiplication deserves a check.
 
 ## Building a static library

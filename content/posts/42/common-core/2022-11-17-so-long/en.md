@@ -4,7 +4,7 @@ description = "A tile-based game in MiniLibX: parsing .ber maps, rejecting the i
 tags = ["42", "c", "graphics"]
 +++
 
-**so_long** is the first 42 project with a window. You write a small top-down game with
+so_long is the first 42 project with a window. You write a small top-down game with
 [MiniLibX](https://github.com/42Paris/minilibx-linux), 42's minimal X11/Cocoa wrapper: the player
 walks around with WASD, picks up every collectible, then reaches the exit. The move count is printed
 in the terminal ([source](https://github.com/PfClaKr/Ecole42Paris_Solong)).
@@ -34,7 +34,7 @@ makes a map invalid, and the program has to print `Error` and quit cleanly for e
 - it isn't closed by walls on all four sides;
 - there isn't exactly one `P`, exactly one `E`, and at least one `C`;
 - it contains any other character;
-- **some collectible or the exit can't be reached.**
+- some collectible or the exit can't be reached.
 
 The first four are simple loops over the grid. The last one needs a search.
 
@@ -59,7 +59,7 @@ int path_algo(t_map *m, char **map, int x, int y)
 }
 ```
 
-Because the fill writes into the grid, it runs on a **copy** of the map. My version runs one search
+Because the fill writes into the grid, it runs on a copy of the map. My version runs one search
 per target (each collectible plus the exit), each time on a fresh copy. It's correct but wasteful. A
 single fill from `P`, followed by a check that no `C` remains unvisited and that a visited tile
 touches `E`, does the same job in one pass. That's what I'd write now.

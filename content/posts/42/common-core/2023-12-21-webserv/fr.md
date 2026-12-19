@@ -4,11 +4,11 @@ description = "Un serveur web non bloquant en C++98, réalisé en binôme : une 
 tags = ["42", "cpp", "networking"]
 +++
 
-**webserv** demande d'écrire en C++98 un serveur HTTP utilisable par un vrai navigateur : fichiers
+webserv demande d'écrire en C++98 un serveur HTTP utilisable par un vrai navigateur : fichiers
 statiques, listing de répertoires, uploads, `DELETE`, redirections, pages d'erreur personnalisées, CGI
 et plusieurs serveurs virtuels depuis un seul fichier de configuration. La contrainte qui façonne tout :
-**un seul** appel de type `poll()` pour toutes les E/S, et aucune lecture ou écriture bloquante nulle
-part. On l'a réalisé en binôme et obtenu **100/100**
+un seul appel de type `poll()` pour toutes les E/S, et aucune lecture ou écriture bloquante nulle
+part. On l'a réalisé en binôme et obtenu 100/100
 ([source](https://github.com/PfClaKr/Ecole42Paris_Webserv)).
 
 ## La configuration
@@ -92,9 +92,9 @@ que `client_max_body_size` reçoit un `413 Payload Too Large`.
 ## CGI
 
 Pour un fichier `.php` dans une location CGI, le serveur lance `php-cgi` comme processus enfant. Le CGI
-est un vieux contrat simple : les métadonnées de la requête passent par des **variables
-d'environnement** (`REQUEST_METHOD`, `CONTENT_LENGTH`, `QUERY_STRING`, `SCRIPT_FILENAME`…), le corps va
-sur le **stdin** du script, et ce qu'il écrit sur **stdout** (en-têtes, ligne vide, puis corps) devient
+est un vieux contrat simple : les métadonnées de la requête passent par des variables
+d'environnement (`REQUEST_METHOD`, `CONTENT_LENGTH`, `QUERY_STRING`, `SCRIPT_FILENAME`…), le corps va
+sur le stdin du script, et ce qu'il écrit sur stdout (en-têtes, ligne vide, puis corps) devient
 la réponse.
 
 ```cpp
@@ -119,15 +119,15 @@ en attendant un enfant qui pourrait lui-même être bloqué en écrivant sa sort
 
 Le serveur a passé tous les tests d'évaluation, mais en le relisant avec plus d'expérience :
 
-- **L'état par connexion.** Le tampon et le drapeau de « requête partielle » vivent dans l'objet
+- L'état par connexion. Le tampon et le drapeau de « requête partielle » vivent dans l'objet
   `Server`, pas dans une structure par connexion. Deux clients qui uploadent de gros fichiers au même
   moment mélangeraient leurs corps. Tout ce qui concerne une requête en cours doit vivre dans une map
   indexée par descripteur.
-- **Le CGI bloque la boucle.** Le parent appelle `waitpid()` puis lit le pipe. Un script lent bloque
+- Le CGI bloque la boucle. Le parent appelle `waitpid()` puis lit le pipe. Un script lent bloque
   tous les autres clients, et un script qui affiche plus de 64 Kio bloque sur un pipe plein pendant que
   le parent attend qu'il se termine : interblocage. Le pipe devrait être enregistré dans epoll comme
   n'importe quel descripteur, avec un délai qui tue les scripts qui s'emballent.
-- **Les en-têtes en une lecture.** On suppose que les en-têtes tiennent dans le premier `recv()` de
+- Les en-têtes en une lecture. On suppose que les en-têtes tiennent dans le premier `recv()` de
   2 Kio. Un client lent, ou une requête avec beaucoup de cookies, casse cette hypothèse.
-- **Pas de délai d'inactivité.** Un client qui ouvre une connexion sans rien envoyer garde sa socket
+- Pas de délai d'inactivité. Un client qui ouvre une connexion sans rien envoyer garde sa socket
   pour toujours.

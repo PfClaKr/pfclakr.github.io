@@ -4,8 +4,8 @@ description = "Un trojan éducatif pour une VM jetable, lu du côté du défense
 tags = ["42", "security", "linux"]
 +++
 
-**ft_shield** est un projet de sécurité de 42 : construire un petit « trojan » et ne l'exécuter **que dans
-une machine virtuelle jetable**. Le but n'est d'attaquer personne. C'est de voir, de l'intérieur, les
+ft_shield est un projet de sécurité de 42 : construire un petit « trojan » et ne l'exécuter que dans
+une machine virtuelle jetable. Le but n'est d'attaquer personne. C'est de voir, de l'intérieur, les
 quelques choses que toute porte dérobée persistante doit faire, pour les reconnaître instantanément quand
 c'est vous qui défendez une machine ([source](https://github.com/PfClaKr/Ecole42Paris_ft_shield)). Le dépôt
 commence par cet avertissement, fournit un `reset.sh` pour supprimer le programme, et cet article reste du
@@ -21,17 +21,17 @@ c'est la compétence qui se transfère.
 
 En retirant les détails, une porte dérobée n'a que quatre tâches. Chacune laisse une trace.
 
-1. **Survivre à un redémarrage** (persistance) — s'enregistrer là où le système lit au démarrage.
-2. **Tourner sans surveillance** (daemonize) — se détacher de tout terminal et continuer en arrière-plan.
-3. **Attendre l'opérateur** (un canal) — en général un port réseau, protégé par un secret.
-4. **Rester installée** (résilience) — résister à un arrêt ou une suppression désinvolte.
+1. Survivre à un redémarrage (persistance) : s'enregistrer là où le système lit au démarrage.
+2. Tourner sans surveillance (daemonize) : se détacher de tout terminal et continuer en arrière-plan.
+3. Attendre l'opérateur (un canal) : en général un port réseau, protégé par un secret.
+4. Rester installée (résilience) : résister à un arrêt ou une suppression désinvolte.
 
 ft_shield fait les trois premières de la façon la plus ordinaire possible, et c'est exactement la leçon : la
 persistance moderne n'a rien d'exotique. Elle ressemble à un service normal.
 
 ## Une persistance qui a l'air légitime
 
-ft_shield s'installe comme un **service systemd** : il écrit un fichier d'unité, copie son binaire dans un
+ft_shield s'installe comme un service systemd : il écrit un fichier d'unité, copie son binaire dans un
 chemin système (`/bin/ft_shield`), et demande à systemd de l'activer. Dès lors, l'init le démarre à chaque
 boot, gratuitement, sans ruse. Il détecte aussi s'il a été lancé par l'init (en vérifiant si son processus
 parent est `systemd`, le PID 1) pour ne s'installer qu'une fois.
@@ -63,13 +63,13 @@ ss -lntp                                   # quel processus possède chaque port
 lsof -p <pid>                              # ses fichiers et sockets ouverts
 ```
 
-Le processus tourne en **root**, re-parenté au PID 1, en écoute sur un port. Rien de tout ça n'est caché par
+Le processus tourne en root, re-parenté au PID 1, en écoute sur un port. Rien de tout ça n'est caché par
 le programme ; c'est juste facile à manquer si on ne regarde pas régulièrement.
 
 ## Le canal : un port en écoute derrière un secret
 
-ft_shield écoute sur le TCP **4242** et, avant de donner un shell, demande un `Keycode`. Le secret empêche un
-scanner de ports au hasard de tomber dessus, mais il ne cache en rien le **port ouvert lui-même**. C'est
+ft_shield écoute sur le TCP 4242 et, avant de donner un shell, demande un `Keycode`. Le secret empêche un
+scanner de ports au hasard de tomber dessus, mais il ne cache en rien le port ouvert lui-même. C'est
 l'angle de détection : pas besoin du mot de passe pour remarquer la porte.
 
 ```bash
@@ -102,11 +102,11 @@ l'attention : l'attaquant n'a besoin que d'un endroit, le défenseur doit tous l
 
 Ce que ft_shield enseigne vraiment, c'est une courte liste d'endroits à balayer sur un hôte Linux suspect :
 
-- **Persistance au boot :** les unités systemd (`/etc/systemd/system`, `/lib/systemd/system`, unités
-  utilisateur), plus les classiques — cron (`/etc/cron*`, `crontab -l`), `rc.local`, scripts d'init,
+- Persistance au boot : les unités systemd (`/etc/systemd/system`, `/lib/systemd/system`, unités
+  utilisateur), plus les classiques : cron (`/etc/cron*`, `crontab -l`), `rc.local`, scripts d'init,
   fichiers rc du shell, `~/.ssh/authorized_keys`.
-- **Processus :** tout ce qui tourne en root sans TTY, re-parenté au PID 1, ou dont le nom imite un vrai
+- Processus : tout ce qui tourne en root sans TTY, re-parenté au PID 1, ou dont le nom imite un vrai
   démon sans paquet derrière.
-- **Réseau :** chaque socket en écoute (`ss -lntp`) rapproché des services attendus.
-- **Fichiers :** des binaires dans des chemins système n'appartenant à aucun paquet, et des fichiers dont
+- Réseau : chaque socket en écoute (`ss -lntp`) rapproché des services attendus.
+- Fichiers : des binaires dans des chemins système n'appartenant à aucun paquet, et des fichiers dont
   les horodatages se regroupent autour d'un moment suspect.
