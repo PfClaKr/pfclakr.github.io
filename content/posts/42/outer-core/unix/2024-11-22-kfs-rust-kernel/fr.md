@@ -217,7 +217,7 @@ environ 2 Gio, et un tas **noyau** de là jusqu’à environ 3 Gio. Celui du noy
 
 Chaque allocateur est un **système buddy** avec des listes libres pour les ordres 0 à 10
 (de 4 Kio à 4 Mio). Une demande prend le plus petit bloc qui convient. Si cette liste est vide, un
-bloc plus grand est coupé en deux plusieurs fois, et chaque moitié inutilisée (son *buddy*)
+bloc plus grand est coupé en deux à plusieurs reprises, et chaque moitié inutilisée (son *buddy*)
 descend d’un ordre (version simplifiée) :
 
 ```rust
