@@ -106,6 +106,20 @@ Those records must survive for five years after each upload of safety software. 
 on the robot's disk doesn't qualify; copying the intervention log off the robot at each maintenance visit,
 alongside the deployment record, does.
 
+## Who does the conformity assessment
+
+Under the Machinery Regulation too, most machinery is assessed by the manufacturer itself (internal control). A third-party notified
+body is mandatory only for the high-risk machinery listed in Annex I, and what stands out in the new regulation is that this list now
+includes safety components and machinery whose safety functions rely on self-evolving behaviour such as machine learning.
+
+For a mobile robot this distinction follows straight from design choices. A safety function that stops for people, built from
+components with fixed behaviour such as a certified safety laser scanner and a safety PLC, stays off that list; let a trained model
+make the same decision and a notified body becomes necessary. That is why many manufacturers use cameras and models for navigation
+and efficiency, and keep the safety function on a separate path that does not learn.
+
+That structure helps cybersecurity as well. With the safety path separate from the Linux navigation computer, it is easy to show, as
+above, that the safety function survives a compromised navigation computer.
+
 ## Standards and timing
 
 The harmonised standard for these requirements is being written: prEN 50742, "Safety of machinery —

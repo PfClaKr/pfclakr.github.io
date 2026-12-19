@@ -50,6 +50,22 @@ pkg:deb/debian/openssl@3.0.15-1~deb12u1?arch=amd64&distro=debian-12
 Le fichier SBOM est aussi gardé comme artefact de release. Il a sa place dans la documentation technique CRA
 de cette version, et c'est ce qu'on remet à un client qui le demande.
 
+### Formats et contenu minimal
+
+Les formats de SBOM se sont resserrés autour de deux : SPDX de la Linux Foundation (normalisé en ISO/IEC 5962) et CycloneDX de
+l'OWASP (normalisé en ECMA-424). SPDX est parti de la conformité des licences et CycloneDX de l'analyse de sécurité, et comme chacun a
+absorbé les fonctions de l'autre, les deux sont aujourd'hui utilisables. Dependency-Track prend CycloneDX nativement, d'où son
+usage dans cet article.
+
+Plus important que le format, il y a le contenu de chaque composant, et les éléments minimaux définis par la NTIA américaine servent
+souvent de référence : fournisseur, nom du composant, version, identifiant unique, relations de dépendance, auteur du SBOM et
+horodatage. Parmi eux, c'est l'identifiant unique qui fait la qualité de la correspondance avec les vulnérabilités. Pour un paquet
+Debian, un purl comme `pkg:deb/debian/openssl@3.0.15-1~deb12u1?arch=amd64` indique à l'outil exactement de quelle compilation de
+quelle distribution il s'agit. Avec seulement un nom et une version, les outils comparent aux versions amont, ignorent les
+correctifs de sécurité rétroportés par Debian et produisent une avalanche de faux positifs. Il n'existe pas encore de spécification
+européenne détaillée du contenu d'un SBOM pour le CRA, donc des documents comme la TR-03183-2 du BSI allemand servent souvent de
+référence.
+
 ## Ce qu'en fait Dependency-Track
 
 Dependency-Track garde une version de projet par release (`robot-os` 3.4.0, 3.4.1, …) et les réanalyse toutes

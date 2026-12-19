@@ -130,6 +130,25 @@ JavaScript. Le passage à polkit 122 dans Debian 12 (bookworm) a changé plusieu
   resté dans le groupe `sudo` peut passer les actions `auth_admin` avec son propre mot de passe. Retirer sudo, c'est
   aussi nettoyer les appartenances au groupe.
 
+## Vérifier une décision soi-même
+
+Une fois une règle écrite, il faut vérifier que les décisions la suivent vraiment, et quelques outils évitent d'appeler chaque
+service à la main.
+
+```sh
+pkaction --verbose --action-id org.freedesktop.systemd1.manage-units   # valeurs par défaut et description de l'action
+pkcheck --action-id org.freedesktop.systemd1.manage-units --process $$ ; echo $?
+journalctl -u polkit -f                                               # erreurs de chargement des règles et sortie de polkit.log()
+```
+
+`pkcheck` demande à polkitd si le processus indiqué (ici le shell courant) peut obtenir l'action et répond par son code de sortie :
+0 veut dire autorisé, toute autre valeur veut dire refusé ou authentification requise. Il n'envoie pas les détails qu'un service
+ajoute (`unit`, `verb`, etc.), donc les règles qui regardent ces détails ne se vérifient qu'en passant par le vrai service.
+
+Les fichiers de règles sont du JavaScript : une erreur de syntaxe fait ignorer tout le fichier, et polkitd consigne l'erreur dans
+le journal. Après avoir changé une règle, mieux vaut prendre l'habitude de vérifier dans `journalctl -u polkit` que le fichier a été
+relu sans erreur.
+
 ## Quand il n'y a pas d'agent d'authentification
 
 Sur un résultat `auth_*`, polkitd demande à l'agent enregistré pour la session du sujet de réclamer un mot de passe.

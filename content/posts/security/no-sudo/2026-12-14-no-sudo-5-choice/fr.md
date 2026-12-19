@@ -188,6 +188,19 @@ systemctl start robot-admin@shell.service         # polkit autorise, le script r
 systemd-run --unit=robot-admin@x.service /bin/sh  # refusé : le nom a un modèle
 ```
 
+## Où vivent les fichiers de règles, et dans quel ordre
+
+polkitd lit deux répertoires, `/etc/polkit-1/rules.d` et `/usr/share/polkit-1/rules.d`, et range leurs fichiers par nom, quel que
+soit le répertoire. Un fichier présent sous le même nom aux deux endroits est pris dans `/etc`. Pour chaque requête, les règles
+s'exécutent dans cet ordre et la première qui renvoie un résultat décide : le nombre en tête du nom de fichier est donc sa priorité.
+
+Placer la règle sous `/usr/share` sur ce robot tient à cet ordre. `/usr` fait partie du slot en lecture seule, il ne change qu'avec
+une mise à jour et revient en arrière avec elle. `/etc`, au contraire, est un overlay où un fichier écrit une fois survit aux mises
+à jour, et une règle au numéro plus petit déposée dans `/etc/polkit-1/rules.d` passerait avant celle du fabricant. Seul root peut y
+écrire, ce n'est donc pas un risque direct, mais vérifier lors des inspections régulières qu'aucun fichier absent de l'image n'est apparu dans
+`/etc/polkit-1/rules.d` permet de repérer vite une exception laissée à la main. C'est le même raisonnement que garder les réglages dans `/usr` plutôt que
+`/etc` dans l'[article sur l'ANSSI](/fr/posts/security/robotics/robot-sec-9-anssi-hardening/).
+
 ## Ce qu'on a abandonné
 
 - Les arguments. Un nom d'instance est une courte chaîne, donc les tâches qui prennent une valeur (régler le fuseau

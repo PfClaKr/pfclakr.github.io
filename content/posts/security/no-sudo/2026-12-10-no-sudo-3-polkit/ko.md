@@ -124,6 +124,23 @@ Debian은 오랫동안 polkit 0.105에 머물러 있었고, 이 버전은 JavaSc
   `auth_admin`의 "관리자"가 누구인지 정하는 규칙입니다. sudo 패키지를 지워도 계정이 `sudo` 그룹에 남아 있으면 그 계정의 비밀번호로
   `auth_admin` action을 통과할 수 있기 때문에, sudo를 없앨 때는 그룹 멤버십까지 정리해야 합니다.
 
+## 판단을 직접 확인하기
+
+규칙을 만들고 나면 실제로 그 규칙대로 판단되는지 확인해야 하는데, 서비스를 하나하나 불러 보지 않아도 되는 도구들이 있습니다.
+
+```sh
+pkaction --verbose --action-id org.freedesktop.systemd1.manage-units   # action의 기본값과 설명
+pkcheck --action-id org.freedesktop.systemd1.manage-units --process $$ ; echo $?
+journalctl -u polkit -f                                               # 규칙 로딩 오류와 polkit.log() 출력
+```
+
+`pkcheck`는 지정한 프로세스(여기서는 지금 셸)가 그 action을 얻을 수 있는지 polkitd에 물어보고 종료 코드로 돌려주는데, 0이면 허용이고
+그 밖의 값은 거부나 인증이 필요한 경우입니다. 다만 `pkcheck`는 서비스가 붙여 주는 details(`unit`, `verb` 같은 것)를 같이 보내지
+않기 때문에, details를 보는 규칙까지 확인하려면 결국 실제 서비스를 통해 불러 봐야 합니다.
+
+규칙 파일은 JavaScript라서 문법 오류가 나면 그 파일 전체가 무시되고, polkitd가 journal에 오류를 남깁니다. 규칙을 바꾼 뒤에는
+`journalctl -u polkit`에서 그 파일이 오류 없이 다시 읽혔는지 한 번 확인하는 습관을 들이는 게 좋습니다.
+
 ## 인증 에이전트가 없을 때
 
 `auth_*` 결과가 나오면 polkitd는 주체의 세션에 등록된 인증 에이전트에게 비밀번호를 물어 달라고 합니다. 데스크톱에서는 비밀번호

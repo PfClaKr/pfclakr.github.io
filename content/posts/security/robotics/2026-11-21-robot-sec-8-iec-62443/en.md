@@ -113,6 +113,23 @@ even without an audit they make a good checklist for whether the process behind 
 The last one is easy to forget and cheap to do: a customer who's told "put the robots on their own VLAN, and
 only the fleet system needs to reach them" will usually do it.
 
+## How SL-T gets chosen
+
+So that the target security level is not picked by feel, 62443-3-2 defines a risk assessment procedure. In short, it goes like this.
+
+1. Define the system under consideration (SuC): what is in scope, what is outside, and which connections link the two. For a robot,
+   the robot itself and the robot management system go inside, and the customer's WMS is an external system.
+2. Initial risk assessment: assume no security controls and look at the worst outcome. This is where the size of the consequences
+   is set, such as whether the robot can hurt someone or stop the warehouse.
+3. Partition into zones and conduits: group assets with similar risk and function. The diagram above is the result of this step.
+4. Detailed risk assessment: for each zone and conduit, look at threats, vulnerabilities, impact and likelihood, and add controls
+   until the residual risk is acceptable. This is where each zone's SL-T is set.
+5. Document: write the result up as a cybersecurity requirements specification (CRS).
+
+A manufacturer does not know the customer's site, so steps 2 and 4 assume a "typical deployment", and that assumption is worth
+writing straight into the security guidelines (SG) above. A customer who deploys differently can then judge for themselves what
+changes.
+
 ## Why use it without certifying
 
 Certification schemes exist (ISASecure for 4-1 and 4-2, the IECEE scheme), and some customers will ask for

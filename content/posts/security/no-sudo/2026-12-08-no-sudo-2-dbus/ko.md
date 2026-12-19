@@ -117,4 +117,24 @@ busctl monitor org.freedesktop.login1            # 오가는 메시지 (root로)
 
 `busctl monitor`가 root를 요구하는 것도 같은 이야기입니다. 남의 메시지를 엿듣는 것 자체가 권한 있는 작업이니까요.
 
+### 메서드를 직접 불러 보기
+
+객체와 메서드라는 말이 추상적으로 느껴진다면 `busctl`로 직접 불러 보는 게 가장 빨리 감을 잡는 방법입니다. 일반 사용자로도
+읽기는 대부분 허용되어 있습니다.
+
+```sh
+busctl introspect org.freedesktop.hostname1 /org/freedesktop/hostname1      # 인터페이스, 메서드, 속성 목록
+busctl call org.freedesktop.systemd1 /org/freedesktop/systemd1 \
+  org.freedesktop.systemd1.Manager GetUnit s ssh.service
+# o "/org/freedesktop/systemd1/unit/ssh_2eservice"
+busctl get-property org.freedesktop.systemd1 /org/freedesktop/systemd1/unit/ssh_2eservice \
+  org.freedesktop.systemd1.Unit ActiveState
+# s "active"
+```
+
+`call` 뒤의 `s`는 인자의 타입 시그니처로, 문자열 하나를 넘긴다는 뜻입니다. 돌아온 `o`는 객체 경로라는 뜻이고, 유닛 이름의 `.`이
+`_2e`로 이스케이프된 것도 볼 수 있습니다. 같은 방식으로 `StartUnit`처럼 상태를 바꾸는 메서드를 일반 사용자로 부르면 이번에는
+"Interactive authentication required" 같은 오류가 돌아오는데, systemd가 이 요청을 그냥 거절한 게 아니라 polkit에 물어보고 받은
+답입니다. 그 질문이 어떻게 판단되는지가 다음 글의 주제입니다.
+
 다음 [3편](/ko/posts/security/no-sudo/no-sudo-3-polkit/)에서는 polkit을 다뤄 보겠습니다.

@@ -106,6 +106,21 @@ disclosing would create more risk than it removes, for example while most robots
 usual vehicle is a security advisory on the website, with a machine-readable version in CSAF for customers
 who process them automatically.
 
+## Who assigns CVE numbers
+
+Security advisories usually point at vulnerabilities by CVE number, and those numbers are not picked by anyone: they are issued by
+organisations called CNAs (CVE Numbering Authorities), each within its own scope. Large software vendors, Linux distributions and
+national CERTs are CNAs, and anything outside a CNA's scope goes to a parent organisation or the CNA of last resort (MITRE).
+
+A robot maker can get numbers for its own product's vulnerabilities in two ways: become a CNA for its own products, or ask an
+existing CNA. With a handful of vulnerabilities a year, asking is the realistic option, and going through a coordinator that also
+coordinates the disclosure date settles the number and the timing together.
+
+Vulnerabilities from Debian packages already have numbers from upstream or Debian, so the maker's advisory cites that CVE and adds
+"which robot versions are affected and which bundle fixes it". New numbers are needed only for code the manufacturer wrote itself,
+such as the HMI or the management software. For reference, ENISA is registered as a CNA too, and runs the European Vulnerability
+Database (EUVD) under NIS2.
+
 ## Article 14: the reporting clock
 
 Since 11 September 2026, two kinds of event have to be reported, for every product in scope, including

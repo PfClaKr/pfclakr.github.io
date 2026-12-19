@@ -60,6 +60,24 @@ qui     hôte = (en tant que) tags:      commande
 Les règles du robot étaient courtes au départ : redémarrer l'HMI, `reboot`, un script de collecte de logs,
 `rauc install`. Le problème, c'est qu'une règle courte n'est pas forcément une petite permission.
 
+## Modifier sudoers sans risque
+
+Avant les limites, voici les bases à connaître si l'on garde sudo. Une seule erreur de syntaxe dans sudoers et sudo refuse de
+s'exécuter du tout, donc une mauvaise modification sur un appareil distant peut couper d'un coup l'accès administrateur.
+
+- Modifier avec `visudo` : il vérifie la syntaxe avant d'enregistrer, et `visudo -c -f /etc/sudoers.d/maint` vérifie un seul
+  fichier. Si un script de construction d'image génère des fichiers sudoers, mettre cette vérification dans la construction est le
+  choix prudent.
+- Les noms de fichiers dans `/etc/sudoers.d` : un fichier dont le nom contient un `.` ou se termine par `~` est ignoré sans
+  avertissement. Créer `maint.conf` puis chercher longtemps pourquoi la règle ne fait rien est un classique.
+- Vérifier ses propres droits : `sudo -l` liste ce que l'utilisateur courant peut exécuter. C'est la première commande à lancer
+  après avoir changé une règle.
+- Les Defaults qui vont avec : `secure_path` fige le `PATH` des commandes lancées par sudo, `use_pty` exécute la commande sur son
+  propre pseudo-terminal pour qu'un processus resté en arrière-plan ne puisse pas écrire dans le terminal de l'utilisateur, et
+  `logfile` enregistre l'utilisation de sudo dans un fichier à part.
+
+Même avec tout cela en place, certains problèmes demeurent : ce sont les quatre limites qui suivent.
+
 ## Limite 1 : les règles autorisent des exécutables et des arguments, pas des tâches
 
 Tout ce que sudoers voit, c'est un chemin et une chaîne d'arguments. Il ne sait pas ce que ce programme peut faire en

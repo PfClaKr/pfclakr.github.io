@@ -108,6 +108,22 @@ peut être retardée quand divulguer créerait plus de risque qu'elle n'en retir
 plupart des robots ne sont pas corrigés. Le support habituel est un avis de sécurité sur le site web, avec une
 version lisible par machine en CSAF pour les clients qui les traitent automatiquement.
 
+## Qui attribue les numéros CVE
+
+Les avis de sécurité désignent en général les vulnérabilités par un numéro CVE, et ces numéros ne sont pas choisis par n'importe qui :
+ils sont attribués par des organismes appelés CNA (CVE Numbering Authorities), chacun dans son périmètre. Les grands éditeurs, les
+distributions Linux et les CERT nationaux sont des CNA, et ce qui sort de leur périmètre revient à un organisme parent ou au CNA de
+dernier recours (MITRE).
+
+Un fabricant de robots peut obtenir des numéros pour les vulnérabilités de son produit de deux façons : devenir CNA pour ses propres
+produits, ou en demander à un CNA existant. Avec quelques vulnérabilités par an, demander est l'option réaliste, et passer par un
+coordinateur qui gère aussi la date de publication règle d'un coup le numéro et le calendrier.
+
+Les vulnérabilités des paquets Debian ont déjà un numéro venu de l'amont ou de Debian, donc l'avis du fabricant cite ce CVE et
+ajoute « quelles versions du robot sont touchées et quel bundle corrige ». Il ne faut de nouveaux numéros que pour le code écrit par
+le fabricant, comme l'IHM ou le logiciel de gestion. Pour mémoire, l'ENISA est elle aussi enregistrée comme CNA et exploite la base
+européenne de vulnérabilités (EUVD) prévue par NIS2.
+
 ## L'article 14 : l'horloge de notification
 
 Depuis le 11 septembre 2026, deux types d'événements doivent être notifiés, pour tous les produits du

@@ -110,6 +110,25 @@ net.ipv4.conf.all.accept_source_route = 0
 net.ipv4.conf.all.rp_filter = 1
 ```
 
+### Vérifier que c'est appliqué
+
+Un fichier de configuration présent dans l'image ne garantit pas qu'il soit appliqué, donc il vaut mieux prendre l'habitude de
+vérifier sur un robot en marche. Les commandes ci-dessous peuvent aussi aller telles quelles dans un script d'essai de version.
+
+| À vérifier | Commande | Résultat attendu |
+|---|---|---|
+| Les règles du pare-feu sont chargées | `nft list ruleset` | `policy drop` sur la chaîne input et quelques règles d'autorisation |
+| Les ports ouverts | `ss -tulpn` | Uniquement les services documentés |
+| Les valeurs sysctl | `sysctl kernel.kptr_restrict kernel.yama.ptrace_scope` | Les mêmes valeurs que dans le fichier |
+| La ligne de commande du noyau | `cat /proc/cmdline` | Les options voulues, aucune option de débogage |
+| Les options de montage | `findmnt -o TARGET,OPTIONS` | Racine en `ro`, partition de données en `nodev,nosuid,noexec` |
+| Le sandboxing des services | `systemd-analyze security` | Le score d'exposition par service, pas pire qu'à la version précédente |
+| AppArmor, s'il est utilisé | `aa-status` | Les profils chargés en mode enforce |
+
+Quand une valeur sysctl diffère du fichier, c'est en général qu'un fichier lu plus tard l'a écrasée. `systemd-sysctl` préfère
+`/etc` à `/usr/lib` pour des fichiers de même nom, et entre noms différents c'est le dernier dans l'ordre lexical qui l'emporte.
+`systemd-analyze cat-config sysctl.d` montre l'ordre dans lequel ils sont réellement lus.
+
 ## Pourquoi `/usr` et pas `/etc`
 
 Les deux fichiers ci-dessus sont sous `/usr/lib`, et c'est voulu. Sur ces robots, `/etc` est un overlay : le

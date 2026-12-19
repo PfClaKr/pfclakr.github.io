@@ -84,6 +84,24 @@ de conformité avec les autres articles de la RED. Sinon, un examen UE de type p
 nécessaire. Pour un robot qui ne relève que du (d), l'auto-évaluation est réaliste, pourvu que la question du
 mot de passe soit réglée.
 
+## Des comptes rendus d'essai à côté de l'arbre de décision
+
+Un « réussi » dans l'arbre de décision est une affirmation, et dans la documentation technique elle devient convaincante quand un
+compte rendu d'essai l'étaye. L'EN 18031-1 distingue l'évaluation conceptuelle, l'évaluation de la complétude fonctionnelle et, si
+besoin, des essais du comportement réel, et pour un robot l'essentiel tient en quelques commandes courtes.
+
+| Affirmation | Essai | À conserver |
+|---|---|---|
+| Aucun service non documenté n'est ouvert | Scanner l'interface côté Wi-Fi depuis une autre machine avec `nmap -sS -sU -p-` | Le résultat du scan comparé à la liste des services documentés |
+| Le mot de passe d'usine ne permet pas d'entrer | Essayer la valeur par défaut sur un robot réinitialisé | Le refus, ou l'écran qui impose un changement |
+| Les tentatives répétées sont freinées | Saisir plusieurs mauvais mots de passe d'affilée | Le moment où un délai ou un blocage s'applique |
+| Une mise à jour modifiée n'est pas installée | Changer un octet d'un bundle signé puis l'installer | Le message d'échec de la vérification de signature |
+| Les identifiants Wi-Fi stockés ne sont pas lisibles par un utilisateur ordinaire | Tenter de lire le fichier de configuration depuis un compte sans privilège | Le refus d'accès |
+| La fonction de sécurité tient sous charge | Tester l'arrêt pendant qu'on inonde le côté réseau | Le temps d'arrêt mesuré |
+
+Il vaut la peine d'en faire des scripts qui tournent à chaque version, ce qui fournit aussi de quoi montrer le « maintien de la
+conformité pendant la durée de vie du produit » que demande le CRA.
+
 ## Vingt-huit mois, puis le CRA
 
 Le règlement délégué (UE) 2026/339 abroge le 2022/30 à partir du 11 décembre 2027, le jour où le CRA

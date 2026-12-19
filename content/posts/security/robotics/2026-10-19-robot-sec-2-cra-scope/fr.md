@@ -108,6 +108,27 @@ prendre avant la livraison, pas après :
 - raccourcir la période de support à ce qui peut vraiment être tenu, et l'annoncer, puisque le CRA
   exige d'indiquer la fin du support au moment de l'achat.
 
+## Ce que contient la documentation technique
+
+Que l'évaluation soit faite en interne ou par un organisme notifié, elle repose sur la documentation technique rédigée par le
+fabricant. L'annexe VII en fixe la table des matières, qui se lit à peu près ainsi du point de vue d'un fabricant de robots.
+
+1. Une description générale : destination, versions logicielles qui influent sur la sécurité, informations fournies aux
+   utilisateurs (annexe II)
+2. Une description de la conception, du développement, de la production et du traitement des vulnérabilités : architecture du
+   système, SBOM, politique de divulgation des vulnérabilités, contact de signalement, distribution sécurisée des mises à jour
+3. L'évaluation des risques de cybersécurité
+4. Les éléments pris en compte pour fixer la période de support
+5. La liste des normes harmonisées ou spécifications communes appliquées et, pour ce qui n'est pas couvert par une norme, la façon
+   dont l'exigence est remplie
+6. Les rapports d'essais et de vérification
+7. Une copie de la déclaration UE de conformité
+
+Cette documentation doit rester à la disposition des autorités de surveillance du marché pendant dix ans après la mise sur le
+marché, ou pendant la période de support si elle est plus longue. Plutôt que de la rédiger d'un coup, le plus réaliste est de
+ranger sous cette table des matières les résultats des activités vues dans cette série (évaluation des risques, SBOM, traitement des
+vulnérabilités, chaîne de mise à jour) au fur et à mesure.
+
 ## Sanctions
 
 Ne pas respecter les exigences essentielles ou les obligations du fabricant peut coûter jusqu'à

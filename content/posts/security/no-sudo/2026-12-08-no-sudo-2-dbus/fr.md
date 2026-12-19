@@ -127,4 +127,25 @@ busctl monitor org.freedesktop.login1            # les messages qui passent (en 
 Que `busctl monitor` demande root relève de la même logique : écouter les messages des autres est en soi une
 opération privilégiée.
 
+### Appeler une méthode soi-même
+
+Si les objets et les méthodes restent abstraits, en appeler une avec `busctl` est le moyen le plus rapide de s'en faire une idée. La
+plupart des lectures sont permises à un utilisateur ordinaire.
+
+```sh
+busctl introspect org.freedesktop.hostname1 /org/freedesktop/hostname1      # interfaces, méthodes, propriétés
+busctl call org.freedesktop.systemd1 /org/freedesktop/systemd1 \
+  org.freedesktop.systemd1.Manager GetUnit s ssh.service
+# o "/org/freedesktop/systemd1/unit/ssh_2eservice"
+busctl get-property org.freedesktop.systemd1 /org/freedesktop/systemd1/unit/ssh_2eservice \
+  org.freedesktop.systemd1.Unit ActiveState
+# s "active"
+```
+
+Le `s` après le nom de la méthode est la signature de type des arguments : une chaîne. Le `o` renvoyé signifie un chemin d'objet,
+et on voit le `.` du nom d'unité échappé en `_2e`. Appelez de la même façon, en utilisateur ordinaire, une méthode qui change
+l'état, comme `StartUnit`, et vous obtenez cette fois une erreur du type « Interactive authentication required ». systemd n'a pas
+simplement refusé : il a demandé à polkit et transmis sa réponse. La manière dont cette question est tranchée est le sujet de
+l'article suivant.
+
 Suite : [partie 3](/fr/posts/security/no-sudo/no-sudo-3-polkit/), polkit.

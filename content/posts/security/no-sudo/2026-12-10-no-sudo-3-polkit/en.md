@@ -128,6 +128,24 @@ to polkit 122 in Debian 12 (bookworm) changed a few things.
   `sudo` group can pass `auth_admin` actions with its own password. Removing sudo means cleaning up group membership
   too.
 
+## Checking a decision yourself
+
+Once a rule is written you need to check that decisions really follow it, and some tools save you from calling each service by
+hand.
+
+```sh
+pkaction --verbose --action-id org.freedesktop.systemd1.manage-units   # the action's defaults and description
+pkcheck --action-id org.freedesktop.systemd1.manage-units --process $$ ; echo $?
+journalctl -u polkit -f                                               # rule loading errors and polkit.log() output
+```
+
+`pkcheck` asks polkitd whether the given process (here the current shell) can obtain the action and answers with its exit code: 0
+means allowed, anything else means denied or authentication required. It does not send the details a service attaches (`unit`,
+`verb` and so on), though, so rules that look at details can only be checked by going through the real service.
+
+Rule files are JavaScript, so a syntax error makes polkitd ignore the whole file and log an error to the journal. After changing a
+rule, it is a good habit to check in `journalctl -u polkit` that the file was reloaded without errors.
+
 ## When there is no authentication agent
 
 On an `auth_*` result, polkitd asks the authentication agent registered for the subject's session to prompt for a

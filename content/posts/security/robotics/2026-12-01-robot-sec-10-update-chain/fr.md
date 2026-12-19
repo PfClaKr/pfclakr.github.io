@@ -138,6 +138,28 @@ Une chaîne de démarrage vérifiée ferme la boucle, et c'est l'étape suivante
 Une fois cela en place, la chaîne est fermée dans les deux sens : le robot n'installe que des bundles signés par
 le fabricant, et ne démarre que du logiciel qui continuera à faire respecter cette règle.
 
+## Quand une clé fuit
+
+Une procédure pour le jour où une clé fuit mérite d'être fixée en même temps que la chaîne, parce que ce jour-là il reste peu de
+temps pour décider.
+
+1. Établir le périmètre : décider d'abord quelle clé a fui. La clé d'un certificat de signature, l'AC intermédiaire qui l'a émis ou
+   la racine mènent à des travaux très différents.
+2. Un certificat de signature a fui : le révoquer avec l'AC intermédiaire et livrer la CRL à jour avec le bundle suivant. Les bundles
+   signés avec un nouveau certificat de signature s'installent sans rien changer au trousseau du robot.
+3. L'AC intermédiaire a fui : la révoquer avec la racine et émettre une nouvelle intermédiaire. C'est l'un des rares jours où la
+   racine hors ligne sort, donc mieux vaut décider à l'avance comment elle sort et qui en est témoin.
+4. La racine a fui : la base même de la confiance du robot est tombée, donc un trousseau avec une nouvelle racine doit partir dans un
+   bundle encore signé sous l'ancienne. Un attaquant peut faire de même, ce qui en fait une course, et sur les robots à démarrage
+   vérifié les clés de la chaîne de démarrage changent aussi.
+5. Tracer et notifier : vérifier qu'aucun bundle signé avec cette clé n'a été produit hors du fabricant et, si besoin, suivre la
+   procédure de notification de la [partie 4](/fr/posts/security/robotics/robot-sec-4-cra-vulnerabilities/).
+
+Une réserve avec une CRL gardée sur le robot : un robot sans internet n'apprend la révocation qu'à sa mise à jour suivante. Le jour
+où une fuite est soupçonnée, une petite mise à jour ne contenant que la CRL mérite d'être envisagée. Une CRL a aussi une période de
+validité, et sur un robot en `check-crl=true` une CRL expirée laissée en place peut faire échouer la vérification, donc le rythme de
+renouvellement de la CRL se fixe avec celui des versions.
+
 ## Maillon 6 : la trace
 
 Le dernier maillon n'est pas une protection mais une mémoire. RAUC garde sur le robot l'historique d'installation

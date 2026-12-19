@@ -140,5 +140,24 @@ supérieure de l'overlay (tout ce qui a changé dans `/etc`), la partition de do
 configuration du site), et les identifiants ou certificats installés à la mise en service. Un robot qui
 revient d'un client et repart chez un autre ne doit rien emporter du réseau du premier site.
 
+## Ce qu'il faut dire aux utilisateurs
+
+Si l'annexe I fixe les exigences du produit lui-même, l'annexe II liste les informations qui doivent l'accompagner. Pour un
+ingénieur, cela ressemble à de la paperasse, mais c'est en réalité un engagement public sur des choix de conception, qui renvoie aux
+exigences ci-dessus.
+
+- Le nom et les coordonnées du fabricant, et le point de contact pour signaler des vulnérabilités
+- L'identification du produit, sa destination et les mauvais usages prévisibles qui pourraient affecter la sécurité
+- L'endroit où trouver la déclaration UE de conformité
+- Le type de support de sécurité et sa date de fin
+- Comment mettre le produit en service de façon sûre, comment les mises à jour s'installent, et comment effacer les données et
+  mettre le produit hors service de façon sûre
+- Où obtenir le SBOM, s'il est mis à disposition des utilisateurs
+
+Appliqué au robot, cela veut dire que le guide de mise en service doit contenir une étape pour changer les mots de passe partagés
+((b) et (d)), que le guide de mise à jour doit expliquer l'installation d'un bundle de sécurité ((c)), et que le guide de mise hors
+service doit décrire l'effacement de la partition de données ((m)). Annoncer la date de fin de support à l'achat renvoie directement
+au calendrier Debian de la [partie 2](/fr/posts/security/robotics/robot-sec-2-cra-scope/).
+
 Ensuite : [partie 4](/fr/posts/security/robotics/robot-sec-4-cra-vulnerabilities/), gestion des
 vulnérabilités et notification.

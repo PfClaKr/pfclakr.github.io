@@ -58,6 +58,22 @@ who     host = (as whom) tags:      command
 The robot's rules started short: restart the HMI, `reboot`, a log collection script, `rauc install`. The trouble is
 that a short rule doesn't mean a small permission.
 
+## Editing sudoers safely
+
+Before the limits, here are the basics worth knowing if you keep using sudo. A single syntax error in sudoers makes sudo refuse to
+run at all, so a bad edit on a remote device can lock you out of administrator access in one go.
+
+- Edit with `visudo`: it checks the syntax before saving, and `visudo -c -f /etc/sudoers.d/maint` checks a single file. If an
+  image build script generates sudoers files, putting that check in the build is the safe choice.
+- File names in `/etc/sudoers.d`: files whose name contains a `.` or ends in `~` are silently ignored. Creating `maint.conf` and
+  then wondering why the rule does nothing is a classic.
+- Checking your own rights: `sudo -l` lists what the current user may run. It is the first command to run after changing a rule.
+- Defaults that go with it: `secure_path` pins the `PATH` of commands run through sudo, `use_pty` runs the command on its own
+  pseudo-terminal so that leftover background processes cannot inject into the user's terminal, and `logfile` records sudo use in
+  a separate file.
+
+Even with all that in place, some problems remain, and those are the four limits below.
+
 ## Limit 1: rules allow executables and arguments, not tasks
 
 All sudoers can see is a path and an argument string. It has no idea what that program can do as root.

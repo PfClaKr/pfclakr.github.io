@@ -128,6 +128,27 @@ A verified boot chain closes that loop, and it's the next step on robots like th
 Once that's in place, the chain is closed in both directions: the robot only installs bundles the manufacturer
 signed, and only boots software that will keep enforcing that rule.
 
+## When a key leaks
+
+A procedure for the day a key leaks is worth settling while designing the chain, because on the day itself there is little time to
+decide.
+
+1. Establish the scope: first decide which key leaked. A signing certificate's key, the intermediate CA that issued it, or the root
+   each lead to very different work.
+2. A signing certificate leaked: revoke it with the intermediate CA and ship the updated CRL with the next bundle. Bundles signed with
+   a new signing certificate install without any change to the robot's keyring.
+3. The intermediate CA leaked: revoke it with the root and issue a new intermediate. This is one of the rare days the offline root
+   comes out, so decide in advance how it is brought out and who witnesses it.
+4. The root leaked: the robot's very basis of trust is gone, so a keyring with a new root has to ship in a bundle still signed under
+   the old root. An attacker can do the same, which makes it a race, and on robots with verified boot the boot chain keys change too.
+5. Record and notify: check whether any bundle signed with that key was not made by the manufacturer, and if needed follow the
+   reporting procedure from [part 4](/posts/security/robotics/robot-sec-4-cra-vulnerabilities/).
+
+One caveat with keeping the CRL on the robot is that a robot without internet does not learn of a revocation until its next update.
+On a day when a leak is suspected, a small update carrying only the CRL is worth considering. A CRL also has a validity period, and on
+a robot with `check-crl=true` an expired CRL left in place can make verification fail, so the CRL refresh cycle is worth setting
+together with the release cycle.
+
 ## Link 6: the record
 
 The last link isn't a protection but a memory. RAUC keeps the install history and slot status on the robot,

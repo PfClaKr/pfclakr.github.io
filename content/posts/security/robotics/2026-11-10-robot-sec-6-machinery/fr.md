@@ -111,6 +111,22 @@ Ces enregistrements doivent survivre cinq ans après chaque chargement de logici
 tourné au bout d'un mois sur le disque du robot ne convient pas ; copier le journal des interventions hors du
 robot à chaque visite de maintenance, avec l'enregistrement des déploiements, convient.
 
+## Qui fait l'évaluation de la conformité
+
+Avec le règlement Machines aussi, la plupart des machines sont évaluées par le fabricant lui-même (contrôle interne). Un organisme
+notifié n'est obligatoire que pour les machines à haut risque listées à l'annexe I, et ce qui frappe dans le nouveau règlement, c'est
+que cette liste inclut désormais les composants de sécurité et les machines dont les fonctions de sécurité reposent sur un
+comportement auto-évolutif, comme l'apprentissage automatique.
+
+Pour un robot mobile, cette distinction découle directement des choix de conception. Une fonction de sécurité qui arrête le robot
+devant une personne, réalisée avec des composants au comportement figé comme un scanner laser de sécurité certifié et un automate de
+sécurité, reste hors de cette liste ; confiez la même décision à un modèle entraîné et un organisme notifié devient nécessaire. C'est
+pourquoi beaucoup de fabricants utilisent caméras et modèles pour la navigation et l'efficacité, et gardent la fonction de sécurité
+sur un chemin séparé qui n'apprend pas.
+
+Cette structure aide aussi la cybersécurité. Avec un chemin de sécurité séparé de l'ordinateur de navigation sous Linux, il est facile
+de montrer, comme plus haut, que la fonction de sécurité survit à la compromission de l'ordinateur de navigation.
+
 ## Normes et calendrier
 
 La norme harmonisée pour ces exigences est en cours d'écriture : le prEN 50742, « Sécurité des machines —

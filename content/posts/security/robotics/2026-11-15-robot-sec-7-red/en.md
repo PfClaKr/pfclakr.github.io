@@ -79,6 +79,24 @@ conformity alone (module A, internal production control) and declare it in the E
 alongside the other RED articles. Otherwise, an EU-type examination by a notified body is needed. For a
 robot that only falls under (d), self-assessment is realistic, provided the password question is settled.
 
+## Test records next to the decision tree
+
+A "pass" in the decision tree is a claim, and in the technical documentation it becomes convincing when a test record backs it up.
+EN 18031-1 distinguishes conceptual assessment, functional completeness assessment and, where needed, tests of actual behaviour, and
+for a robot most of it fits in a few short commands.
+
+| Claim | Test | Record |
+|---|---|---|
+| No undocumented service is open | Scan the Wi-Fi-facing interface from another machine with `nmap -sS -sU -p-` | Scan output compared with the documented service list |
+| The factory password does not get in | Try the default on a freshly reset robot | Refusal, or a screen that forces a change |
+| Repeated login attempts are throttled | Enter wrong passwords in a row | The point where a delay or lockout starts |
+| A tampered update is not installed | Flip one byte of a signed bundle and install it | The signature verification failure |
+| Stored Wi-Fi credentials are not readable by ordinary users | Try reading the configuration file from an unprivileged account | Permission denied |
+| The safety function survives load | Test the stop function while flooding the network side | Measured stopping time |
+
+It pays to script these so they run again on every release, which also produces material showing the "conformity maintained over
+the product's lifetime" that the CRA asks for.
+
 ## Twenty-eight months, then the CRA
 
 Delegated Regulation (EU) 2026/339 repeals 2022/30 from 11 December 2027, the day the CRA applies in full,

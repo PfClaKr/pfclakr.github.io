@@ -104,6 +104,25 @@ net.ipv4.conf.all.accept_source_route = 0
 net.ipv4.conf.all.rp_filter = 1
 ```
 
+### Checking that it applied
+
+A configuration file in the image does not guarantee that it applied, so it is a good habit to check on a running robot. The
+commands below can also go straight into a release test script.
+
+| What to check | Command | Expected result |
+|---|---|---|
+| Firewall rules are loaded | `nft list ruleset` | `policy drop` on the input chain and a few allow rules |
+| Open ports | `ss -tulpn` | Only the documented services |
+| sysctl values | `sysctl kernel.kptr_restrict kernel.yama.ptrace_scope` | The same values as in the file |
+| Kernel command line | `cat /proc/cmdline` | The intended options, and no debug options |
+| Mount options | `findmnt -o TARGET,OPTIONS` | Root `ro`, the data partition `nodev,nosuid,noexec` |
+| Service sandboxing | `systemd-analyze security` | Exposure score per service, no worse than the last release |
+| AppArmor, if used | `aa-status` | Profiles loaded in enforce mode |
+
+When a sysctl value differs from the file, a file read later has usually overridden it. `systemd-sysctl` prefers `/etc` over
+`/usr/lib` for files with the same name, and across different names the later file in lexical order wins.
+`systemd-analyze cat-config sysctl.d` shows the order in which they are actually read.
+
 ## Why `/usr`, not `/etc`
 
 Both files above live under `/usr/lib`, and that's deliberate. On these robots `/etc` is an overlay: the

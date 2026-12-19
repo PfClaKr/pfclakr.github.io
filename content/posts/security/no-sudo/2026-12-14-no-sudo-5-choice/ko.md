@@ -176,6 +176,18 @@ systemctl start robot-admin@shell.service         # polkit은 통과, 스크립�
 systemd-run --unit=robot-admin@x.service /bin/sh  # 거부: 템플릿이 있는 이름
 ```
 
+## 규칙 파일을 두는 곳과 순서
+
+polkitd는 `/etc/polkit-1/rules.d`와 `/usr/share/polkit-1/rules.d` 두 디렉터리를 함께 읽고, 디렉터리와 상관없이 파일 이름 순서로 한 줄로
+세웁니다. 같은 이름의 파일이 양쪽에 있으면 `/etc` 쪽이 이기고, 요청이 들어오면 앞에서부터 규칙을 실행해서 처음으로 결과를 돌려준
+규칙의 답을 씁니다. 그래서 파일 이름 앞의 숫자가 곧 우선순위입니다.
+
+이 로봇에서 규칙을 `/usr/share` 쪽에 둔 것도 이 순서와 관계가 있습니다. `/usr`는 읽기 전용 슬롯의 일부라서 업데이트로만 바뀌고, 롤백하면
+규칙도 같이 돌아갑니다. 반대로 `/etc`는 overlay라서 한 번 쓰인 파일이 업데이트를 넘어 살아남는데, 누군가 `/etc/polkit-1/rules.d`에 더
+작은 숫자의 규칙을 넣으면 제조사 규칙보다 먼저 실행됩니다. 그 디렉터리는 root만 쓸 수 있으니 직접적인 위험은 아니지만, 정기 점검에서
+`/etc/polkit-1/rules.d`에 이미지에 없던 파일이 생기지 않았는지 확인해 두면 누군가 손으로 남긴 예외를 빨리 찾을 수 있습니다.
+[ANSSI 글](/ko/posts/security/robotics/robot-sec-9-anssi-hardening/)에서 설정을 `/etc`가 아니라 `/usr`에 둔 것과 같은 이유입니다.
+
 ## 잃은 것
 
 - 인자: 인스턴스 이름은 짧은 문자열 하나라서, 시간대 설정처럼 값을 넘겨야 하는 작업은 미리 정한 변형으로 만들거나, 정해진 위치에

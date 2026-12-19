@@ -100,6 +100,25 @@ net.ipv4.conf.all.accept_source_route = 0
 net.ipv4.conf.all.rp_filter = 1
 ```
 
+### 적용됐는지 확인하기
+
+설정 파일이 이미지에 들어 있다고 해서 실제로 적용됐다는 보장은 없어서, 돌고 있는 로봇에서 직접 확인하는 습관을 들이는 게 좋습니다.
+아래 명령들은 그대로 릴리스 시험 스크립트에 넣을 수도 있습니다.
+
+| 확인할 것 | 명령 | 기대하는 결과 |
+|---|---|---|
+| 방화벽 규칙이 올라와 있는지 | `nft list ruleset` | input 체인의 `policy drop`과 허용 규칙 몇 줄 |
+| 열려 있는 포트 | `ss -tulpn` | 문서에 적은 서비스만 |
+| sysctl 값 | `sysctl kernel.kptr_restrict kernel.yama.ptrace_scope` | 파일에 적은 값과 같음 |
+| 커널 커맨드 라인 | `cat /proc/cmdline` | 의도한 옵션이 들어 있고 디버그 옵션은 없음 |
+| 마운트 옵션 | `findmnt -o TARGET,OPTIONS` | 루트는 `ro`, 데이터 파티션은 `nodev,nosuid,noexec` |
+| 서비스 샌드박스 | `systemd-analyze security` | 서비스별 노출 점수, 지난 릴리스보다 나빠지지 않음 |
+| AppArmor를 쓴다면 | `aa-status` | 프로필이 enforce 모드로 올라와 있음 |
+
+sysctl 값이 파일과 다르게 나온다면 더 나중에 읽힌 파일이 덮어쓴 경우가 많은데, `systemd-sysctl`은 같은 이름의 파일이면 `/etc`를
+`/usr/lib`보다 우선하고, 이름이 다르면 사전 순으로 나중 파일의 값이 이깁니다. `systemd-analyze cat-config sysctl.d`로 실제로 읽히는
+순서를 볼 수 있습니다.
+
 ## 왜 `/etc`가 아니라 `/usr`인가
 
 위의 두 파일은 `/usr/lib` 아래에 있는데, 일부러 그렇게 했습니다. 이 로봇들에서 `/etc`는 슬롯의 읽기 전용 `/etc` 위에 영구적인 쓰기

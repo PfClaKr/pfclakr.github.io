@@ -135,6 +135,27 @@ In practice, those two are the ones on my desk: the CRA because its dates are fi
 as the reference the design is measured against, even where no customer asks for it formally. The Machinery Regulation and the RED delegated act are handled
 with the CE marking, and NIS2 arrives as questions from customers.
 
+## Vocabulary: regulation, directive, delegated act, harmonised standard
+
+On a first read, EU texts that are all "law" carry different names, which is confusing. The terms that keep coming back in this
+series differ like this.
+
+| Term | Meaning | Example in this series |
+|---|---|---|
+| Regulation | Applies directly and identically in every member state | CRA, Machinery Regulation |
+| Directive | Sets goals that each member state must transpose into national law | NIS2, the Radio Equipment Directive (RED) |
+| Delegated regulation | Detailed rules the Commission adopts within powers delegated by a parent act | RED delegated regulation 2022/30 |
+| Harmonised standard | A standard written by a European standards body at the Commission's request and cited in the Official Journal | The EN 18031 series |
+
+In practice the last row matters most. The law asks for outcomes, such as "secure by default configuration", without saying how,
+and following a harmonised standard cited in the Official Journal gives a presumption of conformity for the requirements it covers.
+Without a harmonised standard, or when following only part of it, the manufacturer has to explain how the requirement is met some
+other way, and the technical documentation grows accordingly.
+
+Once the assessment is done, the manufacturer lists the laws and standards applied in the EU declaration of conformity (DoC), signs
+it and affixes the CE marking. One CE marking carries the declaration for several laws, so a robot's DoC lists machinery, radio and,
+from the end of 2027, the CRA side by side.
+
 ## In this series
 
 1. Which rules apply, and when (this part)

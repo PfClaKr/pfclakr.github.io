@@ -139,6 +139,27 @@ l'IEC 62443 comme référence à laquelle on mesure la conception, même quand a
 formellement. Le règlement Machines et l'acte délégué RED sont
 traités avec le marquage CE, et NIS2 arrive sous forme de questions des clients.
 
+## Vocabulaire : règlement, directive, acte délégué, norme harmonisée
+
+À la première lecture, des textes européens qui sont tous « la loi » portent des noms différents, ce qui prête à confusion. Les termes
+qui reviennent dans cette série se distinguent ainsi.
+
+| Terme | Sens | Exemple dans cette série |
+|---|---|---|
+| Règlement | S'applique directement et à l'identique dans tous les États membres | CRA, règlement Machines |
+| Directive | Fixe des objectifs que chaque État membre doit transposer dans son droit | NIS2, la directive équipements radio (RED) |
+| Règlement délégué | Règles détaillées adoptées par la Commission dans les limites fixées par un acte de base | Règlement délégué RED 2022/30 |
+| Norme harmonisée | Norme rédigée par un organisme européen de normalisation à la demande de la Commission et citée au Journal officiel | La série EN 18031 |
+
+En pratique, c'est la dernière ligne qui compte le plus. La loi exige des résultats, comme « une configuration sécurisée par défaut »,
+sans dire comment, et suivre une norme harmonisée citée au Journal officiel donne une présomption de conformité pour les exigences
+qu'elle couvre. Sans norme harmonisée, ou en ne la suivant qu'en partie, le fabricant doit expliquer comment l'exigence est remplie
+autrement, et la documentation technique s'allonge d'autant.
+
+Une fois l'évaluation faite, le fabricant indique les textes et normes appliqués dans la déclaration UE de conformité (DoC), la signe
+et appose le marquage CE. Un seul marquage CE porte la déclaration pour plusieurs textes, donc la DoC d'un robot cite côte à côte les
+machines, la radio et, à partir de fin 2027, le CRA.
+
 ## Dans cette série
 
 1. Quelles règles s'appliquent, et quand (cette partie)

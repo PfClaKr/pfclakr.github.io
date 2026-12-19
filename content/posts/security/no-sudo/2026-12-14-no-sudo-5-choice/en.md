@@ -185,6 +185,19 @@ systemctl start robot-admin@shell.service         # polkit allows, the script re
 systemd-run --unit=robot-admin@x.service /bin/sh  # denied: the name has a template
 ```
 
+## Where rule files live, and their order
+
+polkitd reads two directories, `/etc/polkit-1/rules.d` and `/usr/share/polkit-1/rules.d`, and lines their files up by file name
+regardless of directory. A file with the same name in both places is taken from `/etc`. For each request the rules run in that
+order, and the first rule that returns a result decides, so the number at the front of the file name is its priority.
+
+Putting the rule under `/usr/share` on this robot has to do with that order. `/usr` is part of the read-only slot, so it only
+changes with an update and rolls back with it. `/etc`, on the other hand, is an overlay where a file once written survives updates,
+and a rule with a smaller number dropped into `/etc/polkit-1/rules.d` would run before the vendor's. Only root can write there, so it
+is not a direct risk, but checking in routine inspections that no file has appeared in `/etc/polkit-1/rules.d` that the image did not ship quickly reveals an exception
+someone left by hand. It is the same reasoning as keeping settings in `/usr` rather than `/etc` in the
+[ANSSI post](/posts/security/robotics/robot-sec-9-anssi-hardening/).
+
 ## What we gave up
 
 - Arguments. An instance name is one short string, so tasks that take a value (setting the timezone, say) have to

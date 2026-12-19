@@ -123,4 +123,24 @@ busctl monitor org.freedesktop.login1            # messages going by (as root)
 `busctl monitor` needing root is the same story: listening in on other people's messages is itself a privileged
 operation.
 
+### Calling a method yourself
+
+If objects and methods still feel abstract, calling one with `busctl` is the fastest way to get a feel for them. Most reads are
+allowed for an ordinary user.
+
+```sh
+busctl introspect org.freedesktop.hostname1 /org/freedesktop/hostname1      # interfaces, methods, properties
+busctl call org.freedesktop.systemd1 /org/freedesktop/systemd1 \
+  org.freedesktop.systemd1.Manager GetUnit s ssh.service
+# o "/org/freedesktop/systemd1/unit/ssh_2eservice"
+busctl get-property org.freedesktop.systemd1 /org/freedesktop/systemd1/unit/ssh_2eservice \
+  org.freedesktop.systemd1.Unit ActiveState
+# s "active"
+```
+
+The `s` after the method name is the type signature of the arguments: one string. The `o` that comes back means an object path,
+and you can see the `.` in the unit name escaped as `_2e`. Call a method that changes state, such as `StartUnit`, the same way as an
+ordinary user and you get an error like "Interactive authentication required" instead. systemd did not simply refuse: it asked
+polkit and passed on the answer. How that question is decided is the subject of the next post.
+
 Next: [part 3](/posts/security/no-sudo/no-sudo-3-polkit/), polkit.

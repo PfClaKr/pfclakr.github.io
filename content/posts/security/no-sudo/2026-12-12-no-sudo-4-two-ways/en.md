@@ -136,6 +136,23 @@ calls, argument validation, error handling, all written, tested, packaged, and p
 Remember that CVE-2021-3560 from part 3 was a bug inside polkitd; nothing guarantees your own daemon won't make the
 same kind of mistake.
 
+## What to test either way
+
+Whether you pick A or B, the test that checks "only what I allowed works" has the same shape. A rule that is too broad looks fine
+in daily use, so it matters to put the cases that must be refused into the tests on purpose.
+
+| Who | Does what | Expected |
+|---|---|---|
+| Technician account | The allowed task | Success |
+| Technician account | Another task (another unit, another method) | Refused |
+| Technician account | The allowed task with odd arguments (empty, a path with `../`, a very long string) | Refused |
+| Another ordinary account | The allowed task | Refused |
+| Technician account, through a path other than SSH | The allowed task | Success or refusal, per the policy |
+
+Running this table automatically in a VM after each image build catches regressions before release: an upstream action that
+changed with a Debian update (A), or an argument check lost while editing the daemon (B). Do not only look at success versus
+refusal; also check that a refusal leaves a log entry saying who tried what.
+
 ## Comparison
 
 | | A: existing actions + rules | B: own root daemon |

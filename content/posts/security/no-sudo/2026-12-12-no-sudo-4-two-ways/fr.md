@@ -141,6 +141,23 @@ gestion du bus, appels à polkit, validation des arguments, gestion des erreurs,
 corrigé quand une vulnérabilité apparaît. Rappelons que la CVE-2021-3560 de la partie 3 était un bug dans polkitd
 lui-même ; rien ne garantit que votre propre démon ne fera pas le même genre d'erreur.
 
+## Ce qu'il faut tester dans les deux cas
+
+Qu'on choisisse A ou B, le test qui vérifie que « seul ce que j'ai autorisé fonctionne » a la même forme. Une règle trop large ne se
+remarque pas au quotidien, il est donc important de mettre exprès dans les tests les cas qui doivent être refusés.
+
+| Qui | Fait quoi | Résultat attendu |
+|---|---|---|
+| Compte technicien | La tâche autorisée | Succès |
+| Compte technicien | Une autre tâche (autre unité, autre méthode) | Refus |
+| Compte technicien | La tâche autorisée avec des arguments bizarres (vide, chemin avec `../`, chaîne très longue) | Refus |
+| Autre compte ordinaire | La tâche autorisée | Refus |
+| Compte technicien, par un autre chemin que SSH | La tâche autorisée | Succès ou refus selon la politique |
+
+Faire tourner ce tableau automatiquement dans une VM après chaque construction d'image attrape les régressions avant la version :
+une action amont modifiée par une mise à jour Debian (A), ou une vérification d'argument perdue en modifiant le démon (B). Ne
+regardez pas seulement succès contre refus : vérifiez aussi qu'un refus laisse dans les journaux qui a tenté quoi.
+
 ## Comparaison
 
 | | A : actions existantes + règles | B : démon root maison |
