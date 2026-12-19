@@ -41,9 +41,9 @@ The three harmonised standards, EN 18031-1, -2 and -3, follow (d), (e) and (f). 
 Official Journal in January 2025 by Implementing Decision (EU) 2025/138, with restrictions. They all share
 the same method, which is closer to a structured argument than a checklist:
 
-1. **List the assets.** Security assets are what protects the device: credentials, keys, the firmware itself.
+1. List the assets. Security assets are what protects the device: credentials, keys, the firmware itself.
    Network assets are what the device can do to the network: its interfaces and the functions they expose.
-2. **Go through the mechanisms.** The standard defines a set of security mechanisms, each with requirements:
+2. Go through the mechanisms. The standard defines a set of security mechanisms, each with requirements:
 
 | Mechanism | What it covers | On this robot |
 |---|---|---|
@@ -57,7 +57,7 @@ the same method, which is closer to a structured argument than a checklist:
 | CCK, CRY | Confidential keys, best-practice cryptography | No home-made crypto, keys unique per device |
 | GEC | General capabilities: up-to-date software, documented interfaces, no unnecessary services | The SBOM process of [part 5](/posts/security/robotics/robot-sec-5-sbom-cve/), the listening sockets of [part 3](/posts/security/robotics/robot-sec-3-cra-requirements/) |
 
-3. **Walk the decision trees.** For each requirement, a tree of questions leads to one of three outcomes:
+3. Walk the decision trees. For each requirement, a tree of questions leads to one of three outcomes:
    *not applicable* (with the reason), *pass*, or *fail*. The record of those walks, per asset and per
    mechanism, is the core of the technical documentation.
 
@@ -78,6 +78,24 @@ If EN 18031-1 is applied in full and none of its restrictions is triggered, the 
 conformity alone (module A, internal production control) and declare it in the EU declaration of conformity
 alongside the other RED articles. Otherwise, an EU-type examination by a notified body is needed. For a
 robot that only falls under (d), self-assessment is realistic, provided the password question is settled.
+
+## Test records next to the decision tree
+
+A "pass" in the decision tree is a claim, and in the technical documentation it becomes convincing when a test record backs it up.
+EN 18031-1 distinguishes conceptual assessment, functional completeness assessment and, where needed, tests of actual behaviour, and
+for a robot most of it fits in a few short commands.
+
+| Claim | Test | Record |
+|---|---|---|
+| No undocumented service is open | Scan the Wi-Fi-facing interface from another machine with `nmap -sS -sU -p-` | Scan output compared with the documented service list |
+| The factory password does not get in | Try the default on a freshly reset robot | Refusal, or a screen that forces a change |
+| Repeated login attempts are throttled | Enter wrong passwords in a row | The point where a delay or lockout starts |
+| A tampered update is not installed | Flip one byte of a signed bundle and install it | The signature verification failure |
+| Stored Wi-Fi credentials are not readable by ordinary users | Try reading the configuration file from an unprivileged account | Permission denied |
+| The safety function survives load | Test the stop function while flooding the network side | Measured stopping time |
+
+It pays to script these so they run again on every release, which also produces material showing the "conformity maintained over
+the product's lifetime" that the CRA asks for.
 
 ## Twenty-eight months, then the CRA
 

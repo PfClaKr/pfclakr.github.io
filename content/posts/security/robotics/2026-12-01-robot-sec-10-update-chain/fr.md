@@ -40,12 +40,12 @@ définition du pipeline sur une branche protégée, ou un runner compromis, peut
 
 Les améliorations, à peu près par ordre d'effort :
 
-- **des clés séparées pour le développement et la release.** Les bundles de développement sont signés avec une
+- des clés séparées pour le développement et la release. Les bundles de développement sont signés avec une
   clé dont le certificat n'est jamais dans le trousseau d'un robot de production, si bien qu'une clé de
   développeur divulguée ne peut pas toucher le terrain ;
-- **une étape de signature dédiée** sur un runner qui ne fait rien d'autre, pour que la clé ne soit pas exposée à
+- une étape de signature dédiée sur un runner qui ne fait rien d'autre, pour que la clé ne soit pas exposée à
   tous les jobs du pipeline ;
-- **une clé qu'on ne peut pas copier** : RAUC sait signer via PKCS#11, donc la clé privée peut vivre dans un HSM
+- une clé qu'on ne peut pas copier : RAUC sait signer via PKCS#11, donc la clé privée peut vivre dans un HSM
   ou un jeton matériel, et signer devient une opération plutôt qu'un fichier.
 
 ## Maillon 2 : une PKI plutôt qu'un certificat
@@ -53,11 +53,11 @@ Les améliorations, à peu près par ordre d'effort :
 Si les robots font confiance exactement au certificat qui signe les bundles, le remplacer oblige d'abord à mettre
 à jour le trousseau de chaque robot, ce qui est en soi une mise à jour. Une petite PKI évite le piège :
 
-- le trousseau des robots contient un certificat d'**AC racine**, gardée hors ligne ;
-- les bundles sont signés avec un **certificat de signature** émis par une AC intermédiaire, à durée de vie
+- le trousseau des robots contient un certificat d'AC racine, gardée hors ligne ;
+- les bundles sont signés avec un certificat de signature émis par une AC intermédiaire, à durée de vie
   limitée ;
 - la rotation du certificat de signature devient alors invisible pour les robots, et un certificat compromis peut
-  être **révoqué** : RAUC sait vérifier une liste de révocation gardée avec le trousseau.
+  être révoqué : RAUC sait vérifier une liste de révocation gardée avec le trousseau.
 
 La configuration RAUC du robot reste courte :
 
@@ -124,19 +124,41 @@ le binaire `rauc` ou le chargeur de démarrage, et chaque mise à jour suivante 
 
 Une chaîne de démarrage vérifiée ferme la boucle, et c'est l'étape suivante sur des robots comme celui-ci :
 
-- **UEFI Secure Boot avec les clés du fabricant** (ses propres PK, KEK et db enrôlées dans le micrologiciel),
+- UEFI Secure Boot avec les clés du fabricant (ses propres PK, KEK et db enrôlées dans le micrologiciel),
   pour que le micrologiciel ne lance qu'un chargeur signé par le fabricant ;
-- **un GRUB signé qui vérifie ce qu'il charge**. Sa configuration doit être intégrée à l'image signée plutôt que
+- un GRUB signé qui vérifie ce qu'il charge. Sa configuration doit être intégrée à l'image signée plutôt que
   lue sur l'ESP, puisque l'ESP n'est pas signée. La sélection de partition et le compteur de démarrages de
   `grubenv` peuvent rester inscriptibles : le pire qu'ils puissent faire est de choisir entre deux partitions
   signées ;
-- **un noyau signé** dont la ligne de commande porte le **hachage racine dm-verity** de sa partition, pour que le
+- un noyau signé dont la ligne de commande porte le hachage racine dm-verity de sa partition, pour que le
   système de fichiers racine, trousseau compris, soit vérifié bloc par bloc à la lecture ;
-- éventuellement, le **TPM** pour sceller la clé de la partition de données à cet état mesuré, pour qu'un disque
+- éventuellement, le TPM pour sceller la clé de la partition de données à cet état mesuré, pour qu'un disque
   sorti du robot soit illisible.
 
 Une fois cela en place, la chaîne est fermée dans les deux sens : le robot n'installe que des bundles signés par
 le fabricant, et ne démarre que du logiciel qui continuera à faire respecter cette règle.
+
+## Quand une clé fuit
+
+Une procédure pour le jour où une clé fuit mérite d'être fixée en même temps que la chaîne, parce que ce jour-là il reste peu de
+temps pour décider.
+
+1. Établir le périmètre : décider d'abord quelle clé a fui. La clé d'un certificat de signature, l'AC intermédiaire qui l'a émis ou
+   la racine mènent à des travaux très différents.
+2. Un certificat de signature a fui : le révoquer avec l'AC intermédiaire et livrer la CRL à jour avec le bundle suivant. Les bundles
+   signés avec un nouveau certificat de signature s'installent sans rien changer au trousseau du robot.
+3. L'AC intermédiaire a fui : la révoquer avec la racine et émettre une nouvelle intermédiaire. C'est l'un des rares jours où la
+   racine hors ligne sort, donc mieux vaut décider à l'avance comment elle sort et qui en est témoin.
+4. La racine a fui : la base même de la confiance du robot est tombée, donc un trousseau avec une nouvelle racine doit partir dans un
+   bundle encore signé sous l'ancienne. Un attaquant peut faire de même, ce qui en fait une course, et sur les robots à démarrage
+   vérifié les clés de la chaîne de démarrage changent aussi.
+5. Tracer et notifier : vérifier qu'aucun bundle signé avec cette clé n'a été produit hors du fabricant et, si besoin, suivre la
+   procédure de notification de la [partie 4](/fr/posts/security/robotics/robot-sec-4-cra-vulnerabilities/).
+
+Une réserve avec une CRL gardée sur le robot : un robot sans internet n'apprend la révocation qu'à sa mise à jour suivante. Le jour
+où une fuite est soupçonnée, une petite mise à jour ne contenant que la CRL mérite d'être envisagée. Une CRL a aussi une période de
+validité, et sur un robot en `check-crl=true` une CRL expirée laissée en place peut faire échouer la vérification, donc le rythme de
+renouvellement de la CRL se fixe avec celui des versions.
 
 ## Maillon 6 : la trace
 

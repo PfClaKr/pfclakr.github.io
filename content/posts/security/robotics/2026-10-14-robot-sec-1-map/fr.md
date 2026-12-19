@@ -45,12 +45,12 @@ flowchart TB
   std -.-> product
 ```
 
-Les **règles produit** s'appliquent à ce qui est vendu. Le fabricant doit les respecter avant de mettre le
+Les règles produit s'appliquent à ce qui est vendu. Le fabricant doit les respecter avant de mettre le
 produit sur le marché européen, documenter comment dans le dossier technique, et le déclarer par le
 marquage CE. Un robot porte déjà un marquage CE pour la sécurité ; ces textes ajoutent la cybersécurité à
 ce que ce marquage signifie.
 
-Les **règles d'organisation** s'appliquent à une entreprise et à la façon dont elle exploite ses systèmes.
+Les règles d'organisation s'appliquent à une entreprise et à la façon dont elle exploite ses systèmes.
 NIS2 en fait partie : il dit aux hôpitaux, aux fournisseurs d'énergie, aux opérateurs de transport et de
 logistique et à beaucoup d'industriels comment gérer leur propre sécurité, fournisseurs compris. Un
 fabricant de robots rencontre NIS2 surtout indirectement, quand un client concerné écrit des exigences de
@@ -62,14 +62,14 @@ Le CRA, règlement (UE) 2024/2847, couvre tout « produit comportant des éléme
 prévu inclut une connexion de données à un appareil ou à un réseau. Un robot avec un port Ethernet ou une
 carte Wi-Fi est dedans. Il demande trois choses au fabricant :
 
-- **La sécurité dès la conception** : les exigences essentielles de son annexe I, comme l'absence de
+- La sécurité dès la conception : les exigences essentielles de son annexe I, comme l'absence de
   vulnérabilité exploitable connue à la mise sur le marché, une configuration sûre par défaut, une surface
   d'attaque réduite, la protection des données et la capacité à recevoir des mises à jour de sécurité.
-- **La gestion des vulnérabilités pendant toute la période de support**, d'au moins cinq ans sauf si le
+- La gestion des vulnérabilités pendant toute la période de support, d'au moins cinq ans sauf si le
   produit est censé servir moins longtemps : un moyen de recevoir les signalements, une nomenclature
   logicielle (SBOM), des mises à jour de sécurité sans délai et, quand c'est possible, séparées des mises à
   jour fonctionnelles.
-- **La notification** : depuis le 11 septembre 2026, une vulnérabilité activement exploitée ou un incident
+- La notification : depuis le 11 septembre 2026, une vulnérabilité activement exploitée ou un incident
   grave doit être notifié via la plateforme unique de l'ENISA, avec une alerte précoce sous 24 heures.
 
 La plupart des produits, robot mobile compris, sont dans la catégorie par défaut et peuvent être évalués
@@ -87,11 +87,11 @@ directrices de la Commission et les normes existantes.
 machines, robots mobiles compris. Pour la première fois, les règles de sécurité parlent de cybersécurité, à
 deux endroits de l'annexe III :
 
-- **1.1.9, protection contre la corruption** : connecter un appareil, localement ou à distance, ne doit pas
+- 1.1.9, protection contre la corruption : connecter un appareil, localement ou à distance, ne doit pas
   créer de situation dangereuse, et le matériel et le logiciel qui comptent pour la sécurité doivent être
   protégés contre une corruption accidentelle ou intentionnelle, avec des traces des interventions
   légitimes ou non.
-- **1.2.1, sécurité et fiabilité des systèmes de commande** : entre autres, les systèmes de commande
+- 1.2.1, sécurité et fiabilité des systèmes de commande : entre autres, les systèmes de commande
   doivent résister aux tentatives malveillantes menant à une situation dangereuse, et garder un journal des
   interventions et des modifications du logiciel lié à la sécurité.
 
@@ -138,6 +138,27 @@ En pratique, ce sont ces deux-là qui sont sur mon bureau : le CRA parce que ses
 l'IEC 62443 comme référence à laquelle on mesure la conception, même quand aucun client ne la demande
 formellement. Le règlement Machines et l'acte délégué RED sont
 traités avec le marquage CE, et NIS2 arrive sous forme de questions des clients.
+
+## Vocabulaire : règlement, directive, acte délégué, norme harmonisée
+
+À la première lecture, des textes européens qui sont tous « la loi » portent des noms différents, ce qui prête à confusion. Les termes
+qui reviennent dans cette série se distinguent ainsi.
+
+| Terme | Sens | Exemple dans cette série |
+|---|---|---|
+| Règlement | S'applique directement et à l'identique dans tous les États membres | CRA, règlement Machines |
+| Directive | Fixe des objectifs que chaque État membre doit transposer dans son droit | NIS2, la directive équipements radio (RED) |
+| Règlement délégué | Règles détaillées adoptées par la Commission dans les limites fixées par un acte de base | Règlement délégué RED 2022/30 |
+| Norme harmonisée | Norme rédigée par un organisme européen de normalisation à la demande de la Commission et citée au Journal officiel | La série EN 18031 |
+
+En pratique, c'est la dernière ligne qui compte le plus. La loi exige des résultats, comme « une configuration sécurisée par défaut »,
+sans dire comment, et suivre une norme harmonisée citée au Journal officiel donne une présomption de conformité pour les exigences
+qu'elle couvre. Sans norme harmonisée, ou en ne la suivant qu'en partie, le fabricant doit expliquer comment l'exigence est remplie
+autrement, et la documentation technique s'allonge d'autant.
+
+Une fois l'évaluation faite, le fabricant indique les textes et normes appliqués dans la déclaration UE de conformité (DoC), la signe
+et appose le marquage CE. Un seul marquage CE porte la déclaration pour plusieurs textes, donc la DoC d'un robot cite côte à côte les
+machines, la radio et, à partir de fin 2027, le CRA.
 
 ## Dans cette série
 

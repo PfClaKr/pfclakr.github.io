@@ -35,20 +35,20 @@ qu'un auditeur voudra voir.
 Plusieurs recommandations du guide trouvent leur réponse dans l'architecture du système plutôt que dans sa
 configuration, une bonne raison de construire les robots ainsi :
 
-- **Une racine en lecture seule.** Le système de fichiers racine est une partition d'une paire A/B, montée en
+- Une racine en lecture seule. Le système de fichiers racine est une partition d'une paire A/B, montée en
   lecture seule, remplacée en entier par les mises à jour. Exécutables et bibliothèques ne peuvent pas être
   modifiés sur place, et un mauvais changement repart avec la partition.
-- **Une installation minimale.** L'image est construite à partir d'une liste de paquets, pas enrichie à la main
+- Une installation minimale. L'image est construite à partir d'une liste de paquets, pas enrichie à la main
   sur un système en marche, donc retirer un paquet est un changement de recette qui apparaît dans le SBOM
   ([partie 5](/fr/posts/security/robotics/robot-sec-5-sbom-cve/)).
-- **Des données séparées.** Journaux, cartes et configuration du site vivent sur leur propre partition, qui peut
+- Des données séparées. Journaux, cartes et configuration du site vivent sur leur propre partition, qui peut
   être montée en `nodev,nosuid,noexec` puisque rien n'y doit jamais s'exécuter.
 
 ## Ce qui est en place : pare-feu, sandboxing, sysctl
 
 Trois couches de configuration sont déjà dans l'image.
 
-**Un pare-feu à refus par défaut.** `nftables` rejette le trafic entrant sauf ce qui est explicitement autorisé.
+Un pare-feu à refus par défaut. `nftables` rejette le trafic entrant sauf ce qui est explicitement autorisé.
 L'IHM n'écoutant qu'en local et les techniciens arrivant par le chemin de maintenance, la chaîne d'entrée reste
 très courte :
 
@@ -64,7 +64,7 @@ table inet filter {
 }
 ```
 
-**Le sandboxing systemd.** Chaque service écrit par le fabricant tourne avec les restrictions qu'il supporte. Un
+Le sandboxing systemd. Chaque service écrit par le fabricant tourne avec les restrictions qu'il supporte. Un
 drop-in comme celui-ci retire l'essentiel de ce dont pourrait se servir un attaquant qui prendrait le contrôle
 du processus de l'IHM :
 
@@ -89,7 +89,7 @@ CapabilityBoundingSet=
 `systemd-analyze security hmi.service` note le résultat et liste ce qui reste ouvert, ce qui permet de resserrer
 service par service et de montrer les progrès.
 
-**Les réglages du noyau.** Le guide recommande un ensemble de valeurs `sysctl` qui réduisent ce qu'un processus
+Les réglages du noyau. Le guide recommande un ensemble de valeurs `sysctl` qui réduisent ce qu'un processus
 non privilégié peut apprendre ou faire : masquer les pointeurs et le journal du noyau, restreindre `ptrace`,
 désactiver le BPF non privilégié, protéger les liens symboliques et physiques, et refuser côté réseau les
 redirections ICMP et le routage par la source :
@@ -110,6 +110,25 @@ net.ipv4.conf.all.accept_source_route = 0
 net.ipv4.conf.all.rp_filter = 1
 ```
 
+### Vérifier que c'est appliqué
+
+Un fichier de configuration présent dans l'image ne garantit pas qu'il soit appliqué, donc il vaut mieux prendre l'habitude de
+vérifier sur un robot en marche. Les commandes ci-dessous peuvent aussi aller telles quelles dans un script d'essai de version.
+
+| À vérifier | Commande | Résultat attendu |
+|---|---|---|
+| Les règles du pare-feu sont chargées | `nft list ruleset` | `policy drop` sur la chaîne input et quelques règles d'autorisation |
+| Les ports ouverts | `ss -tulpn` | Uniquement les services documentés |
+| Les valeurs sysctl | `sysctl kernel.kptr_restrict kernel.yama.ptrace_scope` | Les mêmes valeurs que dans le fichier |
+| La ligne de commande du noyau | `cat /proc/cmdline` | Les options voulues, aucune option de débogage |
+| Les options de montage | `findmnt -o TARGET,OPTIONS` | Racine en `ro`, partition de données en `nodev,nosuid,noexec` |
+| Le sandboxing des services | `systemd-analyze security` | Le score d'exposition par service, pas pire qu'à la version précédente |
+| AppArmor, s'il est utilisé | `aa-status` | Les profils chargés en mode enforce |
+
+Quand une valeur sysctl diffère du fichier, c'est en général qu'un fichier lu plus tard l'a écrasée. `systemd-sysctl` préfère
+`/etc` à `/usr/lib` pour des fichiers de même nom, et entre noms différents c'est le dernier dans l'ordre lexical qui l'emporte.
+`systemd-analyze cat-config sysctl.d` montre l'ordre dans lequel ils sont réellement lus.
+
 ## Pourquoi `/usr` et pas `/etc`
 
 Les deux fichiers ci-dessus sont sous `/usr/lib`, et c'est voulu. Sur ces robots, `/etc` est un overlay : le
@@ -127,17 +146,17 @@ lecture seule, que seule une mise à jour peut changer, et `/etc` reste pour ce 
 
 Les recommandations des niveaux intermédiaire et renforcé montrent ce qui manque encore :
 
-- **Le contrôle d'accès obligatoire.** Debian active AppArmor par défaut ; ce qui manque, c'est un profil pour
+- Le contrôle d'accès obligatoire. Debian active AppArmor par défaut ; ce qui manque, c'est un profil pour
   chacun des services du fabricant, pour qu'un processus compromis reste confiné aux fichiers et capacités dont
   il a besoin. La démarche habituelle consiste à faire tourner un nouveau profil en mode complain sur un robot de
   test, à l'affiner à partir des journaux, puis à l'imposer.
-- **Les options de démarrage du noyau.** Le guide liste des paramètres qui durcissent le noyau à faible coût,
+- Les options de démarrage du noyau. Le guide liste des paramètres qui durcissent le noyau à faible coût,
   comme activer strictement l'IOMMU, mettre la mémoire à zéro à l'allocation et à la libération
   (`init_on_alloc=1 init_on_free=1`), désactiver la fusion des slabs et l'ancienne page `vsyscall`. Chacun demande
   une vérification sur le vrai matériel, certains coûtant en performance ou cassant de vieux pilotes.
-- **Les supports amovibles.** Un port USB sur un robot dans un entrepôt ouvert est une interface ; si rien ne
+- Les supports amovibles. Un port USB sur un robot dans un entrepôt ouvert est une interface ; si rien ne
   doit jamais y être branché hors maintenance, le stockage USB peut être refusé par défaut.
-- **Une chaîne de démarrage vérifiée.** La section matériel et démarrage du guide commence par UEFI Secure Boot
+- Une chaîne de démarrage vérifiée. La section matériel et démarrage du guide commence par UEFI Secure Boot
   et la protection du chargeur de démarrage. Sans elle, tout ce qui précède peut être défait par qui obtient root
   une fois, ou tient le disque en main. C'est le sujet de la dernière partie de cette série.
 

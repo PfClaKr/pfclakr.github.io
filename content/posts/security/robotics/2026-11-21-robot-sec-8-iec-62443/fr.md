@@ -28,8 +28,8 @@ système, et donc quelles questions reviendront.
 
 ## Le robot en zones et conduits
 
-L'IEC 62443 raisonne en **zones** (des groupes d'actifs aux mêmes exigences de sécurité) reliées par des
-**conduits** (les chemins de communication entre elles, qui portent les protections). Dessiner un robot de
+L'IEC 62443 raisonne en zones (des groupes d'actifs aux mêmes exigences de sécurité) reliées par des
+conduits (les chemins de communication entre elles, qui portent les protections). Dessiner un robot de
 cette façon est l'exercice le plus utile de toute la série, parce qu'il oblige à mettre chaque connexion sur la
 page :
 
@@ -116,6 +116,27 @@ robot tient :
 
 La dernière est facile à oublier et peu coûteuse : un client à qui l'on dit « mettez les robots sur leur propre
 VLAN, seul le système de flotte a besoin de les joindre » le fera en général.
+
+## Comment se choisit le SL-T
+
+Pour que le niveau de sécurité cible ne soit pas choisi au jugé, l'IEC 62443-3-2 définit une démarche d'appréciation du risque.
+En bref, elle se déroule ainsi.
+
+1. Définir le système considéré (SuC, System under Consideration) : ce qui est dans le périmètre, ce qui est dehors, et quelles
+   connexions relient les deux. Pour un robot, le robot lui-même et le système de gestion des robots sont dedans, le WMS du client
+   est un système externe.
+2. Appréciation initiale du risque : supposer qu'aucune mesure de sécurité n'existe et regarder la pire conséquence. C'est là que se
+   fixe l'ampleur des conséquences, par exemple si le robot peut blesser quelqu'un ou arrêter l'entrepôt.
+3. Découper en zones et conduits : regrouper les actifs de risque et de fonction semblables. Le schéma plus haut est le résultat de
+   cette étape.
+4. Appréciation détaillée du risque : pour chaque zone et chaque conduit, examiner menaces, vulnérabilités, impact et
+   vraisemblance, et ajouter des mesures jusqu'à ce que le risque résiduel soit acceptable. C'est là que se fixe le SL-T de chaque
+   zone.
+5. Documenter : consigner le résultat dans une spécification des exigences de cybersécurité (CRS).
+
+Un fabricant ne connaît pas le site du client, donc les étapes 2 et 4 supposent un « déploiement type », et il vaut la peine
+d'écrire cette hypothèse telle quelle dans le guide de sécurité (SG) vu plus haut. Un client qui déploie autrement peut alors juger
+lui-même de ce qui change.
 
 ## Pourquoi s'en servir sans certification
 

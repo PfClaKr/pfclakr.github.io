@@ -33,19 +33,19 @@ with a reason for each "doesn't apply", is most of the documentation an auditor 
 A few of the guide's recommendations are answered by the system's architecture rather than by configuration,
 which is a good reason to build robots this way:
 
-- **A read-only root.** The root filesystem is a slot of an A/B pair, mounted read-only, replaced as a whole by
+- A read-only root. The root filesystem is a slot of an A/B pair, mounted read-only, replaced as a whole by
   updates. Executables and libraries can't be modified in place, and a wrong change rolls back with the slot.
-- **Minimal installation.** The image is built from a package list, not grown by hand on a running system, so
+- Minimal installation. The image is built from a package list, not grown by hand on a running system, so
   removing a package is a change to the recipe that shows up in the SBOM
   ([part 5](/posts/security/robotics/robot-sec-5-sbom-cve/)).
-- **Separate data.** Logs, maps and site configuration live on their own partition, which can be mounted
+- Separate data. Logs, maps and site configuration live on their own partition, which can be mounted
   `nodev,nosuid,noexec` because nothing on it should ever run.
 
 ## What's in place: firewall, sandboxing, sysctl
 
 Three layers of configuration are already in the image.
 
-**A default-deny firewall.** `nftables` drops incoming traffic except what's explicitly allowed. With the HMI
+A default-deny firewall. `nftables` drops incoming traffic except what's explicitly allowed. With the HMI
 listening only locally and technicians coming in over the maintenance path, the input chain stays very short:
 
 ```text
@@ -60,7 +60,7 @@ table inet filter {
 }
 ```
 
-**systemd sandboxing.** Each service the manufacturer writes runs with the restrictions it can live with. A
+systemd sandboxing. Each service the manufacturer writes runs with the restrictions it can live with. A
 drop-in like this one removes most of what an attacker who takes over the HMI process could use:
 
 ```ini
@@ -84,7 +84,7 @@ CapabilityBoundingSet=
 `systemd-analyze security hmi.service` scores the result and lists what's still open, which makes it easy to
 tighten service by service and to show progress.
 
-**Kernel settings.** The guide recommends a set of `sysctl` values that reduce what an unprivileged process can
+Kernel settings. The guide recommends a set of `sysctl` values that reduce what an unprivileged process can
 learn or do: hiding kernel pointers and the kernel log, restricting `ptrace`, disabling unprivileged BPF,
 protecting symlinks and hard links, and refusing ICMP redirects and source routing on the network side:
 
@@ -104,6 +104,25 @@ net.ipv4.conf.all.accept_source_route = 0
 net.ipv4.conf.all.rp_filter = 1
 ```
 
+### Checking that it applied
+
+A configuration file in the image does not guarantee that it applied, so it is a good habit to check on a running robot. The
+commands below can also go straight into a release test script.
+
+| What to check | Command | Expected result |
+|---|---|---|
+| Firewall rules are loaded | `nft list ruleset` | `policy drop` on the input chain and a few allow rules |
+| Open ports | `ss -tulpn` | Only the documented services |
+| sysctl values | `sysctl kernel.kptr_restrict kernel.yama.ptrace_scope` | The same values as in the file |
+| Kernel command line | `cat /proc/cmdline` | The intended options, and no debug options |
+| Mount options | `findmnt -o TARGET,OPTIONS` | Root `ro`, the data partition `nodev,nosuid,noexec` |
+| Service sandboxing | `systemd-analyze security` | Exposure score per service, no worse than the last release |
+| AppArmor, if used | `aa-status` | Profiles loaded in enforce mode |
+
+When a sysctl value differs from the file, a file read later has usually overridden it. `systemd-sysctl` prefers `/etc` over
+`/usr/lib` for files with the same name, and across different names the later file in lexical order wins.
+`systemd-analyze cat-config sysctl.d` shows the order in which they are actually read.
+
 ## Why `/usr`, not `/etc`
 
 Both files above live under `/usr/lib`, and that's deliberate. On these robots `/etc` is an overlay: the
@@ -121,17 +140,17 @@ local to a site.
 
 The guide's recommendations at the intermediate and enhanced levels point to what's still missing:
 
-- **Mandatory access control.** Debian enables AppArmor by default; what's missing is a profile for each of
+- Mandatory access control. Debian enables AppArmor by default; what's missing is a profile for each of
   the manufacturer's own services, so that a compromised process is confined to the files and capabilities it
   needs. The usual path is to run a new profile in complain mode on a test robot, refine it from the logs, then
   enforce it.
-- **Kernel boot options.** The guide lists boot parameters that harden the kernel at little cost, such as
+- Kernel boot options. The guide lists boot parameters that harden the kernel at little cost, such as
   enabling the IOMMU strictly, zeroing memory on allocation and free (`init_on_alloc=1 init_on_free=1`),
   disabling slab merging and the legacy `vsyscall` page. Each one needs a check on the real hardware, since
   some cost performance or break old drivers.
-- **Removable media.** A USB port on a robot in a public warehouse is an interface; if nothing should ever be
+- Removable media. A USB port on a robot in a public warehouse is an interface; if nothing should ever be
   plugged into it outside maintenance, USB storage can be refused by default.
-- **A verified boot chain.** The guide's hardware and boot section starts with UEFI Secure Boot and protecting
+- A verified boot chain. The guide's hardware and boot section starts with UEFI Secure Boot and protecting
   the bootloader. Without it, everything above can be undone by whoever gets root once, or the disk in hand.
   That's the subject of the last part of this series.
 

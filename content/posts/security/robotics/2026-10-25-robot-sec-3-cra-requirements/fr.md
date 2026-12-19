@@ -54,11 +54,11 @@ et celle contre laquelle le CRA pousse le plus fort. Le problème n'est pas qu'i
 l'équipe d'un site ; c'est que la même valeur par défaut se retrouve sur chaque robot, dans chaque manuel, et
 dans la tête de chaque ancien employé et intégrateur. Sûr par défaut veut dire au minimum :
 
-- **un mot de passe différent par robot ou par site**, fixé à la mise en service plutôt que livré, la valeur
+- un mot de passe différent par robot ou par site, fixé à la mise en service plutôt que livré, la valeur
   livrée ne servant qu'à en définir une nouvelle ;
-- **une limite** sur les tentatives de connexion, et les échecs écrits dans le journal pour que le
+- une limite sur les tentatives de connexion, et les échecs écrits dans le journal pour que le
   « signalement d'accès non autorisé » de (d) ait quelque chose à signaler ;
-- et idéalement **des comptes personnels** pour les techniciens, pour qu'une action remonte à une personne,
+- et idéalement des comptes personnels pour les techniciens, pour qu'une action remonte à une personne,
   ce que le règlement Machines demandera de toute façon pour les réglages de sécurité
   ([partie 6](/fr/posts/security/robotics/robot-sec-6-machinery/)).
 
@@ -71,11 +71,11 @@ seulement là où les techniciens se connectent réellement, pas sur le Wi-Fi du
 
 Une IHM web servie localement peut vouloir dire deux choses, et la réponse tranche deux exigences d'un coup :
 
-- si elle n'existe que pour l'écran du robot, elle doit **écouter sur `127.0.0.1`** et nulle part ailleurs.
+- si elle n'existe que pour l'écran du robot, elle doit écouter sur `127.0.0.1` et nulle part ailleurs.
   Elle ne fait alors pas partie de la surface d'attaque réseau, et le chiffrement du transport ne se pose
   pas ;
 - si des opérateurs y accèdent aussi depuis une tablette ou le PC d'un superviseur par le réseau du site,
-  c'est un service réseau : il lui faut **TLS** (un certificat par robot, idéalement émis par une AC en
+  c'est un service réseau : il lui faut TLS (un certificat par robot, idéalement émis par une AC en
   laquelle le client a confiance) et l'authentification ci-dessus.
 
 Savoir dans quel cas on est prend une commande sur un robot en marche, et cela vaut la peine parce que la
@@ -139,6 +139,25 @@ Pour (m), une remise à zéro sur un système A/B avec overlay doit atteindre tr
 supérieure de l'overlay (tout ce qui a changé dans `/etc`), la partition de données (cartes, journaux,
 configuration du site), et les identifiants ou certificats installés à la mise en service. Un robot qui
 revient d'un client et repart chez un autre ne doit rien emporter du réseau du premier site.
+
+## Ce qu'il faut dire aux utilisateurs
+
+Si l'annexe I fixe les exigences du produit lui-même, l'annexe II liste les informations qui doivent l'accompagner. Pour un
+ingénieur, cela ressemble à de la paperasse, mais c'est en réalité un engagement public sur des choix de conception, qui renvoie aux
+exigences ci-dessus.
+
+- Le nom et les coordonnées du fabricant, et le point de contact pour signaler des vulnérabilités
+- L'identification du produit, sa destination et les mauvais usages prévisibles qui pourraient affecter la sécurité
+- L'endroit où trouver la déclaration UE de conformité
+- Le type de support de sécurité et sa date de fin
+- Comment mettre le produit en service de façon sûre, comment les mises à jour s'installent, et comment effacer les données et
+  mettre le produit hors service de façon sûre
+- Où obtenir le SBOM, s'il est mis à disposition des utilisateurs
+
+Appliqué au robot, cela veut dire que le guide de mise en service doit contenir une étape pour changer les mots de passe partagés
+((b) et (d)), que le guide de mise à jour doit expliquer l'installation d'un bundle de sécurité ((c)), et que le guide de mise hors
+service doit décrire l'effacement de la partition de données ((m)). Annoncer la date de fin de support à l'achat renvoie directement
+au calendrier Debian de la [partie 2](/fr/posts/security/robotics/robot-sec-2-cra-scope/).
 
 Ensuite : [partie 4](/fr/posts/security/robotics/robot-sec-4-cra-vulnerabilities/), gestion des
 vulnérabilités et notification.

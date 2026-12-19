@@ -9,12 +9,12 @@ The two ways in [part 4](/posts/security/no-sudo/no-sudo-4-two-ways/) were each 
 rules on existing actions, adds no root code; way B, a root daemon, lets you define the unit of permission. What we
 picked mixes the two.
 
-- **The decision door comes from A.** polkit opens a single action that systemd already has:
+- The decision door comes from A. polkit opens a single action that systemd already has:
   `org.freedesktop.systemd1.manage-units`.
-- **The root code sits in one place, as in B.** Not a D-Bus daemon, though: one shell script that systemd runs per
+- The root code sits in one place, as in B. Not a D-Bus daemon, though: one shell script that systemd runs per
   request.
 
-Every maintenance task becomes **starting** a template unit called `robot-admin@<task>.service`. The polkit rule only
+Every maintenance task becomes starting a template unit called `robot-admin@<task>.service`. The polkit rule only
 says "this group may start units with this name", and what actually happens is decided by the `case` statement in the
 script the unit runs.
 
@@ -31,7 +31,7 @@ flowchart LR
 
 All of them under `/usr`: part of the image recipe, changed only by updates, visible in the SBOM.
 
-**The group.** Put the `maint` user in a `robot-admin` group.
+The group. Put the `maint` user in a `robot-admin` group.
 
 ```text
 # /usr/lib/sysusers.d/robot-admin.conf
@@ -39,7 +39,7 @@ g robot-admin -
 m maint robot-admin
 ```
 
-**The template unit.** The instance name after `@` reaches the script as `%i`.
+The template unit. The instance name after `@` reaches the script as `%i`.
 
 ```ini
 # /usr/lib/systemd/system/robot-admin@.service
@@ -54,7 +54,7 @@ PrivateTmp=yes
 ProtectHome=yes
 ```
 
-**The script.** The only way in for every maintenance task done as root. Unknown tasks are refused.
+The script. The only way in for every maintenance task done as root. Unknown tasks are refused.
 
 ```sh
 #!/bin/sh
@@ -91,7 +91,7 @@ signature ([RAUC post](/posts/architecture/os/ota-update/rauc/)), so not just an
 `--no-block`: it queues the request and lets the script end. Shutdown stops this unit as well, so there's no reason for
 the script to wait for it.
 
-**The polkit rule.**
+The polkit rule.
 
 ```js
 // /usr/share/polkit-1/rules.d/60-robot-admin.rules
@@ -162,19 +162,19 @@ The new root code is one `case` statement. That's the only place to review, and 
 
 The rule is short, but every character is there for a reason.
 
-- **`^` and `$` in the regex.** Without them, names like `xrobot-admin@a.service` or `robot-admin@a.service.d` match
+- `^` and `$` in the regex. Without them, names like `xrobot-admin@a.service` or `robot-admin@a.service.d` match
   too.
-- **Instance characters `[a-z0-9-]`.** The script never has to care about unit name escaping (`\x2d` and the like).
+- Instance characters `[a-z0-9-]`. The script never has to care about unit name escaping (`\x2d` and the like).
   The same reason it uses `%i` and not `%I`: `%I` turns `-` back into `/`.
-- **Only `verb == "start"`.** No `stop`, `kill`, `set-property` or other verbs.
-- **Transient units.** A request to create a transient unit with `systemd-run` arrives as the same `manage-units`
+- Only `verb == "start"`. No `stop`, `kill`, `set-property` or other verbs.
+- Transient units. A request to create a transient unit with `systemd-run` arrives as the same `manage-units`
   action. A user must not be able to name a transient unit `robot-admin@x.service` and run their own command as root.
   systemd 252 in Debian 12 attaches no `unit` detail to that request, so the regex tests `"undefined"` and doesn't
   match. From systemd 257 (Debian 13), transient units also carry `unit` and `verb = "start"` and could match the rule,
   but systemd stops them earlier: it won't create a transient unit under a name that already has a unit file, and for
   `robot-admin@x.service` that file is the template `robot-admin@.service`. The template is effectively part of the
   rule, so this path stays in the tests.
-- **The permission stops at starting.** Even after the rule, an unknown task name is refused by the script with
+- The permission stops at starting. Even after the rule, an unknown task name is refused by the script with
   `exit 2`. The decision has two layers.
 
 ```sh
@@ -185,14 +185,27 @@ systemctl start robot-admin@shell.service         # polkit allows, the script re
 systemd-run --unit=robot-admin@x.service /bin/sh  # denied: the name has a template
 ```
 
+## Where rule files live, and their order
+
+polkitd reads two directories, `/etc/polkit-1/rules.d` and `/usr/share/polkit-1/rules.d`, and lines their files up by file name
+regardless of directory. A file with the same name in both places is taken from `/etc`. For each request the rules run in that
+order, and the first rule that returns a result decides, so the number at the front of the file name is its priority.
+
+Putting the rule under `/usr/share` on this robot has to do with that order. `/usr` is part of the read-only slot, so it only
+changes with an update and rolls back with it. `/etc`, on the other hand, is an overlay where a file once written survives updates,
+and a rule with a smaller number dropped into `/etc/polkit-1/rules.d` would run before the vendor's. Only root can write there, so it
+is not a direct risk, but checking in routine inspections that no file has appeared in `/etc/polkit-1/rules.d` that the image did not ship quickly reveals an exception
+someone left by hand. It is the same reasoning as keeping settings in `/usr` rather than `/etc` in the
+[ANSSI post](/posts/security/robotics/robot-sec-9-anssi-hardening/).
+
 ## What we gave up
 
-- **Arguments.** An instance name is one short string, so tasks that take a value (setting the timezone, say) have to
+- Arguments. An instance name is one short string, so tasks that take a value (setting the timezone, say) have to
   become predefined variants, or read a value from a fixed location that the script validates. If many tasks need
   that, part 4's daemon becomes the right answer.
-- **Who called.** The script doesn't know who started it. The rule's `polkit.log()` records user and unit in
+- Who called. The script doesn't know who started it. The rule's `polkit.log()` records user and unit in
   polkitd's journal, and the result is in the unit's journal; the two are matched up by time.
-- **An ad hoc root shell.** Technicians can no longer get one. When a situation in the field needs root, we read it as
+- An ad hoc root shell. Technicians can no longer get one. When a situation in the field needs root, we read it as
   a task missing from the script, add a `case`, and ship it in the next update.
 
 systemd 256's `run0` takes the same idea to arbitrary commands: no setuid, a transient unit requested from systemd,

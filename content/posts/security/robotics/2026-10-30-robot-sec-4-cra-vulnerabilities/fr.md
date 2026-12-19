@@ -57,11 +57,11 @@ demanderont quand même, et le leur remettre est en général une affaire de con
 Les points (5) et (6) concernent les gens extérieurs à l'entreprise qui trouvent des problèmes : chercheurs,
 équipes sécurité des clients, intégrateurs. Il leur faut une adresse et une promesse sur la suite :
 
-- un **contact sécurité** facile à trouver : une adresse `security@`, et un fichier `security.txt` sous
+- un contact sécurité facile à trouver : une adresse `security@`, et un fichier `security.txt` sous
   `/.well-known/` sur le site de l'entreprise (RFC 9116), qui pointe vers elle et vers la politique ;
-- une **politique de divulgation** qui dit comment les signalements sont accusés, en combien de temps un
+- une politique de divulgation qui dit comment les signalements sont accusés, en combien de temps un
   correctif est attendu, et quand la personne peut publier ;
-- quelqu'un qui **lit vraiment la boîte**, ce qui semble évident et c'est là qu'échouent la plupart des
+- quelqu'un qui lit vraiment la boîte, ce qui semble évident et c'est là qu'échouent la plupart des
   programmes.
 
 Les découvertes du fabricant lui-même comptent aussi, comme les vulnérabilités dans le code des autres :
@@ -75,10 +75,10 @@ vulnérable n'est pas utilisée, le service ne tourne pas, ou le paquet n'est l�
 CRA ne demande pas de tout corriger ; il demande de traiter les vulnérabilités selon le risque qu'elles
 représentent. Le travail consiste à décider, pour chaque constat, et à écrire la décision :
 
-- **non concerné**, avec la raison (les déclarations VEX sont la façon standard de le noter, et
+- non concerné, avec la raison (les déclarations VEX sont la façon standard de le noter, et
   Dependency-Track peut les garder constat par constat) ;
-- **concerné, peu urgent** : corrigé dans le prochain bundle de sécurité ;
-- **concerné et exploitable depuis le réseau où se trouve le robot** : un correctif maintenant, et la
+- concerné, peu urgent : corrigé dans le prochain bundle de sécurité ;
+- concerné et exploitable depuis le réseau où se trouve le robot : un correctif maintenant, et la
   question de la notification plus bas.
 
 Pour un robot qui n'a qu'une IHM web locale et un accès technicien, « exploitable depuis le réseau du site »
@@ -108,16 +108,32 @@ peut être retardée quand divulguer créerait plus de risque qu'elle n'en retir
 plupart des robots ne sont pas corrigés. Le support habituel est un avis de sécurité sur le site web, avec une
 version lisible par machine en CSAF pour les clients qui les traitent automatiquement.
 
+## Qui attribue les numéros CVE
+
+Les avis de sécurité désignent en général les vulnérabilités par un numéro CVE, et ces numéros ne sont pas choisis par n'importe qui :
+ils sont attribués par des organismes appelés CNA (CVE Numbering Authorities), chacun dans son périmètre. Les grands éditeurs, les
+distributions Linux et les CERT nationaux sont des CNA, et ce qui sort de leur périmètre revient à un organisme parent ou au CNA de
+dernier recours (MITRE).
+
+Un fabricant de robots peut obtenir des numéros pour les vulnérabilités de son produit de deux façons : devenir CNA pour ses propres
+produits, ou en demander à un CNA existant. Avec quelques vulnérabilités par an, demander est l'option réaliste, et passer par un
+coordinateur qui gère aussi la date de publication règle d'un coup le numéro et le calendrier.
+
+Les vulnérabilités des paquets Debian ont déjà un numéro venu de l'amont ou de Debian, donc l'avis du fabricant cite ce CVE et
+ajoute « quelles versions du robot sont touchées et quel bundle corrige ». Il ne faut de nouveaux numéros que pour le code écrit par
+le fabricant, comme l'IHM ou le logiciel de gestion. Pour mémoire, l'ENISA est elle aussi enregistrée comme CNA et exploite la base
+européenne de vulnérabilités (EUVD) prévue par NIS2.
+
 ## L'article 14 : l'horloge de notification
 
 Depuis le 11 septembre 2026, deux types d'événements doivent être notifiés, pour tous les produits du
 périmètre, y compris des robots vendus il y a des années :
 
-- une **vulnérabilité activement exploitée** : il existe des preuves fiables que quelqu'un l'a exploitée sans
+- une vulnérabilité activement exploitée : il existe des preuves fiables que quelqu'un l'a exploitée sans
   l'autorisation du propriétaire. Un CVE dans le rapport du SBOM n'en est pas une ; un CVE que l'éditeur ou un
   catalogue public signale comme utilisé dans des attaques, ou dont l'exploitation a été vue sur un robot
   client, en est une ;
-- un **incident grave** touchant la sécurité du produit : qui nuit à sa capacité à protéger des données ou
+- un incident grave touchant la sécurité du produit : qui nuit à sa capacité à protéger des données ou
   des fonctions, ou qui conduit à introduire ou exécuter du code malveillant.
 
 | Quand | Vulnérabilité | Incident grave |

@@ -42,10 +42,10 @@ Les trois normes harmonisées, EN 18031-1, -2 et -3, suivent (d), (e) et (f). El
 officiel en janvier 2025 par la décision d'exécution (UE) 2025/138, avec des restrictions. Toutes trois
 partagent la même méthode, plus proche d'une argumentation structurée que d'une liste de contrôle :
 
-1. **Lister les actifs.** Les actifs de sécurité sont ce qui protège l'appareil : identifiants, clés, le
+1. Lister les actifs. Les actifs de sécurité sont ce qui protège l'appareil : identifiants, clés, le
    micrologiciel lui-même. Les actifs réseau sont ce que l'appareil peut faire au réseau : ses interfaces et
    les fonctions qu'elles exposent.
-2. **Passer les mécanismes en revue.** La norme définit un ensemble de mécanismes de sécurité, chacun avec ses
+2. Passer les mécanismes en revue. La norme définit un ensemble de mécanismes de sécurité, chacun avec ses
    exigences :
 
 | Mécanisme | Ce qu'il couvre | Sur ce robot |
@@ -60,7 +60,7 @@ partagent la même méthode, plus proche d'une argumentation structurée que d'u
 | CCK, CRY | Clés confidentielles, cryptographie de l'état de l'art | Pas de crypto maison, clés propres à chaque appareil |
 | GEC | Capacités générales : logiciel à jour, interfaces documentées, pas de service inutile | Le processus SBOM de la [partie 5](/fr/posts/security/robotics/robot-sec-5-sbom-cve/), les sockets en écoute de la [partie 3](/fr/posts/security/robotics/robot-sec-3-cra-requirements/) |
 
-3. **Parcourir les arbres de décision.** Pour chaque exigence, un arbre de questions mène à l'un de trois
+3. Parcourir les arbres de décision. Pour chaque exigence, un arbre de questions mène à l'un de trois
    résultats : *non applicable* (avec la raison), *réussi* ou *échec*. La trace de ces parcours, par actif et
    par mécanisme, est le cœur de la documentation technique.
 
@@ -83,6 +83,24 @@ Si l'EN 18031-1 est appliquée entièrement et qu'aucune de ses restrictions n'e
 de conformité avec les autres articles de la RED. Sinon, un examen UE de type par un organisme notifié est
 nécessaire. Pour un robot qui ne relève que du (d), l'auto-évaluation est réaliste, pourvu que la question du
 mot de passe soit réglée.
+
+## Des comptes rendus d'essai à côté de l'arbre de décision
+
+Un « réussi » dans l'arbre de décision est une affirmation, et dans la documentation technique elle devient convaincante quand un
+compte rendu d'essai l'étaye. L'EN 18031-1 distingue l'évaluation conceptuelle, l'évaluation de la complétude fonctionnelle et, si
+besoin, des essais du comportement réel, et pour un robot l'essentiel tient en quelques commandes courtes.
+
+| Affirmation | Essai | À conserver |
+|---|---|---|
+| Aucun service non documenté n'est ouvert | Scanner l'interface côté Wi-Fi depuis une autre machine avec `nmap -sS -sU -p-` | Le résultat du scan comparé à la liste des services documentés |
+| Le mot de passe d'usine ne permet pas d'entrer | Essayer la valeur par défaut sur un robot réinitialisé | Le refus, ou l'écran qui impose un changement |
+| Les tentatives répétées sont freinées | Saisir plusieurs mauvais mots de passe d'affilée | Le moment où un délai ou un blocage s'applique |
+| Une mise à jour modifiée n'est pas installée | Changer un octet d'un bundle signé puis l'installer | Le message d'échec de la vérification de signature |
+| Les identifiants Wi-Fi stockés ne sont pas lisibles par un utilisateur ordinaire | Tenter de lire le fichier de configuration depuis un compte sans privilège | Le refus d'accès |
+| La fonction de sécurité tient sous charge | Tester l'arrêt pendant qu'on inonde le côté réseau | Le temps d'arrêt mesuré |
+
+Il vaut la peine d'en faire des scripts qui tournent à chaque version, ce qui fournit aussi de quoi montrer le « maintien de la
+conformité pendant la durée de vie du produit » que demande le CRA.
 
 ## Vingt-huit mois, puis le CRA
 

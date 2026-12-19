@@ -13,7 +13,7 @@ and how much the bus itself can block.
 ## Two buses
 
 D-Bus is an IPC system. Instead of connecting to each other directly, processes all connect to a relay process, the
-**bus**, which delivers messages to their destination.
+bus, which delivers messages to their destination.
 
 | Bus | Belongs to | Socket |
 |---|---|---|
@@ -57,12 +57,12 @@ bus. Whether it's granted is up to the receiver.
 
 ## How the receiver knows the sender
 
-This is the property that matters most for D-Bus as a privilege boundary: **clients don't claim who they are.**
+This is the property that matters most for D-Bus as a privilege boundary: clients don't claim who they are.
 
 1. When a client connects to the bus's Unix socket, the kernel tells the bus the peer's UID, GID and PID
    (`SO_PEERCRED`). The client can't change those values.
 2. The bus gives the connection a unique name (`:1.42`) and remembers its credentials.
-3. When the bus delivers a message, **the bus fills in the sender field itself.** If the client writes another name
+3. When the bus delivers a message, the bus fills in the sender field itself. If the client writes another name
    there, it gets overwritten.
 4. The service asks the bus about that `sender`. `org.freedesktop.DBus.GetConnectionCredentials(":1.42")` returns the
    connection's `UnixUserID`, `ProcessID` and so on.
@@ -103,11 +103,11 @@ may send it messages. `send_interface` and `send_member` narrow it down to an in
 
 But that's as far as bus policy can see.
 
-- **It can't see arguments.** You can't write "allow `RestartUnit("hmi.service")` but not
+- It can't see arguments. You can't write "allow `RestartUnit("hmi.service")` but not
   `RestartUnit("ssh.service")`".
-- **It doesn't know the situation.** Whether the caller is sitting at the local console, came in over SSH, or has an
+- It doesn't know the situation. Whether the caller is sitting at the local console, came in over SSH, or has an
   active desktop session isn't something policy can use.
-- **It can't ask a human.** A decision like "allowed if you type a password" is beyond the bus.
+- It can't ask a human. A decision like "allowed if you type a password" is beyond the bus.
 
 So the policy files for systemd or logind effectively let anyone send them messages, and each service decides per
 method. Instead of every service writing that decision code itself, there is one place to ask: polkit.
@@ -122,5 +122,25 @@ busctl monitor org.freedesktop.login1            # messages going by (as root)
 
 `busctl monitor` needing root is the same story: listening in on other people's messages is itself a privileged
 operation.
+
+### Calling a method yourself
+
+If objects and methods still feel abstract, calling one with `busctl` is the fastest way to get a feel for them. Most reads are
+allowed for an ordinary user.
+
+```sh
+busctl introspect org.freedesktop.hostname1 /org/freedesktop/hostname1      # interfaces, methods, properties
+busctl call org.freedesktop.systemd1 /org/freedesktop/systemd1 \
+  org.freedesktop.systemd1.Manager GetUnit s ssh.service
+# o "/org/freedesktop/systemd1/unit/ssh_2eservice"
+busctl get-property org.freedesktop.systemd1 /org/freedesktop/systemd1/unit/ssh_2eservice \
+  org.freedesktop.systemd1.Unit ActiveState
+# s "active"
+```
+
+The `s` after the method name is the type signature of the arguments: one string. The `o` that comes back means an object path,
+and you can see the `.` in the unit name escaped as `_2e`. Call a method that changes state, such as `StartUnit`, the same way as an
+ordinary user and you get an error like "Interactive authentication required" instead. systemd did not simply refuse: it asked
+polkit and passed on the answer. How that question is decided is the subject of the next post.
 
 Next: [part 3](/posts/security/no-sudo/no-sudo-3-polkit/), polkit.

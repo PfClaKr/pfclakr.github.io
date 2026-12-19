@@ -38,11 +38,11 @@ protected branch, or a compromised runner, can read it.
 
 Improvements, roughly in order of effort:
 
-- **separate keys for development and release.** Development bundles are signed with a key whose certificate
+- separate keys for development and release. Development bundles are signed with a key whose certificate
   is never in a production robot's keyring, so a leaked developer key can't touch the field;
-- **a dedicated signing step** on a runner that does nothing else, so the key isn't exposed to every job of
+- a dedicated signing step on a runner that does nothing else, so the key isn't exposed to every job of
   the pipeline;
-- **a key that can't be copied**: RAUC can sign through PKCS#11, so the private key can live in an HSM or a
+- a key that can't be copied: RAUC can sign through PKCS#11, so the private key can live in an HSM or a
   hardware token, and signing becomes an operation rather than a file.
 
 ## Link 2: a PKI instead of one certificate
@@ -50,9 +50,9 @@ Improvements, roughly in order of effort:
 If robots trust exactly the certificate that signs bundles, replacing that certificate means updating every
 robot's keyring first, which is itself an update. A small PKI avoids the trap:
 
-- the robots' keyring holds a **root CA** certificate, kept offline;
-- bundles are signed with a **signing certificate** issued by an intermediate CA, with a limited lifetime;
-- rotating the signing certificate is then invisible to the robots, and a compromised one can be **revoked**:
+- the robots' keyring holds a root CA certificate, kept offline;
+- bundles are signed with a signing certificate issued by an intermediate CA, with a limited lifetime;
+- rotating the signing certificate is then invisible to the robots, and a compromised one can be revoked:
   RAUC can check a certificate revocation list kept with the keyring.
 
 The RAUC configuration on the robot ends up short:
@@ -115,18 +115,39 @@ bootloader, and every later update will be judged by their rules.
 
 A verified boot chain closes that loop, and it's the next step on robots like this one:
 
-- **UEFI Secure Boot with the manufacturer's own keys** (its own PK, KEK and db enrolled in the firmware), so
+- UEFI Secure Boot with the manufacturer's own keys (its own PK, KEK and db enrolled in the firmware), so
   the firmware only starts a bootloader the manufacturer signed;
-- **a signed GRUB that verifies what it loads**. Its configuration should be built into the signed image rather
+- a signed GRUB that verifies what it loads. Its configuration should be built into the signed image rather
   than read from the ESP, since the ESP isn't signed. The `grubenv` slot selection and boot counter can stay
   writable: the worst they can do is choose between two signed slots;
-- **a signed kernel** whose command line carries the **dm-verity root hash** of its slot, so the root
+- a signed kernel whose command line carries the dm-verity root hash of its slot, so the root
   filesystem, keyring included, is verified block by block as it's read;
-- optionally, the **TPM** to seal the data partition's key to that measured state, so the disk taken out of
+- optionally, the TPM to seal the data partition's key to that measured state, so the disk taken out of
   the robot is unreadable.
 
 Once that's in place, the chain is closed in both directions: the robot only installs bundles the manufacturer
 signed, and only boots software that will keep enforcing that rule.
+
+## When a key leaks
+
+A procedure for the day a key leaks is worth settling while designing the chain, because on the day itself there is little time to
+decide.
+
+1. Establish the scope: first decide which key leaked. A signing certificate's key, the intermediate CA that issued it, or the root
+   each lead to very different work.
+2. A signing certificate leaked: revoke it with the intermediate CA and ship the updated CRL with the next bundle. Bundles signed with
+   a new signing certificate install without any change to the robot's keyring.
+3. The intermediate CA leaked: revoke it with the root and issue a new intermediate. This is one of the rare days the offline root
+   comes out, so decide in advance how it is brought out and who witnesses it.
+4. The root leaked: the robot's very basis of trust is gone, so a keyring with a new root has to ship in a bundle still signed under
+   the old root. An attacker can do the same, which makes it a race, and on robots with verified boot the boot chain keys change too.
+5. Record and notify: check whether any bundle signed with that key was not made by the manufacturer, and if needed follow the
+   reporting procedure from [part 4](/posts/security/robotics/robot-sec-4-cra-vulnerabilities/).
+
+One caveat with keeping the CRL on the robot is that a robot without internet does not learn of a revocation until its next update.
+On a day when a leak is suspected, a small update carrying only the CRL is worth considering. A CRL also has a validity period, and on
+a robot with `check-crl=true` an expired CRL left in place can make verification fail, so the CRL refresh cycle is worth setting
+together with the release cycle.
 
 ## Link 6: the record
 

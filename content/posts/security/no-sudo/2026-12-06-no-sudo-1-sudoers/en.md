@@ -35,7 +35,7 @@ Because of the `s` in the mode, whoever runs it, the program starts with effecti
 5. Cleans the environment, switches UID, GID and supplementary groups to the target user (usually root), and
    `exec`s the command.
 
-In other words, **the privileged code starts inside a process the caller created.** That is the root of most of
+In other words, the privileged code starts inside a process the caller created. That is the root of most of
 the problems below.
 
 ## A sudoers rule
@@ -58,16 +58,32 @@ who     host = (as whom) tags:      command
 The robot's rules started short: restart the HMI, `reboot`, a log collection script, `rauc install`. The trouble is
 that a short rule doesn't mean a small permission.
 
+## Editing sudoers safely
+
+Before the limits, here are the basics worth knowing if you keep using sudo. A single syntax error in sudoers makes sudo refuse to
+run at all, so a bad edit on a remote device can lock you out of administrator access in one go.
+
+- Edit with `visudo`: it checks the syntax before saving, and `visudo -c -f /etc/sudoers.d/maint` checks a single file. If an
+  image build script generates sudoers files, putting that check in the build is the safe choice.
+- File names in `/etc/sudoers.d`: files whose name contains a `.` or ends in `~` are silently ignored. Creating `maint.conf` and
+  then wondering why the rule does nothing is a classic.
+- Checking your own rights: `sudo -l` lists what the current user may run. It is the first command to run after changing a rule.
+- Defaults that go with it: `secure_path` pins the `PATH` of commands run through sudo, `use_pty` runs the command on its own
+  pseudo-terminal so that leftover background processes cannot inject into the user's terminal, and `logfile` records sudo use in
+  a separate file.
+
+Even with all that in place, some problems remain, and those are the four limits below.
+
 ## Limit 1: rules allow executables and arguments, not tasks
 
 All sudoers can see is a path and an argument string. It has no idea what that program can do as root.
 
-- **Wildcards in arguments.** The sudoers manual has the example: `/bin/cat /var/log/messages*` also matches
+- Wildcards in arguments. The sudoers manual has the example: `/bin/cat /var/log/messages*` also matches
   `cat /var/log/messages /etc/shadow`, because `*` matches anything, spaces included.
-- **Programs that can escape to a shell.** `less`, `vi`, `find`, `tar`, `awk` and many others can run other commands
+- Programs that can escape to a shell. `less`, `vi`, `find`, `tar`, `awk` and many others can run other commands
   or write any file. [GTFOBins](https://gtfobins.github.io/) lists these escapes program by program. Giving someone
   `sudo less` "just to read logs" gives them a root shell.
-- **No arguments means all of them.** A rule like `/usr/bin/systemctl` without arguments allows every argument.
+- No arguments means all of them. A rule like `/usr/bin/systemctl` without arguments allows every argument.
 
 The `NOEXEC` tag stops the allowed program from running other programs, but not from doing things as root itself (an
 editor saving any file it likes). That's why ANSSI's guide has several recommendations just for sudo: spell out the
@@ -87,7 +103,7 @@ not about badly written rules.
 | CVE-2021-3156 (Baron Samedit) | Heap overflow in argument handling. Users *not* in sudoers could get root |
 | CVE-2023-22809 | `sudoedit` accepted extra file names hidden in `EDITOR` and similar variables, allowing edits to files the rule didn't allow |
 
-The second one matters most. However narrow the sudoers file, **having sudo installed at all** was attack surface
+The second one matters most. However narrow the sudoers file, having sudo installed at all was attack surface
 open to every local user on the robot. With sudo not in the image, that whole class of bugs stops being the robot's
 problem.
 
@@ -110,8 +126,8 @@ privileges are exactly the files that should only change through an update.
 
 ## A different shape: asking
 
-All four limits come from one thing: sudo is a tool that **turns the caller into root**. Flip it around. A process
-running as root is already there, and the unprivileged caller just **asks** it: "please restart the HMI". The process
+All four limits come from one thing: sudo is a tool that turns the caller into root. Flip it around. A process
+running as root is already there, and the unprivileged caller just asks it: "please restart the HMI". The process
 that receives the request checks who's asking, decides whether that's allowed, and does the work in its own
 environment.
 

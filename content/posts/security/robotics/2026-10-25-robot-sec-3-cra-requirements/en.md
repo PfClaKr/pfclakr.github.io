@@ -53,11 +53,11 @@ hardest against. The problem isn't that a password is shared inside one site's t
 default ends up on every robot, in every manual, and in the head of every former employee and integrator.
 Secure by default means at least:
 
-- **a password that differs per robot or per site**, set at commissioning rather than shipped, with the
+- a password that differs per robot or per site, set at commissioning rather than shipped, with the
   shipped value usable only to set a new one;
-- **a rate limit** on login attempts, and failed attempts written to the log so (d)'s "report possible
+- a rate limit on login attempts, and failed attempts written to the log so (d)'s "report possible
   unauthorised access" has something to report;
-- and ideally **personal accounts** for technicians, so an action can be traced to a person, which the
+- and ideally personal accounts for technicians, so an action can be traced to a person, which the
   Machinery Regulation will ask for anyway on safety settings ([part 6](/posts/security/robotics/robot-sec-6-machinery/)).
 
 The same applies to the technicians' path. Ansible reaches the robot over SSH, which makes it the most
@@ -69,10 +69,10 @@ actually connect from, not on the customer Wi-Fi by default.
 
 A web HMI served locally can mean two different things, and the answer decides two requirements at once:
 
-- if it exists only for the robot's own screen, it should **listen on `127.0.0.1`** and nothing else. Then
+- if it exists only for the robot's own screen, it should listen on `127.0.0.1` and nothing else. Then
   it's not part of the network attack surface at all, and transport encryption is moot;
 - if operators also reach it from a tablet or a supervisor's PC over the site network, it's a network
-  service: it needs **TLS** (a per-robot certificate, ideally issued by a CA the customer trusts) and the
+  service: it needs TLS (a per-robot certificate, ideally issued by a CA the customer trusts) and the
   authentication above.
 
 Checking which case you're in takes one command on a running robot, and it's worth doing because
@@ -132,6 +132,23 @@ For (m), a factory reset on an A/B system with an overlay has to reach three pla
 layer (everything changed in `/etc`), the data partition (maps, logs, site configuration), and any
 credentials or certificates provisioned at commissioning. A robot returned from one customer and redeployed
 at another should carry nothing of the first site's network.
+
+## What users must be told
+
+Where Annex I sets requirements for the product itself, Annex II lists the information that must come with it. To an engineer it
+looks like paperwork, but it is really a public commitment to design decisions, so it ties back to the requirements above.
+
+- The manufacturer's name and contact details, and the point of contact for reporting vulnerabilities
+- Product identification, intended purpose, and foreseeable misuse that could affect security
+- Where the EU declaration of conformity can be found
+- The type of security support and the date it ends
+- How to commission the product securely, how updates are installed, and how to erase data and decommission it securely
+- Where to get the SBOM, if it is made available to users
+
+Applied to the robot, this means the commissioning guide needs a step for changing the shared passwords ((b) and (d)), the update
+guide needs to explain installing a security bundle ((c)), and the decommissioning guide needs a procedure for wiping the data
+partition ((m)). Announcing the end-of-support date at purchase ties straight back to the Debian schedule in
+[part 2](/posts/security/robotics/robot-sec-2-cra-scope/).
 
 Next: [part 4](/posts/security/robotics/robot-sec-4-cra-vulnerabilities/), vulnerability handling and
 reporting.

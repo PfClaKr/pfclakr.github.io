@@ -46,11 +46,11 @@ flowchart TB
   std -.-> product
 ```
 
-**Product rules** apply to the thing being sold. The manufacturer has to meet them before placing the
+Product rules apply to the thing being sold. The manufacturer has to meet them before placing the
 product on the EU market, documents how in the technical file, and declares it with the CE marking. A
 robot already carries a CE marking for safety; these texts add cybersecurity to what that marking means.
 
-**Organisation rules** apply to a company and how it runs its systems. NIS2 is one: it tells hospitals,
+Organisation rules apply to a company and how it runs its systems. NIS2 is one: it tells hospitals,
 energy suppliers, transport and logistics operators and many manufacturers how to manage their own
 security, including their suppliers. A robot maker meets NIS2 mostly indirectly, when a customer in its
 scope writes security requirements into a purchase contract.
@@ -61,13 +61,13 @@ The CRA, Regulation (EU) 2024/2847, covers every "product with digital elements"
 includes a data connection to a device or a network. A robot with an Ethernet port or a Wi-Fi card is in.
 It asks the manufacturer for three things:
 
-- **Security by design**: the essential requirements of its Annex I, such as no known exploitable
+- Security by design: the essential requirements of its Annex I, such as no known exploitable
   vulnerabilities at release, a secure default configuration, a reduced attack surface, protection of
   data, and the ability to receive security updates.
-- **Vulnerability handling for the whole support period**, which is at least five years unless the
+- Vulnerability handling for the whole support period, which is at least five years unless the
   product is expected to be used for less: a way to receive reports, a software bill of materials,
   security updates delivered without delay and, where possible, separately from feature updates.
-- **Reporting**: since 11 September 2026, an actively exploited vulnerability or a severe incident has
+- Reporting: since 11 September 2026, an actively exploited vulnerability or a severe incident has
   to be reported through ENISA's single reporting platform, with an early warning within 24 hours.
 
 Most products, a mobile robot included, are in the default category and can be self-assessed by the
@@ -86,10 +86,10 @@ From 20 January 2027, Regulation (EU) 2023/1230 replaces the Machinery Directive
 mobile robots included. For the first time, the safety rules talk about cybersecurity, in two places of
 Annex III:
 
-- **1.1.9, protection against corruption**: connecting a device, locally or remotely, must not lead to a
+- 1.1.9, protection against corruption: connecting a device, locally or remotely, must not lead to a
   hazardous situation, and the hardware and software that matter for safety must be protected against
   accidental or intentional corruption, with evidence kept of legitimate or illegitimate interventions.
-- **1.2.1, safety and reliability of control systems**: among other points, control systems must resist
+- 1.2.1, safety and reliability of control systems: among other points, control systems must resist
   malicious attempts that lead to hazardous situations, and keep a log of interventions and of changes
   to safety-related software.
 
@@ -134,6 +134,27 @@ the other.
 In practice, those two are the ones on my desk: the CRA because its dates are fixed, and IEC 62443
 as the reference the design is measured against, even where no customer asks for it formally. The Machinery Regulation and the RED delegated act are handled
 with the CE marking, and NIS2 arrives as questions from customers.
+
+## Vocabulary: regulation, directive, delegated act, harmonised standard
+
+On a first read, EU texts that are all "law" carry different names, which is confusing. The terms that keep coming back in this
+series differ like this.
+
+| Term | Meaning | Example in this series |
+|---|---|---|
+| Regulation | Applies directly and identically in every member state | CRA, Machinery Regulation |
+| Directive | Sets goals that each member state must transpose into national law | NIS2, the Radio Equipment Directive (RED) |
+| Delegated regulation | Detailed rules the Commission adopts within powers delegated by a parent act | RED delegated regulation 2022/30 |
+| Harmonised standard | A standard written by a European standards body at the Commission's request and cited in the Official Journal | The EN 18031 series |
+
+In practice the last row matters most. The law asks for outcomes, such as "secure by default configuration", without saying how,
+and following a harmonised standard cited in the Official Journal gives a presumption of conformity for the requirements it covers.
+Without a harmonised standard, or when following only part of it, the manufacturer has to explain how the requirement is met some
+other way, and the technical documentation grows accordingly.
+
+Once the assessment is done, the manufacturer lists the laws and standards applied in the EU declaration of conformity (DoC), signs
+it and affixes the CE marking. One CE marking carries the declaration for several laws, so a robot's DoC lists machinery, radio and,
+from the end of 2027, the CRA side by side.
 
 ## In this series
 

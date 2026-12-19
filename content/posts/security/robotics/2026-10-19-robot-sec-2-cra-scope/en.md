@@ -16,10 +16,10 @@ reasonably foreseeable use includes a direct or indirect logical or physical dat
 network". Hardware with software in it, and software sold on its own, both qualify. Two details widen the
 net:
 
-- **Remote data processing** is part of the product when the product can't perform one of its functions
+- Remote data processing is part of the product when the product can't perform one of its functions
   without it and the manufacturer is responsible for it. A cloud service a robot needs in order to work is
   covered as part of the robot.
-- **Software sold separately** is a product of its own. A fleet manager installed on the customer's server,
+- Software sold separately is a product of its own. A fleet manager installed on the customer's server,
   a configuration tool for service technicians, a mobile app: each one, if it's made available on the
   market, has its own CRA obligations.
 
@@ -98,11 +98,31 @@ A robot shipped on bookworm in 2025 with a ten-year support period outlives Debi
 support by seven years. There are only a few ways to close that gap, and each one is a decision to make
 before shipping, not after:
 
-- plan **major OS upgrades in the field**, which an A/B layout makes realistic: the new release is
+- plan major OS upgrades in the field, which an A/B layout makes realistic: the new release is
   installed into the inactive slot like any other update;
-- buy **extended commercial support** for the old release, for the years beyond LTS;
-- **shorten the support period** to what can actually be held, and say so, since the CRA requires the end
+- buy extended commercial support for the old release, for the years beyond LTS;
+- shorten the support period to what can actually be held, and say so, since the CRA requires the end
   of support to be stated at the time of purchase.
+
+## What goes into the technical documentation
+
+Whether the assessment is done in-house or by a notified body, it rests on the technical documentation the manufacturer writes.
+Annex VII sets its table of contents, which reads roughly like this from a robot maker's point of view.
+
+1. A general description: intended purpose, software versions that affect security, the information given to users (Annex II)
+2. A description of design, development, production and vulnerability handling: system architecture, the SBOM, the vulnerability
+   disclosure policy, the reporting contact, how updates are distributed securely
+3. The cybersecurity risk assessment
+4. The information considered when setting the support period
+5. The list of harmonised standards or common specifications applied, and for anything not covered by a standard, how the
+   requirement is met
+6. Test and verification reports
+7. A copy of the EU declaration of conformity
+
+The documentation must be kept available to market surveillance authorities for ten years after the product is placed on the
+market, or for the support period if that is longer. Rather than writing it in one go, the realistic approach is to file the outputs
+of the activities in this series (risk assessment, SBOM, vulnerability handling, update chain) under that table of contents as they
+are produced.
 
 ## Penalties
 

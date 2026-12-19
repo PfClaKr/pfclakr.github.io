@@ -16,10 +16,10 @@ destination ou l'utilisation raisonnablement prévisible comprend une connexion 
 physique, directe ou indirecte, à un appareil ou à un réseau ». Le matériel qui contient du logiciel comme
 le logiciel vendu seul sont concernés. Deux détails élargissent le filet :
 
-- **Le traitement de données à distance** fait partie du produit quand celui-ci ne peut pas remplir une de
+- Le traitement de données à distance fait partie du produit quand celui-ci ne peut pas remplir une de
   ses fonctions sans lui et que le fabricant en est responsable. Un service cloud dont un robot a besoin
   pour fonctionner est couvert comme partie du robot.
-- **Un logiciel vendu séparément** est un produit à part entière. Un gestionnaire de flotte installé sur le
+- Un logiciel vendu séparément est un produit à part entière. Un gestionnaire de flotte installé sur le
   serveur du client, un outil de configuration pour les techniciens, une application mobile : chacun, s'il
   est mis à disposition sur le marché, a ses propres obligations.
 
@@ -102,11 +102,32 @@ Un robot livré sous bookworm en 2025 avec une période de support de dix ans su
 sécurité gratuit de Debian. Il n'y a que quelques façons de combler l'écart, et chacune est une décision à
 prendre avant la livraison, pas après :
 
-- prévoir des **mises à niveau majeures du système sur le terrain**, ce qu'une disposition A/B rend
+- prévoir des mises à niveau majeures du système sur le terrain, ce qu'une disposition A/B rend
   réaliste : la nouvelle version s'installe dans la partition inactive comme n'importe quelle mise à jour ;
-- acheter un **support commercial étendu** pour l'ancienne version, pour les années au-delà de la LTS ;
-- **raccourcir la période de support** à ce qui peut vraiment être tenu, et l'annoncer, puisque le CRA
+- acheter un support commercial étendu pour l'ancienne version, pour les années au-delà de la LTS ;
+- raccourcir la période de support à ce qui peut vraiment être tenu, et l'annoncer, puisque le CRA
   exige d'indiquer la fin du support au moment de l'achat.
+
+## Ce que contient la documentation technique
+
+Que l'évaluation soit faite en interne ou par un organisme notifié, elle repose sur la documentation technique rédigée par le
+fabricant. L'annexe VII en fixe la table des matières, qui se lit à peu près ainsi du point de vue d'un fabricant de robots.
+
+1. Une description générale : destination, versions logicielles qui influent sur la sécurité, informations fournies aux
+   utilisateurs (annexe II)
+2. Une description de la conception, du développement, de la production et du traitement des vulnérabilités : architecture du
+   système, SBOM, politique de divulgation des vulnérabilités, contact de signalement, distribution sécurisée des mises à jour
+3. L'évaluation des risques de cybersécurité
+4. Les éléments pris en compte pour fixer la période de support
+5. La liste des normes harmonisées ou spécifications communes appliquées et, pour ce qui n'est pas couvert par une norme, la façon
+   dont l'exigence est remplie
+6. Les rapports d'essais et de vérification
+7. Une copie de la déclaration UE de conformité
+
+Cette documentation doit rester à la disposition des autorités de surveillance du marché pendant dix ans après la mise sur le
+marché, ou pendant la période de support si elle est plus longue. Plutôt que de la rédiger d'un coup, le plus réaliste est de
+ranger sous cette table des matières les résultats des activités vues dans cette série (évaluation des risques, SBOM, traitement des
+vulnérabilités, chaîne de mise à jour) au fur et à mesure.
 
 ## Sanctions
 

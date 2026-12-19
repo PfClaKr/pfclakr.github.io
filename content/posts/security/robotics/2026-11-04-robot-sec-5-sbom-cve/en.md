@@ -50,6 +50,20 @@ pkg:deb/debian/openssl@3.0.15-1~deb12u1?arch=amd64&distro=debian-12
 The SBOM file is also kept as a release artifact. It belongs in the CRA technical documentation for that
 version, and it's what to hand a customer who asks.
 
+### Formats and minimum content
+
+SBOM formats have settled on two: the Linux Foundation's SPDX (standardised as ISO/IEC 5962) and OWASP's CycloneDX (standardised as
+ECMA-424). SPDX started from licence compliance and CycloneDX from security analysis, and as each absorbed the other's features both
+are now usable. Dependency-Track takes CycloneDX natively, which is why this post uses it.
+
+More important than the format is what each component entry contains, and the minimum elements set out by the US NTIA are the usual
+reference: supplier, component name, version, unique identifier, dependency relationships, SBOM author and timestamp. Of these, the
+unique identifier decides the quality of vulnerability matching. For a Debian package, a purl such as
+`pkg:deb/debian/openssl@3.0.15-1~deb12u1?arch=amd64` tells the tool exactly which distribution build it is. With only a name and a
+version, tools compare against upstream versions, miss the security patches Debian backported, and pour out false positives. There
+is no detailed European specification yet for what a CRA SBOM must contain, so documents such as the German BSI's TR-03183-2 are
+often used as a reference.
+
 ## What Dependency-Track does with it
 
 Dependency-Track keeps one project version per release (`robot-os` 3.4.0, 3.4.1, …) and re-analyses all of
@@ -60,12 +74,12 @@ affected by what.
 
 Two things make that answer meaningful rather than overwhelming.
 
-**The version in the field has to be known.** With robots on sites without internet, nothing reports back
+The version in the field has to be known. With robots on sites without internet, nothing reports back
 automatically, so the record of which release runs where comes from the deployments themselves: each Ansible
 run that installs a bundle is the moment to note the site, the robot and the version. Without that record, a
 finding on 3.2.0 can't be turned into a list of customers to call.
 
-**Old versions have to be retired.** A project version that no robot runs any more should be marked inactive,
+Old versions have to be retired. A project version that no robot runs any more should be marked inactive,
 or its findings drown the ones that matter.
 
 ## Why the first report is noisy
@@ -73,7 +87,7 @@ or its findings drown the ones that matter.
 The first time a Debian image goes through a vulnerability scanner, the number of findings is usually
 alarming. Most of them come from four sources.
 
-**Upstream versions against Debian versions.** Debian fixes security issues in stable by backporting the
+Upstream versions against Debian versions. Debian fixes security issues in stable by backporting the
 patch, not by moving to the upstream version that contains it. `openssl 3.0.15-1~deb12u1` may well contain a
 fix that upstream only shipped in a later 3.0.x release. A database that matches on upstream version ranges
 and CPE names, like the NVD, will flag it anyway. The fix is to match Debian packages against data that
@@ -81,18 +95,18 @@ speaks Debian versions: Debian's own security tracker, which the OSV database re
 ecosystem. In Dependency-Track that means enabling the OSV source with the Debian ecosystem, and treating
 CPE-based NVD matches on `deb` packages with suspicion.
 
-**Issues Debian decided not to fix in stable.** The security tracker marks some issues as minor ("no-dsa",
+Issues Debian decided not to fix in stable. The security tracker marks some issues as minor ("no-dsa",
 "unimportant") or postponed. They're real CVEs against the package, but Debian's judgement is that they
 don't warrant an update. Each one still needs a decision on the robot's side, and usually the decision is
 the same as Debian's, written down.
 
-**The kernel.** Since the Linux kernel project became its own CVE numbering authority in 2024, it publishes
+The kernel. Since the Linux kernel project became its own CVE numbering authority in 2024, it publishes
 a CVE for almost every fix that could have security relevance, dozens a week. A kernel package will always
 carry a long list. The practical answer is to track the kernel by its update stream (the Debian kernel
 updates, or the stable branch the image follows) and to triage by subsystem: a CVE in a filesystem or driver
 the robot never loads isn't the same as one in the network stack.
 
-**Packages that shouldn't be there.** Compilers, headers, documentation tools and debugging utilities that
+Packages that shouldn't be there. Compilers, headers, documentation tools and debugging utilities that
 were needed during the build or by a developer once. Every one of them adds findings and, more importantly,
 attack surface. The best triage for these is `apt-get purge` in the image recipe; the SBOM makes them easy
 to spot.
@@ -113,10 +127,10 @@ checked by a pipeline.
 
 With the tooling in place, the work is a routine more than a project:
 
-- **on every release**, the SBOM goes up and the gate runs;
-- **every week**, new findings on the versions in the field are triaged, and the result decides whether the
+- on every release, the SBOM goes up and the gate runs;
+- every week, new findings on the versions in the field are triaged, and the result decides whether the
   next security bundle can wait for its usual date;
-- **on every Debian point release and security update** that touches the image, a security-only bundle is
+- on every Debian point release and security update that touches the image, a security-only bundle is
   built from the release line in the field.
 
 The SBOM and the scanner don't make a robot secure. What they do is turn "are we affected?" from a question
