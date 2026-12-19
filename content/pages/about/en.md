@@ -16,7 +16,7 @@ automated build, patching and deployment.
 Outside work I like going low-level: a [32-bit x86 kernel in Rust](/posts/42/outer-core/unix/kfs-rust-kernel/)
 and [libc functions in x86-64 assembly](/posts/42/outer-core/unix/libasm/).
 
-Before tech, I ran a restaurant on the Champs-Élysées for almost seven years — team, accounting, operations.
+Before tech, I ran a restaurant on the Champs-Élysées — team, accounting, operations.
 It taught me ownership and how to work under production constraints.
 
 ## Experience
@@ -34,9 +34,9 @@ It taught me ownership and how to work under production constraints.
 - Ported older industrial PC platforms to the new OS and centralised logs from many robots for fleet debugging.
 - Low-level debugging of critical robotics tools in C.
 
-**Restaurant Manager**, Restaurant Soon (Champs-Élysées) · May 2018 – Jan 2025
+**Restaurant Manager**, Restaurant Soon (Champs-Élysées)
 
-- Ran a 56-seat restaurant: team management, accounting, maintenance, service. Continued alongside 42 from 2021.
+- Ran a 56-seat restaurant: team management, accounting, maintenance, service.
 
 ## Education
 
