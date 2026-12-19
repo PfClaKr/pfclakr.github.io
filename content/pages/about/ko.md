@@ -20,6 +20,23 @@ in_menu = true
 해야 했고, 한 가게에서 오래 일하다 보니 매니저 역할까지 맡게 되었습니다. 개발과는 다른 일이지만 그때 배운 게 많아서
 경력란에도 적어 두었습니다.
 
+## 이 블로그에서 다루는 것
+
+일하면서 부딪힌 것들과 개인적으로 만들어 본 것들을 정리하고 있고, 저처럼 Linux OS를 다루는 엔지니어분들께 조금이라도 도움이 되었으면
+하는 마음으로 쓰고 있습니다. 주제별로 시작하기 좋은 글을 모아 보면 이렇습니다.
+
+- Linux 부팅과 셸 도구: 펌웨어에서 부트로더, initramfs까지 이어지는 [부팅 과정](/ko/posts/unix/boot/boot-1-firmware/), 그리고
+  [sed](/ko/posts/unix/bash/sed/)와 [awk, xargs, find](/ko/posts/unix/bash/awk-xargs-find/)
+- OS 업데이트와 이미지 빌드: [A/B 파티션](/ko/posts/architecture/os/ota-update/ab-partitions/),
+  [OverlayFS](/ko/posts/architecture/os/ota-update/overlayfs/), [RAUC](/ko/posts/architecture/os/ota-update/rauc/), 그리고 preseed와
+  Packer, GitLab CI로 이어지는 [OS 이미지 빌드](/ko/posts/architecture/os/image-build/image-1-preseed/)
+- 보안: D-Bus와 polkit으로 권한을 나누는 [sudo 없애기](/ko/posts/security/no-sudo/no-sudo-1-sudoers/)와, CRA에서 IEC 62443까지 로봇에
+  걸리는 규제를 정리한 [로봇 사이버보안](/ko/posts/security/robotics/robot-sec-1-map/) 시리즈
+- 42 Paris: 과제마다 쓴 상세 글은 [42 Paris 페이지](/ko/42/)에서 찾으실 수 있습니다.
+- 개인 프로젝트: 압축만 풀면 쓰는 vim 환경 [vimzip](/ko/posts/etc/personal/vimzip/vimzip/), 서버 없이 동기화되는 메모 앱
+  [Ymemo](/ko/posts/etc/personal/ymemo/ymemo-1-architecture/), 그리고 [이 블로그를 만든 과정](/ko/posts/etc/personal/this-blog/part-1-content/)과
+  새 Linux 머신에서 쓰는 [setting_linux](/ko/posts/etc/setting-linux/)
+
 ## 경력
 
 **임베디드 리눅스 엔지니어, R&D System Interface**, BALYO · 2026년 4월 – 현재

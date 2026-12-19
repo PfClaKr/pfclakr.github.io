@@ -20,6 +20,24 @@ While studying in Paris, I worked part-time in a Korean restaurant. Rent in Pari
 keep studying, and after staying at the same place for a long time I ended up taking on the manager role. It has
 nothing to do with software, but I learned a lot there, so I kept it on my experience list.
 
+## What this blog covers
+
+I write up things I ran into at work and things I built on my own, hoping they help engineers who, like me, work on Linux OSes.
+These are good places to start, by topic.
+
+- Linux boot and shell tools: the [boot process](/posts/unix/boot/boot-1-firmware/) from firmware through the bootloader to the
+  initramfs, plus [sed](/posts/unix/bash/sed/) and [awk, xargs, find](/posts/unix/bash/awk-xargs-find/)
+- OS updates and image builds: [A/B partitions](/posts/architecture/os/ota-update/ab-partitions/),
+  [OverlayFS](/posts/architecture/os/ota-update/overlayfs/), [RAUC](/posts/architecture/os/ota-update/rauc/), and
+  [building OS images](/posts/architecture/os/image-build/image-1-preseed/) with preseed, Packer and GitLab CI
+- Security: [getting rid of sudo](/posts/security/no-sudo/no-sudo-1-sudoers/) by splitting privileges with D-Bus and polkit, and
+  the [robot cybersecurity](/posts/security/robotics/robot-sec-1-map/) series on the rules a robot faces, from the CRA to IEC 62443
+- 42 Paris: the write-up for each project is on the [42 Paris page](/42/).
+- Personal projects: [vimzip](/posts/etc/personal/vimzip/vimzip/), a vim setup you just unpack;
+  [Ymemo](/posts/etc/personal/ymemo/ymemo-1-architecture/), a notes app that syncs without a server;
+  [how this blog was built](/posts/etc/personal/this-blog/part-1-content/); and [setting_linux](/posts/etc/setting-linux/), which I
+  use on every new Linux machine
+
 ## Experience
 
 **Embedded Linux Engineer, R&D System Interface**, BALYO · Apr 2026 – present

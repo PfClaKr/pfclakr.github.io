@@ -21,6 +21,25 @@ Pendant mes études à Paris, j’ai travaillé à temps partiel dans un restaur
 donc travailler était ma façon de continuer mes études, et à force de rester au même endroit, j’ai fini par prendre le
 rôle de manager. Ça n’a rien à voir avec le logiciel, mais j’y ai beaucoup appris, alors je l’ai gardé dans mon parcours.
 
+## Ce que couvre ce blog
+
+J'y écris ce que j'ai rencontré au travail et ce que j'ai construit de mon côté, en espérant que cela aide les ingénieurs qui, comme
+moi, travaillent sur des OS Linux. Voici de bons points de départ, par thème.
+
+- Démarrage Linux et outils du shell : le [processus de démarrage](/fr/posts/unix/boot/boot-1-firmware/), du firmware au chargeur
+  d'amorçage puis à l'initramfs, ainsi que [sed](/fr/posts/unix/bash/sed/) et [awk, xargs, find](/fr/posts/unix/bash/awk-xargs-find/)
+- Mises à jour et construction d'images : [les partitions A/B](/fr/posts/architecture/os/ota-update/ab-partitions/),
+  [OverlayFS](/fr/posts/architecture/os/ota-update/overlayfs/), [RAUC](/fr/posts/architecture/os/ota-update/rauc/), et la
+  [construction d'images d'OS](/fr/posts/architecture/os/image-build/image-1-preseed/) avec preseed, Packer et GitLab CI
+- Sécurité : [se passer de sudo](/fr/posts/security/no-sudo/no-sudo-1-sudoers/) en répartissant les privilèges avec D-Bus et
+  polkit, et la série [cybersécurité des robots](/fr/posts/security/robotics/robot-sec-1-map/) sur les règles qui s'appliquent à un
+  robot, du CRA à l'IEC 62443
+- 42 Paris : l'article de chaque projet se trouve sur la [page 42 Paris](/fr/42/).
+- Projets personnels : [vimzip](/fr/posts/etc/personal/vimzip/vimzip/), un environnement vim qu'il suffit de décompresser ;
+  [Ymemo](/fr/posts/etc/personal/ymemo/ymemo-1-architecture/), une application de notes qui se synchronise sans serveur ;
+  [la fabrication de ce blog](/fr/posts/etc/personal/this-blog/part-1-content/) ; et [setting_linux](/fr/posts/etc/setting-linux/),
+  que j'utilise sur chaque nouvelle machine Linux
+
 ## Expérience
 
 **Ingénieur Linux embarqué, R&D System Interface**, BALYO · avr. 2026 – aujourd’hui
