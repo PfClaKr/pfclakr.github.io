@@ -16,7 +16,7 @@ un pipeline de maintenance de sécurité : build, correctifs et déploiement aut
 En dehors du travail, j’aime descendre bas niveau : un [noyau x86 32 bits en Rust](/fr/posts/42/outer-core/unix/kfs-rust-kernel/)
 et des [fonctions de la libc en assembleur x86-64](/fr/posts/42/outer-core/unix/libasm/).
 
-Avant la tech, j’ai dirigé un restaurant sur les Champs-Élysées pendant près de sept ans : équipe, comptabilité, exploitation.
+Avant la tech, j’ai dirigé un restaurant sur les Champs-Élysées : équipe, comptabilité, exploitation.
 J’y ai appris le sens des responsabilités et le travail sous contraintes de production.
 
 ## Expérience
@@ -34,9 +34,9 @@ J’y ai appris le sens des responsabilités et le travail sous contraintes de p
 - Adaptation des anciennes plateformes PC industrielles et centralisation des logs de plusieurs robots pour le débogage de flotte.
 - Débogage bas niveau en C d’outils robotiques critiques.
 
-**Responsable de restaurant**, Restaurant Soon (Champs-Élysées) · mai 2018 – janv. 2025
+**Responsable de restaurant**, Restaurant Soon (Champs-Élysées)
 
-- Direction d’un restaurant de 56 couverts : équipe, comptabilité, maintenance, service. Poursuivi en parallèle de 42 à partir de 2021.
+- Direction d’un restaurant de 56 couverts : équipe, comptabilité, maintenance, service.
 
 ## Formation
 
