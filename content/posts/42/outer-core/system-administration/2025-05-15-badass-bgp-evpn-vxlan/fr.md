@@ -145,6 +145,18 @@ router bgp 1
   apparaît dès qu’un hôte a émis du trafic et que sa MAC a été apprise, et gagne la partie IP quand
   l’hôte a une adresse.
 
+Ce sont ces deux types qui font le travail dans ce projet, mais EVPN a d'autres types de routes, chacun pour sa situation.
+
+| Type | Nom | Rôle |
+|---|---|---|
+| 1 | Ethernet Auto-Discovery | En multihoming, quand un hôte est relié à deux leaves à la fois, signale vite qu'un lien est tombé |
+| 2 | MAC/IP Advertisement | Derrière quel VTEP se trouve la MAC (et l'IP) d'un hôte |
+| 3 | Inclusive Multicast Ethernet Tag | La liste des VTEP qui reçoivent le trafic BUM de ce VNI |
+| 4 | Ethernet Segment | Élit le leaf (DF) qui transmet le trafic BUM d'un segment multihomé |
+| 5 | IP Prefix | Annonce un préfixe IP lui-même, sans MAC, pour le routage L3 entre VNI |
+
+Les types 1 à 4 sont définis dans la RFC 7432, et le type 5 dans la RFC 9136.
+
 ```mermaid
 sequenceDiagram
     participant H1 as hôte 1

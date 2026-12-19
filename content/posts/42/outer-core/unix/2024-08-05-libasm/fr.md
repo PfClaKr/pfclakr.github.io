@@ -79,6 +79,24 @@ Deux détails dans ces quelques lignes :
   `push rax` corrige l'alignement *et* protège la valeur pendant l'appel, puisque `rax` n'est pas
   préservé. L'oublier marche la plupart du temps, puis plante dans la libc sur un `movaps`.
 
+### Numéros d'appels système et registres
+
+Les numéros d'appels système diffèrent selon le système et l'architecture. Le même `write` vaut 1 sous Linux x86-64, 4 sous Linux x86
+32 bits, et sous macOS c'est le numéro BSD 4 plus la valeur de classe `0x2000000`, soit `0x2000004`. Les numéros Linux se trouvent
+dans `/usr/include/x86_64-linux-gnu/asm/unistd_64.h`.
+
+Les registres d'arguments diffèrent aussi un peu de ceux d'un appel de fonction.
+
+| | Appel de fonction (System V) | `syscall` (Linux x86-64) |
+|---|---|---|
+| Numéro | | `rax` |
+| Arguments | `rdi`, `rsi`, `rdx`, `rcx`, `r8`, `r9` | `rdi`, `rsi`, `rdx`, `r10`, `r8`, `r9` |
+| Retour | `rax` | `rax`, `-errno` en cas d'échec |
+| Écrasés | Tous les registres sauvegardés par l'appelant | `rcx`, `r11` |
+
+Seul le quatrième argument passe par `r10` au lieu de `rcx`, parce que l'instruction `syscall` elle-même range l'adresse de retour
+dans `rcx` et le registre des drapeaux dans `r11`. Il ne faut donc pas compter sur une valeur gardée dans `rcx` après un `syscall`.
+
 ## strdup appelle du C
 
 `ft_strdup` enchaîne tout : notre `ft_strlen`, le `malloc` de la libc, puis notre `ft_strcpy`.

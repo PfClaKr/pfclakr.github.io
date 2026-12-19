@@ -109,6 +109,33 @@ rien lui-même. Ctrl-D n'est pas un signal du tout : `readline` renvoie `NULL` e
 shell quitte. Le sujet autorise une seule variable globale, et la nôtre contient juste ce qu'il faut :
 le dernier code de sortie, le nombre d'enfants en cours et un PID.
 
+## Les règles du code de sortie
+
+Les nombres qui finissent dans `$?` suivent des conventions que bash respecte, et c'est aussi là que les tests comparatifs divergent
+le plus souvent.
+
+| Valeur | Sens |
+|---|---|
+| 0 | Succès |
+| 1 | Échec général (par exemple `cd` vers un répertoire absent) |
+| 2 | Erreur de syntaxe, mauvais usage d'un builtin |
+| 126 | Trouvé mais non exécutable (pas de droit, ou un répertoire) |
+| 127 | Commande introuvable |
+| 128 + n | Terminé par le signal n (`Ctrl+C` donne 130, `Ctrl+\` 131) |
+
+Le statut d'un enfant revient emballé dans le seul entier que renvoie `waitpid`, et les macros qui le déballent dépendent de sa sortie
+normale ou de sa mort par un signal.
+
+```c
+if (WIFEXITED(status))
+    last_status = WEXITSTATUS(status);        // le n de exit(n), 0–255
+else if (WIFSIGNALED(status))
+    last_status = 128 + WTERMSIG(status);
+```
+
+Seule la valeur passée à `exit` modulo 256 survit, donc `exit 256` devient 0 et `exit -1` devient 255. Le statut d'un pipeline est
+celui de sa dernière commande, et ceux des commandes précédentes sont perdus.
+
 ## Tester contre bash
 
 Le dépôt contient un testeur qui lance des centaines de lignes de commande dans bash et dans

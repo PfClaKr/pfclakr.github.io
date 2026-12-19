@@ -58,6 +58,23 @@ l'ordonnancement. Le décalage marche en pratique ; l'ordre est une preuve.
 Un philosophe seul n'a qu'une fourchette. Il la prend, ne peut jamais en avoir une deuxième, et doit
 mourir à l'heure : c'est un cas particulier dans le code.
 
+### Les quatre conditions de l'interblocage
+
+On sait qu'un interblocage ne se produit que si les quatre conditions ci-dessous sont réunies en même temps (les conditions de
+Coffman), donc l'éviter revient toujours à casser l'une d'elles.
+
+| Condition | Sens | Pour les philosophes |
+|---|---|---|
+| Exclusion mutuelle | Une ressource ne sert qu'à un seul à la fois | Deux philosophes ne peuvent pas tenir la même fourchette |
+| Détention et attente | On garde une ressource en attendant une autre | Tenir la fourchette de gauche en attendant celle de droite |
+| Pas de préemption | On ne peut pas reprendre une ressource détenue par un autre | On ne peut pas prendre la fourchette du voisin |
+| Attente circulaire | Les attentes forment un cycle | Chacun tient sa gauche et attend sa droite |
+
+Fixer l'ordre de prise des fourchettes (la plus petite d'abord, ou un ordre inverse pour les philosophes pairs et impairs) casse
+l'attente circulaire, et l'approche du « serveur », qui ne laisse s'asseoir que n-1 philosophes à la fois, casse la même condition en
+empêchant le cycle de se refermer. Reposer la première fourchette quand on ne peut pas prendre la seconde casse plutôt la détention
+et l'attente, mais il faut alors se méfier du livelock, où tout le monde prend et repose sans fin.
+
 ## Surveiller la mort
 
 Chaque philosophe a un second thread, un moniteur, qui vérifie depuis combien de temps il a commencé

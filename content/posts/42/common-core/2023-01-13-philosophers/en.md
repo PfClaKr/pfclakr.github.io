@@ -54,6 +54,23 @@ ordering is a proof.
 One philosopher alone has only one fork. They pick it up, can never get a second, and must die on
 time, which is a special case in the code.
 
+### The four conditions for deadlock
+
+Deadlock is known to occur only when the four conditions below all hold at once (the Coffman conditions), so preventing it always
+comes down to breaking one of them.
+
+| Condition | Meaning | For the dining philosophers |
+|---|---|---|
+| Mutual exclusion | A resource can be used by only one at a time | Two philosophers cannot hold one fork |
+| Hold and wait | Holding one resource while waiting for another | Holding the left fork while waiting for the right |
+| No preemption | A resource held by someone cannot be taken away | You cannot take a neighbour's fork |
+| Circular wait | The waiting forms a cycle | Everyone holds their left fork and waits for the right |
+
+Fixing the order in which forks are taken (lowest number first, or even and odd philosophers in opposite orders) breaks circular
+wait, and the "waiter" approach, which lets at most n-1 philosophers sit at once, breaks the same condition by never letting the
+cycle close. Putting the first fork down when the second cannot be taken breaks hold and wait instead, but then you have to watch
+out for livelock, where everyone keeps picking up and putting down forever.
+
 ## Watching for death
 
 Each philosopher gets a second thread, a monitor, that checks how long ago it last started eating:

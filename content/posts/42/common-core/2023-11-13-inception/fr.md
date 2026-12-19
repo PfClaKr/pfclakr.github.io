@@ -94,6 +94,27 @@ fichiers statiques (images, CSS), et php-fpm exécute les fichiers PHP depuis le
 certificat TLS est auto-signé avec `openssl req -x509` à la construction, donc le navigateur avertit,
 ce qui est normal.
 
+## Ce qui distingue TLS 1.2 de TLS 1.3
+
+Si l'on n'autorise que deux versions avec `ssl_protocols TLSv1.2 TLSv1.3;` dans nginx, c'est à cause des nombreuses faiblesses connues
+des versions précédentes, mais 1.2 et 1.3 diffèrent aussi beaucoup.
+
+| | TLS 1.2 | TLS 1.3 |
+|---|---|---|
+| Poignée de main | Deux allers-retours | Un aller-retour, zéro possible à la reprise |
+| Échange de clés | Transport de clé RSA autorisé | (EC)DHE uniquement, donc confidentialité persistante toujours assurée |
+| Suites de chiffrement | Des dizaines, dont des modes CBC et de vieux hachages | Cinq suites AEAD |
+| Certificat | Envoyé en clair | Envoyé chiffré |
+
+La confidentialité persistante (forward secrecy) signifie que même si la clé privée du serveur fuit plus tard, les échanges enregistrés
+par le passé ne peuvent pas être déchiffrés. TLS 1.2 l'obtient quand on choisit une suite ECDHE, alors qu'en 1.3 c'est la seule
+option. On peut vérifier que la configuration se comporte comme prévu ainsi.
+
+```sh
+openssl s_client -connect localhost:443 -tls1_1 </dev/null   # un échec de poignée de main est normal
+openssl s_client -connect localhost:443 -tls1_3 </dev/null   # Protocol: TLSv1.3
+```
+
 ## Ce que je corrigerais aujourd'hui
 
 Inception est passé, mais en le relisant, quelques points ressortent :

@@ -98,6 +98,23 @@ La leçon plus profonde, c'est que persistance et détection utilisent la même 
 Tout ce qu'un attaquant peut enregistrer, un défenseur peut l'énumérer. La seule asymétrie, c'est
 l'attention : l'attaquant n'a besoin que d'un endroit, le défenseur doit tous les connaître.
 
+## Vérifier l'intégrité avec la base des paquets
+
+Le gestionnaire de paquets d'une distribution enregistre une somme de contrôle pour chaque fichier qu'il installe, donc on peut
+vérifier par rapport à cet enregistrement si un binaire système a changé depuis l'installation.
+
+```sh
+dpkg -V                 # Debian/Ubuntu : n'affiche que les fichiers qui diffèrent
+rpm -Va                 # famille RHEL/Fedora
+dpkg -S /usr/sbin/sshd  # à quel paquet appartient ce fichier
+```
+
+Dans la sortie de `dpkg -V`, un `5` en troisième position signifie que le contenu (la somme de contrôle) diffère, et une ligne marquée
+`c` est un fichier de configuration, qu'un administrateur a pu modifier légitimement. La méthode a cependant une limite nette :
+quelqu'un qui a les droits root peut aussi modifier la base des paquets, donc sur un système suspect il est plus sûr de démarrer sur
+un support de confiance et de comparer avec les paquets d'origine. Les fichiers sans somme de contrôle, ceux qui n'appartiennent à
+aucun paquet, et les emplacements de configuration comme les unités systemd et cron demandent un examen à part.
+
 ## La check-list du défenseur
 
 Ce que ft_shield enseigne vraiment, c'est une courte liste d'endroits à balayer sur un hôte Linux suspect :

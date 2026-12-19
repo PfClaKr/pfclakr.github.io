@@ -131,6 +131,23 @@ static ssize_t foo_write(struct file *f, const char __user *buf, size_t count, l
 Un mutex convient ici parce qu'on est en contexte de processus et qu'on a le droit de dormir. Dans un
 gestionnaire d'interruption, il faudrait un spinlock.
 
+## Les canaux entre l'espace utilisateur et le noyau
+
+En plus du périphérique misc et de debugfs utilisés dans ce projet, le noyau a plusieurs moyens d'exposer quelque chose à l'espace
+utilisateur, chacun pour un usage un peu différent.
+
+| Canal | Forme | Usage habituel |
+|---|---|---|
+| Périphérique caractère | `read`, `write`, `ioctl` sur `/dev/...` | Les périphériques traités comme du matériel ou des flux |
+| sysfs | Une valeur par fichier sous `/sys/...` | Attributs des périphériques et pilotes, traités comme une ABI stable |
+| procfs | `/proc/...` | Informations sur les processus, et informations système historiques |
+| debugfs | `/sys/kernel/debug/...` | Pour les développeurs, le format peut changer à tout moment |
+| netlink | Sockets | Configuration réseau, événements envoyés par le noyau (udev entre autres) |
+
+Pour exposer quelque chose de nouveau, mieux vaut d'abord décider si la valeur est une interface qu'on gardera. Une fois que des
+programmes de l'espace utilisateur s'appuient sur un fichier sysfs, il devient difficile à changer, c'est pourquoi l'usage est de
+mettre les informations de débogage dans debugfs, où aucun format n'est promis.
+
 ## Parcourir l'arbre des montages
 
 L'exercice 09 liste chaque point de montage dans `/proc/mymounts`, comme un `/proc/mounts` simplifié. Les

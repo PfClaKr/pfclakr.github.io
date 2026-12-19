@@ -108,6 +108,32 @@ itself. Ctrl-D is not a signal at all: `readline` returns `NULL` at end of input
 exits. The subject allows a single global variable, and ours holds just enough for this: the last
 exit status, the number of running children, and a PID.
 
+## The rules for exit status
+
+The numbers that end up in `$?` follow conventions that bash keeps, and they are also where comparison tests most often disagree.
+
+| Value | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | General failure (such as `cd` into a missing directory) |
+| 2 | Syntax error, misuse of a builtin |
+| 126 | Found but not executable (no permission, or a directory) |
+| 127 | Command not found |
+| 128 + n | Terminated by signal n (`Ctrl+C` gives 130, `Ctrl+\` 131) |
+
+A child's status comes back packed in the single integer `waitpid` returns, and the macros that unpack it depend on whether it exited
+normally or was killed by a signal.
+
+```c
+if (WIFEXITED(status))
+    last_status = WEXITSTATUS(status);        // the n of exit(n), 0–255
+else if (WIFSIGNALED(status))
+    last_status = 128 + WTERMSIG(status);
+```
+
+Only the value passed to `exit` modulo 256 survives, so `exit 256` becomes 0 and `exit -1` becomes 255. A pipeline's status is that of
+its last command, and the statuses of the earlier commands are discarded.
+
 ## Testing against bash
 
 The repository includes a tester that runs hundreds of command lines in both bash and minishell and

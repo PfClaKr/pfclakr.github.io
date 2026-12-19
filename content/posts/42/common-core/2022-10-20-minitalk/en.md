@@ -84,6 +84,25 @@ With only one bit in flight, nothing can be merged. Before sending the message, 
 sends eight zero bits as a handshake: if `kill()` fails or no ack comes back, the PID is wrong and it
 stops right there.
 
+## Standard and real-time signals
+
+Standard signals such as `SIGUSR1` do not pile up because the kernel keeps a single "pending" bit per signal. If the same signal
+arrives twice before it is handled, the bit is already set and the second one simply vanishes.
+
+POSIX also has real-time signals, which do not have this problem. On Linux they run from `SIGRTMIN` to `SIGRTMAX`, and they differ
+from standard signals in three ways.
+
+| | Standard signals | Real-time signals |
+|---|---|---|
+| Same signal sent several times | Merged into one | Queued, one per send |
+| Order | Unspecified | Lowest number first, same number in sending order |
+| Carrying a value | Impossible | `sigqueue` sends one integer or pointer along |
+
+So with real-time signals and `sigqueue`, a whole byte could travel as the value of one signal instead of one bit at a time. The
+queue is bounded by a per-user limit (`ulimit -i`, `RLIMIT_SIGPENDING`), though, so it does not grow forever, and past the limit
+`sigqueue` fails with `EAGAIN`. Either way, signals are meant to say "something happened", and for moving a lot of data, pipes and
+sockets are the right tool.
+
 ## What I'd change today
 
 - The flag shared with the handler should be `volatile sig_atomic_t`, not a plain `int`. Without

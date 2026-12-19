@@ -143,6 +143,18 @@ router bgp 1
   a host has sent traffic and its MAC has been learned, and it gains the IP part once the host has
   an address.
 
+These two types do the work in this project, but EVPN has more route types, each for its own situation.
+
+| Type | Name | What it does |
+|---|---|---|
+| 1 | Ethernet Auto-Discovery | In multihoming, where one host attaches to two leaves at once, quickly signals that one link is down |
+| 2 | MAC/IP Advertisement | Which VTEP a host's MAC (and IP) sits behind |
+| 3 | Inclusive Multicast Ethernet Tag | The list of VTEPs that receive this VNI's BUM traffic |
+| 4 | Ethernet Segment | Elects the leaf (DF) that forwards BUM traffic for a multihomed segment |
+| 5 | IP Prefix | Advertises an IP prefix itself without a MAC, used for L3 routing between VNIs |
+
+Types 1 to 4 are defined in RFC 7432, and type 5 in RFC 9136.
+
 ```mermaid
 sequenceDiagram
     participant H1 as host 1

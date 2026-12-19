@@ -238,6 +238,31 @@ When something does go wrong, the panic handler clears the screen, prints the lo
 message from `PanicInfo`, disables interrupts, wipes the registers, resets the stack pointer and
 halts.
 
+## Looking into the kernel with QEMU and GDB
+
+The most frustrating moments in kernel work are a frozen screen or QEMU rebooting over and over, and QEMU has options that show the
+cause.
+
+| Option | What it does |
+|---|---|
+| `-s -S` | Waits for GDB on port 1234 and stops before the first instruction |
+| `-no-reboot` | Stops instead of rebooting on a triple fault |
+| `-d int,cpu_reset` | Logs interrupts and exceptions, and the registers right before a CPU reset |
+| `-monitor stdio` | Inspect state from the QEMU monitor with `info registers`, `info mem`, `info tlb` |
+
+On the GDB side, loading the kernel ELF and connecting lets you follow along at source level.
+
+```sh
+gdb kernel.elf                    # the built kernel ELF
+(gdb) target remote :1234
+(gdb) break kernel_main
+(gdb) continue
+```
+
+When reboots loop, `-no-reboot -d int` showing the last exception is the quickest way in. If exception 13 (general protection fault)
+or 14 (page fault) is followed by 8 (double fault), the IDT entry or the stack that should handle it is wrong. For a page fault,
+`CR2` holds the faulting address, which helps a lot when hunting mistakes in the step that turns paging on.
+
 ## What Rust gave us, and what it didn't
 
 - `unsafe` stays at the edges. Assembly, port I/O and fixed physical addresses (`0x800`,

@@ -58,6 +58,35 @@ if (!new_s[i])
 `calloc`. `nmemb * size` peut déborder et allouer silencieusement un tout petit buffer : cette
 multiplication mérite une vérification.
 
+## Comment tester ses propres fonctions
+
+L'avantage de réécrire la libc, c'est que les bonnes réponses sont déjà sur le système. Un petit test qui donne la même entrée à la
+vraie fonction et à la sienne, puis compare les résultats, trouve bien plus de bugs que les cas imaginés à la main.
+
+```c
+for (int i = 0; i < 100000; i++) {
+    size_t n = rand() % 64;
+    fill_random(a, sizeof a);
+    memcpy(b, a, sizeof a);
+    memmove(a + 3, a, n);          // la vraie
+    ft_memmove(b + 3, b, n);       // la mienne
+    assert(memcmp(a, b, sizeof a) == 0);
+}
+```
+
+Certaines choses échappent à la seule comparaison, donc il vaut la peine d'ajouter des outils.
+
+- `-fsanitize=address` : s'arrête sur la ligne même qui lit ou écrit hors d'un tampon, particulièrement utile pour les fonctions au
+  calcul de taille délicat comme `strlcat`.
+- `-fsanitize=undefined` : signale les comportements indéfinis dont le résultat a l'air juste par hasard, comme un débordement
+  d'entier signé. Il se déclenche souvent sur `INT_MIN` dans `atoi` ou `itoa`.
+- `valgrind --leak-check=full` : pour les fonctions qui allouent, comme `split` ou `strjoin`, vérifie que le chemin d'échec libère
+  ce qui a déjà été alloué.
+
+Les valeurs limites demandent une attention à part : la longueur 0, la chaîne vide, la recherche de `'\0'` (`strchr(s, '\0')` doit
+pointer sur le NUL final) et les `char` négatifs (`memchr` et `memcmp` comparent en `unsigned char`) sont les endroits où l'on se
+trompe souvent.
+
 ## Construire une bibliothèque statique
 
 Une bibliothèque statique n’est qu’une archive de fichiers objets :

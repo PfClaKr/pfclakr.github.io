@@ -110,6 +110,22 @@ volontairement avec `--ttl 1`. Avec `-v`, le programme affiche aussi l’en-têt
 présentation qu’inetutils, ainsi que notre en-tête echo d’origine, que le routeur recopie dans son
 message d’erreur. Tout ce qui ne nous concerne pas est ignoré, et on relit.
 
+### Les messages ICMP qu'on croise souvent
+
+ping ne reçoit pas que des echo reply, et connaître les types courants rend sa sortie plus facile à lire.
+
+| Type | Nom | Codes courants |
+|---|---|---|
+| 0 | Echo Reply | |
+| 3 | Destination Unreachable | 0 réseau, 1 hôte, 3 port, 4 fragmentation nécessaire |
+| 5 | Redirect | Une meilleure passerelle existe |
+| 8 | Echo Request | |
+| 11 | Time Exceeded | 0 TTL épuisé en transit, 1 délai de réassemblage dépassé |
+
+Selon la RFC 792, un message d'erreur contient l'en-tête IP du paquet fautif et les 8 octets qui le suivent. Pour une requête echo,
+ces 8 octets sont justement l'en-tête ICMP (type, code, checksum, id, numéro de séquence), donc ping peut lire l'id et le numéro dans
+l'erreur pour savoir à quelle requête elle se rapporte, et si c'est bien son propre processus qui l'a envoyée.
+
 ## Des statistiques de RTT sans stocker les mesures
 
 La ligne de résumé se termine par `min/avg/max/stddev`. Au lieu de garder chaque temps

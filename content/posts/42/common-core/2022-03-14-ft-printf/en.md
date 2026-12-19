@@ -55,6 +55,26 @@ Two details hide in there:
   reinterprets it as a pointer. That's why compilers warn about format strings and why
   `printf(user_input)` is a security bug (see [RainFall](/posts/42/outer-core/security/rainfall/)).
 
+### What va_list really is
+
+What `va_list` is varies by platform, and on x86-64 Linux (the System V ABI) it is a rather concrete structure. Arguments are passed
+in registers first, so a variadic function spills its argument registers into a save area on the stack when it starts, and the
+`va_list` remembers how far it has read through that area and through the remaining arguments passed on the stack.
+
+```c
+typedef struct {
+    unsigned int gp_offset;       // where the next integer register argument is
+    unsigned int fp_offset;       // where the next floating-point register argument is
+    void *overflow_arg_area;      // arguments passed on the stack
+    void *reg_save_area;          // where the registers were spilled
+} va_list[1];
+```
+
+`va_arg(ap, int)` reads from the register area while `gp_offset` is still inside it, and from `overflow_arg_area` once it is used up.
+`double` follows its own `fp_offset`, so integers and floating-point values can be pulled out in order even when mixed. And since
+`va_list` is an array type, passing it to another function passes a pointer: when the callee reads with `va_arg`, the caller's
+position moves too. That is why, to walk the same arguments twice, you copy with `va_copy` first.
+
 ## Printing numbers
 
 Every number goes through the same recursive idea: print the higher digits first, then the last one.

@@ -76,6 +76,24 @@ Two details in those few lines:
   *and* keeps the value safe across the call, since `rax` is caller-saved. Forgetting this works most
   of the time and then crashes inside libc on a `movaps`.
 
+### Syscall numbers and registers
+
+Syscall numbers differ by operating system and architecture. The same `write` is 1 on x86-64 Linux, 4 on 32-bit x86 Linux, and on
+macOS it is the BSD number 4 plus the class value `0x2000000`, giving `0x2000004`. The Linux numbers can be looked up in
+`/usr/include/x86_64-linux-gnu/asm/unistd_64.h`.
+
+The argument registers also differ slightly from a function call.
+
+| | Function call (System V) | `syscall` (Linux x86-64) |
+|---|---|---|
+| Number | | `rax` |
+| Arguments | `rdi`, `rsi`, `rdx`, `rcx`, `r8`, `r9` | `rdi`, `rsi`, `rdx`, `r10`, `r8`, `r9` |
+| Return | `rax` | `rax`, `-errno` on failure |
+| Clobbered | All caller-saved registers | `rcx`, `r11` |
+
+Only the fourth argument uses `r10` instead of `rcx`, because the `syscall` instruction itself stores the return address in `rcx` and
+the flags register in `r11`. So a value kept in `rcx` must not be expected to survive a `syscall`.
+
 ## strdup calls into C
 
 `ft_strdup` chains everything: our `ft_strlen`, libc's `malloc`, then our `ft_strcpy`.

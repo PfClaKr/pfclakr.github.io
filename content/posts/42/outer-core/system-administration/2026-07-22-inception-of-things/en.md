@@ -64,6 +64,24 @@ falls through to app3 as the default. It's the same virtual-host idea as the ngi
 now expressed declaratively and handled by the cluster instead of a hand-written server block. One app
 also runs three replicas, so the Service load-balances across pods.
 
+### Objects find each other by label
+
+Kubernetes objects mostly do not point at each other directly; they find each other through labels. Following the chain until one
+app receives a request looks like this.
+
+```mermaid
+flowchart LR
+  I["Ingress<br>host: app1.com"] -->|service name| S["Service app1<br>selector: app=app1"]
+  S -->|label selection| P1["Pod<br>app=app1"]
+  S -->|label selection| P2["Pod<br>app=app1"]
+  D["Deployment app1"] -->|created via a ReplicaSet| P1
+  D --> P2
+```
+
+Only the Ingress names its Service; the Service and the Deployment find Pods whose labels match their `selector`. So a typo in the Pod
+template's labels lets the Deployment create Pods that the Service never finds, and requests come back as 503. Then
+`kubectl get endpoints app1` or `kubectl get pods -l app=app1` shows which Pods the Service actually holds, and the cause is plain.
+
 ## P3: GitOps with Argo CD
 
 Part 3 is the point of the whole project. Instead of running `kubectl apply` by hand, a controller

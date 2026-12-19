@@ -55,6 +55,34 @@ if (!new_s[i])
 `calloc`. `nmemb * size` can overflow and silently allocate a tiny buffer, so that
 multiplication deserves a check.
 
+## How to test your own functions
+
+The nice thing about reimplementing libc is that the right answers are already on the system. A small test that feeds the same input
+to the real function and to yours and compares the results finds far more bugs than thinking up cases by hand.
+
+```c
+for (int i = 0; i < 100000; i++) {
+    size_t n = rand() % 64;
+    fill_random(a, sizeof a);
+    memcpy(b, a, sizeof a);
+    memmove(a + 3, a, n);          // the real one
+    ft_memmove(b + 3, b, n);       // mine
+    assert(memcmp(a, b, sizeof a) == 0);
+}
+```
+
+Some things comparison alone does not catch, so it is worth adding tools.
+
+- `-fsanitize=address`: stops on the very line that reads or writes outside a buffer, particularly useful for functions with tricky
+  size arithmetic such as `strlcat`.
+- `-fsanitize=undefined`: reports undefined behaviour whose result happens to look right, such as signed integer overflow. It often
+  fires on `INT_MIN` in `atoi` or `itoa`.
+- `valgrind --leak-check=full`: for allocating functions such as `split` or `strjoin`, checks that the failure path frees what was
+  already allocated.
+
+Boundary values need their own attention: length 0, the empty string, searching for `'\0'` (`strchr(s, '\0')` must point at the final
+NUL), and negative `char` values (`memchr` and `memcmp` compare as `unsigned char`) are where mistakes are common.
+
 ## Building a static library
 
 A static library is just an archive of object files:

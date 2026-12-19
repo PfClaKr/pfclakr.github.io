@@ -132,6 +132,18 @@ router bgp 1
 - Type 2 (MAC/IP Advertisement): "MAC `aa:bb:…`(와 IP 20.1.1.1)는 내 뒤에 있다." 호스트가 트래픽을 보내 MAC이 학습되면 생기고,
   호스트에 주소가 생기면 IP 부분이 붙습니다.
 
+이 과제에서 일을 하는 건 이 두 타입이지만, EVPN에는 경로 타입이 더 있고 각자 맡은 상황이 다릅니다.
+
+| 타입 | 이름 | 하는 일 |
+|---|---|---|
+| 1 | Ethernet Auto-Discovery | 호스트 하나가 리프 두 대에 동시에 붙는 멀티호밍에서, 한쪽 링크가 끊기면 빠르게 알림 |
+| 2 | MAC/IP Advertisement | 호스트의 MAC(과 IP)이 어느 VTEP 뒤에 있는지 |
+| 3 | Inclusive Multicast Ethernet Tag | 이 VNI의 BUM 트래픽을 받을 VTEP 목록 |
+| 4 | Ethernet Segment | 멀티호밍된 세그먼트에서 BUM 트래픽을 대표로 내보낼 리프(DF) 선출 |
+| 5 | IP Prefix | MAC 없이 IP 프리픽스 자체를 광고, VNI 사이의 L3 라우팅에 사용 |
+
+1번부터 4번은 RFC 7432에, 5번은 RFC 9136에 정의되어 있습니다.
+
 ```mermaid
 sequenceDiagram
     participant H1 as 호스트 1

@@ -63,6 +63,27 @@ if (fd < 0 || BUFFER_SIZE <= 0 || fd > 256)
 
 Toutes les fonctions travaillent ensuite sur `final_line[fd]` au lieu d'un pointeur unique.
 
+## Ce que read() renvoie vraiment
+
+`read(fd, buf, n)` lit « au plus n octets », donc il peut en renvoyer moins que n sans être à la fin du fichier. Ce qui revient
+dépend de ce à quoi le fd est relié.
+
+| Ce que désigne le fd | Ce que renvoie `read` |
+|---|---|
+| Un fichier ordinaire | En général les n octets complets, jusqu'à la fin |
+| Un terminal | Une ligne à la fois, ce que l'utilisateur a saisi avant d'appuyer sur Entrée |
+| Un pipe ou une socket | Ce qui est arrivé à cet instant, en attendant si rien n'est arrivé |
+
+La valeur de retour a trois sens : un nombre positif est le nombre d'octets lus, 0 signale la fin du fichier (pour un pipe, tous les
+écrivains ont fermé), et -1 une erreur dont la raison est dans `errno`. Un signal peut le faire échouer avec `EINTR`, et un fd non
+bloquant renvoie `EAGAIN` quand il n'y a rien à lire. Conclure « moins de n octets, donc c'est la fin » est donc faux sur un terminal
+ou un pipe : la fin est signalée par 0, et seulement par 0.
+
+`BUFFER_SIZE` fixe le nombre d'appels système. À 1, `read` est appelé pour chaque octet, ce qui est très lent, et s'il est trop grand
+on remplit un gros tampon même quand une seule ligne suffit. Le vrai `getline(3)` de la libc et stdio lisent en général par blocs de
+4 Ko à quelques dizaines de Ko dans un tampon interne et y découpent les lignes, et get_next_line refait en petit exactement cette
+structure.
+
 ## Là où ça casse
 
 - La mémoire. Chaque `strjoin` alloue une nouvelle chaîne et libère l'ancienne. Un `free`

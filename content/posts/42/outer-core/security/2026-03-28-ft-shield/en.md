@@ -96,6 +96,22 @@ The deeper lesson is that persistence and detection use the same handful of syst
 attacker can register, a defender can enumerate. The asymmetry is only attention: the attacker needs one
 spot, the defender has to know all of them.
 
+## Checking integrity against the package database
+
+A distribution's package manager records a checksum for every file it installs, so whether a system binary has changed since
+installation can be checked against that record.
+
+```sh
+dpkg -V                 # Debian/Ubuntu: lists only files that differ from the record
+rpm -Va                 # RHEL/Fedora family
+dpkg -S /usr/sbin/sshd  # which package this file belongs to
+```
+
+In `dpkg -V` output, a `5` in the third position means the content (checksum) differs, and a line marked `c` is a configuration file,
+which an administrator may legitimately have changed. The method has a clear limit, though: someone with root can also edit the
+package database, so on a suspect system it is safer to boot from trusted media and compare against the original packages. Files
+with no checksum, files that belong to no package, and configuration paths such as systemd units and cron need a separate look.
+
 ## The defender's checklist
 
 What ft_shield really teaches is a short list of places to sweep on a Linux host you suspect:

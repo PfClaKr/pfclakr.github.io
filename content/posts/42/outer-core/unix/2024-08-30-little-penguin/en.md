@@ -129,6 +129,23 @@ static ssize_t foo_write(struct file *f, const char __user *buf, size_t count, l
 A mutex is fine here because we're in process context and allowed to sleep. In an interrupt handler,
 it would have to be a spinlock.
 
+## The channels between user space and the kernel
+
+Besides the misc device and debugfs used in this project, the kernel has several ways to expose something to user space, each for a
+slightly different purpose.
+
+| Channel | Form | Typical use |
+|---|---|---|
+| Character device | `read`, `write`, `ioctl` on `/dev/...` | Devices handled like hardware or streams |
+| sysfs | One value per file under `/sys/...` | Device and driver attributes, treated as a stable ABI |
+| procfs | `/proc/...` | Process information, and long-standing system information |
+| debugfs | `/sys/kernel/debug/...` | For developers, the format may change at any time |
+| netlink | Sockets | Network configuration, events the kernel sends first (udev and others) |
+
+When exposing something new, it is best to decide first whether the value is an interface that will be kept. Once user space programs
+rely on a sysfs file it is hard to change, which is why the convention is to put debugging information in debugfs, where no format is
+promised.
+
 ## Walking the mount tree
 
 Assignment 09 lists every mount point in `/proc/mymounts`, like a simplified `/proc/mounts`. procfs

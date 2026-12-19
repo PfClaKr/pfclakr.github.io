@@ -114,6 +114,29 @@ chaque pixel : les valeurs RGB passent de [0, 255] à [−1, 1] puis sont tourn�
 surface (tangente, bitangente, normale), pour qu'une sphère lisse s'éclaire comme si elle avait du
 relief. C'est comme ça que la scène de la Terre a ses montagnes sans un seul polygone de plus.
 
+## La lumière s'additionne dans un espace linéaire
+
+Additionner et multiplier des intensités lumineuses n'est juste que sur la luminosité physique, c'est-à-dire des valeurs linéaires.
+Or les valeurs de couleur sur 8 bits que reçoit un écran utilisent un encodage non linéaire appelé sRGB, dans lequel 128 n'est pas
+moitié moins lumineux que 255 mais environ cinq fois moins. Écrivez les résultats tels quels dans 0–255 et toute la scène paraît
+sombre, avec un passage de la lumière à l'ombre beaucoup trop brusque.
+
+La correction habituelle consiste à calculer en valeurs linéaires et à appliquer le gamma juste avant d'écrire le pixel.
+
+```c
+static int to_srgb8(double linear)
+{
+    if (linear > 1.0)
+        linear = 1.0;                      // simple écrêtage ; un tone mapping est plus doux
+    return (int)(pow(linear, 1.0 / 2.2) * 255.0 + 0.5);
+}
+```
+
+À l'inverse, les couleurs déjà stockées en sRGB, comme les textures, doivent d'abord être ramenées en linéaire avec `pow(c, 2.2)`
+avant d'entrer dans le calcul. 2,2 est une approximation de la courbe sRGB ; la courbe exacte a un petit segment linéaire du côté
+sombre, mais la différence se voit à peine dans le rendu d'un lancer de rayons. Quand plusieurs lumières fortes se superposent et
+dépassent 1,0, un tone mapping comme `c / (1 + c)` à la place de l'écrêtage évite que les reflets ne virent au blanc uniforme.
+
 ## Ce qu'on améliorerait
 
 - L'atténuation de la lumière est une courbe linéaire réglée à la main. Physiquement, l'intensité

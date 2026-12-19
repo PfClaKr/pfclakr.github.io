@@ -92,6 +92,22 @@ def player_ready(self, n_client):
 wait until the first commits. `database_sync_to_async` runs the blocking ORM call in a thread so the
 async consumer doesn't stall the event loop.
 
+## Keeping the picture smooth when the server runs the game
+
+With the server owning the game state, the game is fair, but a client only learns new positions on each tick the server sends. Leave
+the picture unchanged between ticks and, whenever ticks are slower than the display refresh, the ball moves in jerks. Two techniques
+common in real-time games deal with this.
+
+- Interpolation: the client draws in between the two most recent states it received. It shows a moment slightly in the past
+  (usually one or two ticks) rather than the latest state, but the motion in between becomes smooth. It suits objects everyone sees,
+  such as the ball.
+- Prediction and reconciliation: your own paddle moves on screen as soon as the input is sent, without waiting for the server. When
+  the server's state arrives, the inputs since that point are reapplied on top of it, and the position is corrected only when it is
+  far off.
+
+Both require the server to stamp its states with a tick number or a time. And since either one creates a small gap between what is on
+screen and the server's truth, decisions such as whether the ball hit the paddle should stay with the server.
+
 ## Reconnecting
 
 Refreshing the page closes the WebSocket. Without care, that ends the game for everyone. Each browser

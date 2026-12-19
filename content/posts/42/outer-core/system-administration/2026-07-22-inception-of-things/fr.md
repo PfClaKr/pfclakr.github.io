@@ -66,6 +66,25 @@ retombe sur app3 par défaut. C'est la même idée d'hôte virtuel que la config
 exprimée cette fois de façon déclarative et gérée par le cluster au lieu d'un bloc de serveur écrit à la
 main. Une application tourne aussi en trois répliques, donc le Service répartit la charge entre les pods.
 
+### Les objets se trouvent par leurs labels
+
+Les objets Kubernetes ne se désignent en général pas directement ; ils se trouvent par leurs labels. En suivant la chaîne jusqu'à ce
+qu'une application reçoive une requête, on obtient ceci.
+
+```mermaid
+flowchart LR
+  I["Ingress<br>host: app1.com"] -->|nom du service| S["Service app1<br>selector: app=app1"]
+  S -->|sélection par label| P1["Pod<br>app=app1"]
+  S -->|sélection par label| P2["Pod<br>app=app1"]
+  D["Deployment app1"] -->|créé via un ReplicaSet| P1
+  D --> P2
+```
+
+Seul l'Ingress désigne son Service par son nom ; le Service et le Deployment trouvent les Pods dont les labels correspondent à leur
+`selector`. Une faute de frappe dans les labels du modèle de Pod laisse donc le Deployment créer des Pods que le Service ne trouve
+jamais, et les requêtes reviennent en 503. Dans ce cas, `kubectl get endpoints app1` ou `kubectl get pods -l app=app1` montre quels Pods
+le Service tient réellement, et la cause saute aux yeux.
+
 ## P3 : le GitOps avec Argo CD
 
 La partie 3, c'est le but de tout le projet. Au lieu de lancer `kubectl apply` à la main, un contrôleur

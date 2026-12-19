@@ -62,6 +62,26 @@ if (fd < 0 || BUFFER_SIZE <= 0 || fd > 256)
 
 Every function then works on `final_line[fd]` instead of a single pointer.
 
+## What read() actually returns
+
+`read(fd, buf, n)` reads "at most n bytes", so it can return fewer than n without being at the end of the file. What comes back
+depends on what the fd is connected to.
+
+| What the fd refers to | What `read` returns |
+|---|---|
+| A regular file | Usually the full n bytes until the end is reached |
+| A terminal | One line at a time, as much as the user entered before pressing Enter |
+| A pipe or a socket | Whatever has arrived at that moment, waiting until something arrives if nothing has |
+
+The return value means one of three things: a positive number is the count of bytes read, 0 is end of file (for a pipe, every writer
+has closed), and -1 is an error with the reason in `errno`. A signal can make it fail with `EINTR`, and a non-blocking fd gives
+`EAGAIN` when there is nothing to read. So "fewer than n came back, so this is the end" is wrong on terminals and pipes: the end is
+signalled by 0 and only 0.
+
+`BUFFER_SIZE` sets the number of system calls. At 1, `read` is called once per byte, which is very slow, and when it is too large a
+big buffer gets filled even when a single line is needed. The real libc's `getline(3)` and stdio usually read in units of 4 KB to a
+few tens of KB into an internal buffer and cut lines out of it, and get_next_line is a small rebuild of exactly that structure.
+
 ## Where it goes wrong
 
 - Memory. Every `strjoin` allocates a new string and frees the old one. Miss one `free` and a

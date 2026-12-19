@@ -92,6 +92,27 @@ That's why the WordPress volume is mounted in both containers: nginx serves stat
 CSS) directly from it, and php-fpm executes the PHP files from the same path. The TLS certificate is
 self-signed with `openssl req -x509` at build time, so the browser warns, which is expected.
 
+## How TLS 1.2 and 1.3 differ
+
+Allowing only two versions with `ssl_protocols TLSv1.2 TLSv1.3;` in nginx is down to the many known weaknesses of the earlier ones,
+but 1.2 and 1.3 differ quite a lot too.
+
+| | TLS 1.2 | TLS 1.3 |
+|---|---|---|
+| Handshake | Two round trips | One round trip, zero possible on resumption |
+| Key exchange | RSA key transport allowed | (EC)DHE only, so forward secrecy is always there |
+| Cipher suites | Dozens, including CBC modes and old hashes | Five AEAD suites |
+| Certificate | Sent in the clear | Sent encrypted |
+
+Forward secrecy means that even if the server's private key leaks later, traffic recorded in the past cannot be decrypted. TLS 1.2
+gets it when an ECDHE suite is chosen, while in 1.3 it is the only option. Whether the configuration behaves as intended can be
+checked like this.
+
+```sh
+openssl s_client -connect localhost:443 -tls1_1 </dev/null   # a failed handshake is correct
+openssl s_client -connect localhost:443 -tls1_3 </dev/null   # Protocol: TLSv1.3
+```
+
 ## What I'd fix today
 
 Inception passed, but reading it again, a few things stand out:

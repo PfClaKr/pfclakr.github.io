@@ -66,6 +66,36 @@ correct mais coûteux. Un seul remplissage depuis `P`, suivi d'une vérification
 resté non visité et qu'une case visitée touche `E`, fait le même travail en une passe. C'est ce que
 j'écrirais aujourd'hui.
 
+### La profondeur de récursion, et le BFS
+
+Un remplissage par diffusion récursif est court et facile à lire, mais sa profondeur d'appel peut atteindre le nombre de cases. Sur
+une carte dont le sol serpente en une seule ligne, chaque case fait descendre la fonction d'un niveau, et la pile par défaut sous
+Linux fait en général 8 Mo (`ulimit -s`) : avec des cadres de quelques dizaines d'octets, la pile peut déborder vers quelques
+centaines de milliers de cases. Avec les tailles de carte du projet, cela compte rarement, mais pour un programme qui ne peut pas se
+fier à la taille de son entrée, c'est une différence à connaître.
+
+Faire la même vérification avec une boucle et une file supprime le problème de profondeur et en fait au passage un BFS.
+
+```c
+int queue[MAX_W * MAX_H], head = 0, tail = 0;
+queue[tail++] = start;
+seen[start] = 1;
+while (head < tail) {
+    int cur = queue[head++];
+    for (int d = 0; d < 4; d++) {
+        int next = cur + step[d];          // step = { -1, +1, -w, +w }
+        if (!seen[next] && map[next] != '1') {
+            seen[next] = 1;
+            queue[tail++] = next;
+        }
+    }
+}
+```
+
+Chaque case n'entre qu'une fois dans la file, donc celle-ci ne dépasse jamais la taille de la carte, et comme le BFS visite d'abord
+les cases les plus proches du départ, noter la distance à chaque visite donne aussi le nombre minimal de déplacements jusqu'à la
+sortie.
+
 ## La boucle de jeu
 
 La MiniLibX est pilotée par les événements : on enregistre un hook clavier et on rend la main à

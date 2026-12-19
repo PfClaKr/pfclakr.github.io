@@ -108,6 +108,22 @@ That gives the three cases from the diagram. A normal reply prints
 purpose with `--ttl 1`. With `-v`, the program also dumps the IP header in the same layout as
 inetutils, plus our original echo header, which the router quotes back inside its error. Anything that isn't ours is skipped and we read again.
 
+### ICMP messages you meet often
+
+ping does not only receive echo replies, and knowing the common types makes its output easier to read.
+
+| Type | Name | Common codes |
+|---|---|---|
+| 0 | Echo Reply | |
+| 3 | Destination Unreachable | 0 network, 1 host, 3 port, 4 fragmentation needed |
+| 5 | Redirect | A better gateway exists |
+| 8 | Echo Request | |
+| 11 | Time Exceeded | 0 TTL exceeded in transit, 1 reassembly time exceeded |
+
+Following RFC 792, an error message carries the IP header of the packet that caused it plus the 8 bytes after it. For an echo
+request those 8 bytes are exactly the ICMP header (type, code, checksum, id, sequence), so ping can read the id and sequence inside
+the error to tell which request it is about, and whether its own process sent it.
+
 ## RTT statistics without storing samples
 
 The summary line ends with `min/avg/max/stddev`. Instead of keeping every round-trip time in an

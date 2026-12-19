@@ -44,6 +44,30 @@ Fixed &Fixed::operator=(const Fixed &ref)
 }
 ```
 
+### La règle de trois, et le copy-and-swap
+
+Derrière la forme canonique orthodoxe se trouve une règle empirique qu'on appelle en général « la règle de trois ». Si vous avez dû
+écrire vous-même l'un des trois parmi le destructeur, le constructeur de copie et l'opérateur d'affectation par copie, c'est que la
+classe gère sa propre ressource (mémoire du tas, descripteur de fichier), et il faut presque à coup sûr écrire aussi les deux autres.
+C++11 y ajoute le constructeur et l'affectation par déplacement pour en faire « la règle de cinq », mais en C++98 il n'y en a que
+trois.
+
+L'affectation par copie est facile à rater, parce qu'elle doit gérer à la fois l'affectation à soi-même et une exception levée pendant
+l'allocation de la nouvelle mémoire. Le copy-and-swap confie le travail au constructeur de copie et règle les deux d'un coup.
+
+```cpp
+Buffer &Buffer::operator=(Buffer other)  // le passage par valeur appelle le constructeur de copie
+{
+    std::swap(_data, other._data);       // échange le mien avec la copie
+    std::swap(_size, other._size);
+    return *this;
+}                                        // other disparaît et libère l'ancienne ressource
+```
+
+Si la copie échoue, l'exception se produit avant d'entrer dans le corps et l'objet d'origine reste intact, et l'affectation à soi-même
+n'est qu'un échange avec une copie, donc elle n'a besoin d'aucun test particulier. Le prix est une copie même dans le cas de
+l'affectation à soi-même.
+
 ## Les nombres à virgule fixe
 
 Le module 02 construit une classe `Fixed` : un `int` dont les 8 bits de poids faible sont la partie

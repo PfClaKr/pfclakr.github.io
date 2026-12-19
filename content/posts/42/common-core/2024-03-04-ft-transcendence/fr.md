@@ -93,6 +93,23 @@ def player_ready(self, n_client):
 transaction jusqu'au commit de la première. `database_sync_to_async` exécute l'appel ORM bloquant dans
 un thread pour que le consumer asynchrone ne bloque pas la boucle d'événements.
 
+## Garder une image fluide quand le serveur fait tourner le jeu
+
+Quand le serveur possède l'état du jeu, la partie est équitable, mais un client n'apprend les nouvelles positions qu'à chaque tick
+envoyé par le serveur. Si l'image ne change pas entre deux ticks, la balle avance par à-coups dès que les ticks sont plus lents que le
+rafraîchissement de l'écran. Deux techniques courantes dans les jeux en temps réel traitent ce problème.
+
+- L'interpolation : le client dessine entre les deux derniers états reçus. Il montre un instant légèrement passé (en général un ou
+  deux ticks) plutôt que le dernier état, mais le mouvement intermédiaire devient fluide. Elle convient aux objets que tout le monde
+  voit, comme la balle.
+- La prédiction et la réconciliation : sa propre raquette bouge à l'écran dès que l'entrée est envoyée, sans attendre le serveur.
+  Quand l'état du serveur arrive, les entrées postérieures sont réappliquées par-dessus, et la position n'est corrigée que si l'écart
+  est grand.
+
+Les deux exigent que le serveur marque ses états d'un numéro de tick ou d'une heure. Et comme l'une comme l'autre crée un petit écart
+entre ce qui est à l'écran et la vérité du serveur, les décisions comme « la balle a-t-elle touché la raquette » doivent rester au
+serveur.
+
 ## La reconnexion
 
 Rafraîchir la page ferme la WebSocket. Sans précaution, ça termine la partie pour tout le monde. Chaque

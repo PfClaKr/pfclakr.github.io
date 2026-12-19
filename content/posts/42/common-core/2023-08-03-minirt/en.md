@@ -113,6 +113,29 @@ are mapped from [0, 255] to [−1, 1] and rotated into the surface's frame (tang
 so a smooth sphere shades as if it had relief. That's how the earth scene gets its mountains without a
 single extra polygon.
 
+## Light adds up in linear space
+
+Adding and multiplying light intensities is only correct on physical brightness, that is, linear values. The 8-bit colour values a
+screen receives, however, use a non-linear encoding called sRGB, in which 128 is not half as bright as 255 but roughly a fifth. Write
+computed results straight into 0–255 and the whole scene looks dark, with the transition from lit areas into shadow bending far too
+sharply.
+
+The usual fix is to compute in linear values and apply gamma just before writing the pixel.
+
+```c
+static int to_srgb8(double linear)
+{
+    if (linear > 1.0)
+        linear = 1.0;                      // plain clamp; tone mapping is softer
+    return (int)(pow(linear, 1.0 / 2.2) * 255.0 + 0.5);
+}
+```
+
+Conversely, colours already stored in sRGB, such as textures, must first be brought back to linear with `pow(c, 2.2)` before they
+enter the computation. 2.2 approximates the sRGB curve; the exact curve has a short linear segment at the dark end, but the difference
+is barely visible in a ray tracer's output. Where several bright lights overlap and exceed 1.0, tone mapping such as `c / (1 + c)`
+instead of a clamp keeps highlights from washing out to flat white.
+
 ## What we'd improve
 
 - The light falloff is a hand-tuned linear curve. Physically, intensity drops with the square of the

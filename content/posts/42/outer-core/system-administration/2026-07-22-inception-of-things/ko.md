@@ -59,6 +59,23 @@ rules:
 nginx 설정에서 본 가상 호스트 아이디어와 같은데, 이번에는 선언적으로 표현하고 손으로 쓴 서버 블록 대신 클러스터가 처리해 줍니다.
 한 앱은 레플리카를 세 개 돌려서 Service가 파드들 사이로 부하를 분산합니다.
 
+### 객체들은 레이블로 서로를 찾는다
+
+Kubernetes 객체들은 서로를 직접 가리키지 않고 대부분 레이블로 찾습니다. 앱 하나가 요청을 받기까지의 연결을 따라가 보면 이렇습니다.
+
+```mermaid
+flowchart LR
+  I["Ingress<br>host: app1.com"] -->|서비스 이름| S["Service app1<br>selector: app=app1"]
+  S -->|레이블 선택| P1["Pod<br>app=app1"]
+  S -->|레이블 선택| P2["Pod<br>app=app1"]
+  D["Deployment app1"] -->|ReplicaSet을 거쳐 생성| P1
+  D --> P2
+```
+
+Ingress만 Service를 이름으로 가리키고, Service와 Deployment는 `selector`의 레이블과 일치하는 Pod를 찾습니다. 그래서 Pod 템플릿의 레이블에
+오타가 있으면 Deployment가 만들기는 해도 Service가 찾지 못해서 요청이 503으로 돌아오게 됩니다. 이럴 때는
+`kubectl get endpoints app1`이나 `kubectl get pods -l app=app1`로 Service가 실제로 어떤 Pod를 잡고 있는지 보면 원인이 바로 드러납니다.
+
 ## P3: Argo CD로 GitOps
 
 파트 3이 과제 전체의 핵심입니다. `kubectl apply`를 손으로 돌리는 대신 컨트롤러가 Git 저장소를 지켜보면서 클러스터를 그 내용에

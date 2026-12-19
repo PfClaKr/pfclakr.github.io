@@ -83,6 +83,27 @@ Le score est juste le nombre d'opérations, donc les petites astuces comptent :
 - Cas particuliers. 3 éléments demandent au plus 2 opérations et 5 éléments au plus 12 ; les deux
   sont codés en dur.
 
+## Jusqu'où peut descendre le nombre d'opérations ?
+
+Les bornes inférieures du tri s'expriment en général en comparaisons, mais push_swap permet un calcul semblable en opérations. Il y a
+n! façons de disposer n nombres, et au plus 11^k suites de k opérations, donc certaines dispositions demandent forcément au moins
+log₁₁(n!) opérations pour être triées.
+
+| n | log₂(n!) (borne en comparaisons) | log₁₁(n!) (borne en opérations) |
+|---|---|---|
+| 3 | 2,6 | 0,7 |
+| 100 | environ 525 | environ 152 |
+| 500 | environ 3 768 | environ 1 089 |
+
+Les vraies opérations comptent beaucoup de combinaisons qui s'annulent ou ne font rien, donc s'approcher de cette borne est
+impossible, mais c'est un repère utile pour mesurer la distance d'un résultat au plancher.
+
+Une autre approche souvent comparée est le tri par base (radix sort). On remplace d'abord les nombres par leur rang de 0 à n-1, puis,
+en partant du bit le plus faible, on fait pour chaque bit un tour de la pile A en envoyant vers B avec `pb` les nombres dont ce bit
+vaut 0 et en faisant tourner les autres avec `ra`, avant de tout ramener avec `pa`. C'est court à écrire et le résultat dépend à peine
+de l'entrée, mais avec environ 1 100 opérations pour 100 nombres, cela en demande bien plus qu'un quicksort soigné ou une approche
+gloutonne.
+
 ## Ce que je ferais autrement
 
 Les pivots viennent de `(min + max) / 2`, le milieu de l'intervalle de valeurs, pas la médiane.

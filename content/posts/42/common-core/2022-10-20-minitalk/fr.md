@@ -85,6 +85,25 @@ Avec un seul bit en vol, rien ne peut être fusionné. Avant le message, le clie
 bits à zéro en guise de poignée de main : si `kill()` échoue ou qu'aucun accusé ne revient, le PID est
 mauvais et il s'arrête là.
 
+## Signaux standard et signaux temps réel
+
+Les signaux standard comme `SIGUSR1` ne s'accumulent pas parce que le noyau ne garde qu'un seul bit « en attente » par signal. Si le
+même signal arrive deux fois avant d'être traité, le bit est déjà levé et le second disparaît tout simplement.
+
+POSIX prévoit aussi des signaux temps réel, qui n'ont pas ce problème. Sous Linux ils vont de `SIGRTMIN` à `SIGRTMAX`, et ils diffèrent
+des signaux standard sur trois points.
+
+| | Signaux standard | Signaux temps réel |
+|---|---|---|
+| Même signal envoyé plusieurs fois | Fusionné en un seul | Mis en file, un par envoi |
+| Ordre | Non spécifié | Le plus petit numéro d'abord, et pour un même numéro l'ordre d'envoi |
+| Transporter une valeur | Impossible | `sigqueue` envoie un entier ou un pointeur avec le signal |
+
+Avec les signaux temps réel et `sigqueue`, un octet entier pourrait donc voyager comme valeur d'un seul signal au lieu d'un bit à la
+fois. La file est cependant bornée par une limite par utilisateur (`ulimit -i`, `RLIMIT_SIGPENDING`), donc elle ne grandit pas sans
+fin, et au-delà `sigqueue` échoue avec `EAGAIN`. Dans tous les cas, les signaux servent à dire « il s'est passé quelque chose », et
+pour déplacer beaucoup de données, les pipes et les sockets sont le bon outil.
+
 ## Ce que je changerais aujourd'hui
 
 - Le drapeau partagé avec le handler devrait être un `volatile sig_atomic_t`, pas un simple `int`.

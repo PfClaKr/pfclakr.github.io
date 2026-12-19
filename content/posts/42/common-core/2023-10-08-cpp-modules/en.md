@@ -43,6 +43,28 @@ Fixed &Fixed::operator=(const Fixed &ref)
 }
 ```
 
+### The rule of three, and copy-and-swap
+
+Behind the orthodox canonical form is a rule of thumb usually called "the rule of three". If you had to write one of the destructor,
+the copy constructor or the copy assignment operator yourself, the class manages a resource of its own (heap memory, a file
+descriptor), so you almost certainly need to write the other two as well. C++11 adds the move constructor and move assignment to make
+it "the rule of five", but in C++98 three is all there is.
+
+Copy assignment is easy to get wrong, because it has to handle both assignment to itself and an exception thrown while allocating new
+memory. Copy-and-swap hands the work to the copy constructor and solves both at once.
+
+```cpp
+Buffer &Buffer::operator=(Buffer other)  // taking it by value runs the copy constructor
+{
+    std::swap(_data, other._data);       // swap mine with the copy
+    std::swap(_size, other._size);
+    return *this;
+}                                        // other goes away and frees the old resource
+```
+
+If copying fails, the exception happens before the body is entered and the original object stays intact, and self-assignment is just
+a swap with a copy, so it needs no special check. The price is one copy even in the self-assignment case.
+
 ## Fixed-point numbers
 
 Module 02 builds a `Fixed` class: an `int` where the low 8 bits are the fraction. Converting is

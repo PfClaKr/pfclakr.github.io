@@ -52,6 +52,26 @@ else if (format == 'x' || format == 'X')
 - 아무것도 검사하지 않음: 형식은 `%s`인데 `int`를 넘기면 `va_arg`는 그걸 그대로 포인터로 해석합니다. 컴파일러가 형식 문자열을
   경고해 주는 이유이고, `printf(user_input)`이 보안 취약점이 되는 이유이기도 합니다([RainFall](/ko/posts/42/outer-core/security/rainfall/) 참고).
 
+### va_list는 실제로 무엇인가
+
+`va_list`가 무엇인지는 플랫폼마다 다른데, x86-64 Linux(System V ABI)에서는 꽤 구체적인 구조체입니다. 인자는 먼저 레지스터로
+넘어가기 때문에, 가변 인자 함수는 시작할 때 인자 레지스터를 스택의 저장 영역에 쏟아 두고, `va_list`는 그 영역과 스택에서 넘어온
+나머지 인자를 어디까지 읽었는지를 기억합니다.
+
+```c
+typedef struct {
+    unsigned int gp_offset;       // 다음 정수 레지스터 인자의 위치
+    unsigned int fp_offset;       // 다음 부동소수점 레지스터 인자의 위치
+    void *overflow_arg_area;      // 스택으로 넘어온 인자
+    void *reg_save_area;          // 레지스터를 쏟아 둔 영역
+} va_list[1];
+```
+
+`va_arg(ap, int)`는 `gp_offset`이 아직 레지스터 영역 안이면 거기서 읽고, 다 썼으면 `overflow_arg_area`에서 읽습니다. `double`은
+따로 `fp_offset`을 따라가기 때문에, 정수와 실수가 섞여 있어도 순서대로 꺼낼 수 있습니다. 그리고 `va_list`가 배열 타입이라 다른 함수에
+넘기면 포인터로 넘어가는데, 받은 함수가 `va_arg`로 읽으면 원래 쪽의 위치도 같이 움직입니다. 같은 인자를 두 번 훑어야 한다면
+`va_copy`로 복사해 두고 쓰셔야 하는 이유가 이것입니다.
+
 ## 숫자 출력
 
 숫자는 모두 같은 재귀 아이디어로 출력하는데, 윗자리를 먼저 출력하고 마지막 자리를 출력하는 방식입니다. 16진수는 진법 문자열만

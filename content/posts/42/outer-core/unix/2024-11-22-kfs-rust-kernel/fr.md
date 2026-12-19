@@ -250,6 +250,32 @@ Quand quelque chose tourne mal, le gestionnaire de panique efface l’écran, af
 et le message de `PanicInfo`, désactive les interruptions, remet les registres à zéro,
 réinitialise le pointeur de pile et s’arrête.
 
+## Regarder dans le noyau avec QEMU et GDB
+
+Les moments les plus frustrants du travail sur un noyau sont un écran figé ou un QEMU qui redémarre en boucle, et QEMU a des options
+qui en montrent la cause.
+
+| Option | Rôle |
+|---|---|
+| `-s -S` | Attend GDB sur le port 1234 et s'arrête avant la première instruction |
+| `-no-reboot` | S'arrête au lieu de redémarrer sur une triple faute |
+| `-d int,cpu_reset` | Journalise les interruptions et exceptions, et les registres juste avant une réinitialisation du CPU |
+| `-monitor stdio` | Inspecter l'état depuis le moniteur QEMU avec `info registers`, `info mem`, `info tlb` |
+
+Côté GDB, charger l'ELF du noyau et s'y connecter permet de suivre au niveau du source.
+
+```sh
+gdb kernel.elf                    # l’ELF du noyau compilé
+(gdb) target remote :1234
+(gdb) break kernel_main
+(gdb) continue
+```
+
+Quand les redémarrages tournent en boucle, `-no-reboot -d int` pour voir la dernière exception est le chemin le plus rapide. Si
+l'exception 13 (faute de protection générale) ou 14 (défaut de page) est suivie de 8 (double faute), c'est que l'entrée de l'IDT ou la
+pile censée la traiter est fausse. Pour un défaut de page, `CR2` contient l'adresse fautive, ce qui aide beaucoup à trouver les erreurs
+dans l'étape qui active la pagination.
+
 ## Ce que Rust nous a apporté, et ce qu’il n’a pas apporté
 
 - `unsafe` reste en bordure. L’assembleur, les E/S sur ports et les adresses physiques fixes

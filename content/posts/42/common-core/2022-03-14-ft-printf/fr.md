@@ -56,6 +56,27 @@ Deux détails s'y cachent :
   les chaînes de format, et que `printf(saisie_utilisateur)` est une faille
   (voir [RainFall](/fr/posts/42/outer-core/security/rainfall/)).
 
+### Ce qu'est vraiment un va_list
+
+Ce qu'est un `va_list` dépend de la plateforme, et sur Linux x86-64 (l'ABI System V) c'est une structure assez concrète. Les arguments
+passent d'abord par des registres, donc une fonction variadique déverse ses registres d'arguments dans une zone de sauvegarde sur la
+pile en démarrant, et le `va_list` retient jusqu'où il a lu dans cette zone et dans les arguments restants passés sur la pile.
+
+```c
+typedef struct {
+    unsigned int gp_offset;       // où est le prochain argument entier en registre
+    unsigned int fp_offset;       // où est le prochain argument flottant en registre
+    void *overflow_arg_area;      // arguments passés sur la pile
+    void *reg_save_area;          // où les registres ont été déversés
+} va_list[1];
+```
+
+`va_arg(ap, int)` lit dans la zone des registres tant que `gp_offset` y est encore, puis dans `overflow_arg_area` une fois celle-ci
+épuisée. Les `double` suivent leur propre `fp_offset`, donc on peut sortir dans l'ordre entiers et flottants même mélangés. Et comme
+`va_list` est un type tableau, le passer à une autre fonction revient à passer un pointeur : quand l'appelée lit avec `va_arg`, la
+position de l'appelant avance aussi. C'est pour cela que, pour parcourir deux fois les mêmes arguments, on copie d'abord avec
+`va_copy`.
+
 ## Afficher des nombres
 
 Tous les nombres suivent la même idée récursive : afficher d'abord les chiffres de poids fort, puis

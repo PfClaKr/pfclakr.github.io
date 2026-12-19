@@ -77,6 +77,21 @@ demande à être réveillé pour écrire qu'une fois une requête complète anal
 Sinon `EPOLLOUT` se déclenche en permanence, parce qu'une socket est presque toujours prête en
 écriture, et la boucle tourne à 100 % de CPU.
 
+### Déclenchement par niveau et par front
+
+`epoll` a deux modes de notification, et il faut choisir lequel avant d'écrire la boucle.
+
+- Par niveau (le mode par défaut) : tant qu'il reste des données à lire, `epoll_wait` renvoie ce fd à chaque fois. N'en lire qu'une
+  partie ne pose pas de problème puisque le tour suivant le signale à nouveau, et la sémantique est celle de `poll` et `select`, ce qui
+  facilite le portage.
+- Par front (`EPOLLET`) : ne signale qu'une fois, au moment où l'état change, c'est-à-dire à l'arrivée de nouvelles données. À chaque
+  notification, il faut lire jusqu'à `EAGAIN` pour vider le tampon, ce qui impose un fd non bloquant. Si l'on lit trop peu, plus rien
+  n'est signalé avant l'arrivée de nouvelles données, même s'il en reste, et la connexion a l'air bloquée.
+
+Le côté écriture a aussi un piège courant. Une socket est presque toujours prête en écriture, donc avec `EPOLLOUT` enregistré en
+permanence, un `epoll_wait` par niveau se réveille sans arrêt et brûle du CPU. L'approche habituelle est d'activer `EPOLLOUT` seulement
+quand une réponse attend d'être envoyée, et de le désactiver une fois qu'elle est partie.
+
 ## Les requêtes arrivent par morceaux
 
 TCP est un flux d'octets, pas un flux de messages. Un `recv()` peut renvoyer la moitié des en-têtes, ou
