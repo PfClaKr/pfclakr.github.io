@@ -53,11 +53,11 @@ hardest against. The problem isn't that a password is shared inside one site's t
 default ends up on every robot, in every manual, and in the head of every former employee and integrator.
 Secure by default means at least:
 
-- **a password that differs per robot or per site**, set at commissioning rather than shipped, with the
+- a password that differs per robot or per site, set at commissioning rather than shipped, with the
   shipped value usable only to set a new one;
-- **a rate limit** on login attempts, and failed attempts written to the log so (d)'s "report possible
+- a rate limit on login attempts, and failed attempts written to the log so (d)'s "report possible
   unauthorised access" has something to report;
-- and ideally **personal accounts** for technicians, so an action can be traced to a person, which the
+- and ideally personal accounts for technicians, so an action can be traced to a person, which the
   Machinery Regulation will ask for anyway on safety settings ([part 6](/posts/security/robotics/robot-sec-6-machinery/)).
 
 The same applies to the technicians' path. Ansible reaches the robot over SSH, which makes it the most
@@ -69,10 +69,10 @@ actually connect from, not on the customer Wi-Fi by default.
 
 A web HMI served locally can mean two different things, and the answer decides two requirements at once:
 
-- if it exists only for the robot's own screen, it should **listen on `127.0.0.1`** and nothing else. Then
+- if it exists only for the robot's own screen, it should listen on `127.0.0.1` and nothing else. Then
   it's not part of the network attack surface at all, and transport encryption is moot;
 - if operators also reach it from a tablet or a supervisor's PC over the site network, it's a network
-  service: it needs **TLS** (a per-robot certificate, ideally issued by a CA the customer trusts) and the
+  service: it needs TLS (a per-robot certificate, ideally issued by a CA the customer trusts) and the
   authentication above.
 
 Checking which case you're in takes one command on a running robot, and it's worth doing because

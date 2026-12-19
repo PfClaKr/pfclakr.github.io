@@ -28,8 +28,8 @@ système, et donc quelles questions reviendront.
 
 ## Le robot en zones et conduits
 
-L'IEC 62443 raisonne en **zones** (des groupes d'actifs aux mêmes exigences de sécurité) reliées par des
-**conduits** (les chemins de communication entre elles, qui portent les protections). Dessiner un robot de
+L'IEC 62443 raisonne en zones (des groupes d'actifs aux mêmes exigences de sécurité) reliées par des
+conduits (les chemins de communication entre elles, qui portent les protections). Dessiner un robot de
 cette façon est l'exercice le plus utile de toute la série, parce qu'il oblige à mettre chaque connexion sur la
 page :
 

@@ -54,11 +54,11 @@ et celle contre laquelle le CRA pousse le plus fort. Le problème n'est pas qu'i
 l'équipe d'un site ; c'est que la même valeur par défaut se retrouve sur chaque robot, dans chaque manuel, et
 dans la tête de chaque ancien employé et intégrateur. Sûr par défaut veut dire au minimum :
 
-- **un mot de passe différent par robot ou par site**, fixé à la mise en service plutôt que livré, la valeur
+- un mot de passe différent par robot ou par site, fixé à la mise en service plutôt que livré, la valeur
   livrée ne servant qu'à en définir une nouvelle ;
-- **une limite** sur les tentatives de connexion, et les échecs écrits dans le journal pour que le
+- une limite sur les tentatives de connexion, et les échecs écrits dans le journal pour que le
   « signalement d'accès non autorisé » de (d) ait quelque chose à signaler ;
-- et idéalement **des comptes personnels** pour les techniciens, pour qu'une action remonte à une personne,
+- et idéalement des comptes personnels pour les techniciens, pour qu'une action remonte à une personne,
   ce que le règlement Machines demandera de toute façon pour les réglages de sécurité
   ([partie 6](/fr/posts/security/robotics/robot-sec-6-machinery/)).
 
@@ -71,11 +71,11 @@ seulement là où les techniciens se connectent réellement, pas sur le Wi-Fi du
 
 Une IHM web servie localement peut vouloir dire deux choses, et la réponse tranche deux exigences d'un coup :
 
-- si elle n'existe que pour l'écran du robot, elle doit **écouter sur `127.0.0.1`** et nulle part ailleurs.
+- si elle n'existe que pour l'écran du robot, elle doit écouter sur `127.0.0.1` et nulle part ailleurs.
   Elle ne fait alors pas partie de la surface d'attaque réseau, et le chiffrement du transport ne se pose
   pas ;
 - si des opérateurs y accèdent aussi depuis une tablette ou le PC d'un superviseur par le réseau du site,
-  c'est un service réseau : il lui faut **TLS** (un certificat par robot, idéalement émis par une AC en
+  c'est un service réseau : il lui faut TLS (un certificat par robot, idéalement émis par une AC en
   laquelle le client a confiance) et l'authentification ci-dessus.
 
 Savoir dans quel cas on est prend une commande sur un robot en marche, et cela vaut la peine parce que la

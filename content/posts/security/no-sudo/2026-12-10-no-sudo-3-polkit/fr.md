@@ -35,7 +35,7 @@ sequenceDiagram
 | Autorité | `polkitd` (`org.freedesktop.PolicyKit1` sur le bus système) | Décide, à partir des actions et des règles |
 | Agent d'authentification | Une fenêtre de mot de passe, `pkttyagent` | Demande à un humain quand la décision est « authentification requise » |
 
-Le point clé : **polkit n'exécute rien.** Il répond à une question ; le service fait le travail dans son propre
+Le point clé : polkit n'exécute rien. Il répond à une question ; le service fait le travail dans son propre
 processus. Il compte aussi que le service désigne le sujet par son nom de bus plutôt que par son PID. Un PID est
 réutilisé après la fin d'un processus, et l'ancienne façon dont `pkcheck --process` désignait un sujet par PID et heure
 de démarrage avait une situation de concurrence (CVE-2013-4288). Un nom unique de bus désigne le même pair jusqu'à sa
@@ -43,7 +43,7 @@ déconnexion.
 
 ## Les actions : ce qui est demandé
 
-Un service déclare à l'avance les questions qu'il posera sous forme d'**actions**, dans des fichiers XML sous
+Un service déclare à l'avance les questions qu'il posera sous forme d'actions, dans des fichiers XML sous
 `/usr/share/polkit-1/actions/`. Réduite, la partie gestion des unités du fichier de systemd donne :
 
 ```xml
@@ -77,13 +77,13 @@ administrateur), et des variantes `_keep` qui ne redemandent pas pendant un mome
 pour une session locale active et `auth_admin_keep` sinon : la personne devant le portable redémarre directement,
 celle qui arrive en SSH doit fournir un mot de passe administrateur.
 
-Un service peut joindre des **details** à sa question. Quand systemd demande pour une opération sur une unité, il
+Un service peut joindre des details à sa question. Quand systemd demande pour une opération sur une unité, il
 ajoute `unit` (le nom de l'unité) et `verb` (`start`, `stop`, `restart`…). Le « décider selon les arguments » que la
 politique du bus ne permettait pas dans la partie 2 devient possible ici.
 
 ## Les règles : changer les valeurs par défaut
 
-Les valeurs par défaut se changent avec des **règles**, des fichiers JavaScript lus dans `/usr/share/polkit-1/rules.d/`
+Les valeurs par défaut se changent avec des règles, des fichiers JavaScript lus dans `/usr/share/polkit-1/rules.d/`
 et dans `/etc/polkit-1/rules.d/`. Les fichiers des deux répertoires sont exécutés ensemble dans l'ordre de leur nom ; à
 nom égal, celui de `/etc` l'emporte.
 
@@ -104,8 +104,8 @@ polkit.addRule(function (action, subject) {
 - `subject` a des propriétés comme `user`, `groups`, `pid`, `local`, `active`, `session`, et `isInGroup()`.
 - `polkit.log()` écrit une ligne dans le log de polkitd (le journal).
 
-`subject.groups` n'est pas la liste des groupes supplémentaires réels du processus, mais **les groupes de
-l'utilisateur dans la base des utilisateurs**. Un groupe ajouté à un service systemd avec `SupplementaryGroups=` est
+`subject.groups` n'est pas la liste des groupes supplémentaires réels du processus, mais les groupes de
+l'utilisateur dans la base des utilisateurs. Un groupe ajouté à un service systemd avec `SupplementaryGroups=` est
 invisible pour polkit. On y revient dans la partie 5.
 
 ## Points d'attention sous Debian 12
@@ -113,11 +113,11 @@ invisible pour polkit. On y revient dans la partie 5.
 Debian est longtemps restée sur polkit 0.105, qui utilisait des fichiers `.pkla` au format INI au lieu de règles
 JavaScript. Le passage à polkit 122 dans Debian 12 (bookworm) a changé plusieurs choses.
 
-- **Les règles sont des `.rules`.** Les anciens `.pkla` ne sont lus que si le paquet `polkitd-pkla` est installé. De
+- Les règles sont des `.rules`. Les anciens `.pkla` ne sont lus que si le paquet `polkitd-pkla` est installé. De
   vieux exemples trouvés sur internet, copiés tels quels, ne font silencieusement rien.
-- **`pkexec` est un paquet séparé.** On peut installer `polkitd` et laisser `pkexec` de côté. L'historique de sécurité
+- `pkexec` est un paquet séparé. On peut installer `polkitd` et laisser `pkexec` de côté. L'historique de sécurité
   plus bas montre pourquoi c'est bienvenu.
-- **Le groupe `sudo` est l'administrateur polkit.** Debian modifie `/usr/share/polkit-1/rules.d/50-default.rules` ainsi
+- Le groupe `sudo` est l'administrateur polkit. Debian modifie `/usr/share/polkit-1/rules.d/50-default.rules` ainsi
   (en amont, c'est `unix-user:0`, c'est-à-dire root) :
 
   ```js
@@ -138,7 +138,7 @@ eux-mêmes. Sans agent, le résultat est un refus, et `systemctl` affiche « Int
 
 Sur un robot, c'est justement ce qu'on veut. Personne n'est là pour taper un mot de passe pour le service HMI, et on ne
 veut pas non plus distribuer un mot de passe administrateur commun aux techniciens. Les règles de cette série ne
-renvoient donc **que `YES` ou `NOT_HANDLED`**, et il n'y a aucun administrateur. Ce qu'aucune règle n'autorise retombe
+renvoient donc que `YES` ou `NOT_HANDLED`, et il n'y a aucun administrateur. Ce qu'aucune règle n'autorise retombe
 sur le `auth_admin` par défaut et, faute d'administrateur pour s'authentifier, est refusé.
 
 ## L'historique de sécurité de polkit
@@ -150,7 +150,7 @@ polkit est lui aussi du code root, et il a connu des incidents.
 | CVE-2021-3560 | Si l'appelant se déconnectait pendant que polkitd attendait une réponse, l'échec de la recherche d'identité était traité comme UID 0. Des utilisateurs locaux pouvaient faire passer des opérations D-Bus de niveau root (polkit 0.113 et suivants) |
 | CVE-2021-4034 (PwnKit) | `pkexec` gérait mal un `argv` vide, ce qui permettait d'injecter des variables d'environnement. Toutes les versions depuis 2009, root pour tout utilisateur local |
 
-La seconde est du même ordre que sudo dans la partie 1. `pkexec` est un **sudo setuid** qui s'appuie sur polkit pour
+La seconde est du même ordre que sudo dans la partie 1. `pkexec` est un sudo setuid qui s'appuie sur polkit pour
 décider, avec la même faiblesse : un programme root qui démarre dans l'environnement de son appelant. Cette série
 utilise la capacité de décision de polkit, pas `pkexec`, donc `pkexec` quitte l'image avec sudo.
 

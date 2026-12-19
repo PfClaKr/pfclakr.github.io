@@ -35,14 +35,14 @@ sequenceDiagram
 | Authority | `polkitd` (`org.freedesktop.PolicyKit1` on the system bus) | Decides, from actions and rules |
 | Authentication agent | A desktop password dialog, `pkttyagent` | Asks a human when the decision is "authentication required" |
 
-The key point is that **polkit doesn't run anything.** It answers a question; the service does the work in its own
+The key point is that polkit doesn't run anything. It answers a question; the service does the work in its own
 process. It also matters that the service names the subject by bus name rather than PID. PIDs get reused once a
 process exits, and the old way `pkcheck --process` identified a subject by PID and start time had a race
 (CVE-2013-4288). A bus unique name points at the same peer until it disconnects.
 
 ## Actions: what is being asked
 
-A service declares the questions it will ask as **actions**, in XML files under `/usr/share/polkit-1/actions/`.
+A service declares the questions it will ask as actions, in XML files under `/usr/share/polkit-1/actions/`.
 Trimmed down, the unit management part of systemd's file is:
 
 ```xml
@@ -75,13 +75,13 @@ Values are `no`, `yes`, `auth_self` (your own password), `auth_admin` (an admini
 variants that don't ask again for a while. logind's `reboot` is `yes` for active local sessions and `auth_admin_keep`
 otherwise: the person at the laptop can just reboot, someone in over SSH needs an admin password.
 
-A service can attach **details** to its question. When systemd asks about a unit operation it includes `unit` (the
+A service can attach details to its question. When systemd asks about a unit operation it includes `unit` (the
 unit name) and `verb` (`start`, `stop`, `restart`…). The "decide based on arguments" that bus policy couldn't do in
 part 2 becomes possible here.
 
 ## Rules: changing the defaults
 
-Defaults are changed by **rules**, JavaScript files read from both `/usr/share/polkit-1/rules.d/` and
+Defaults are changed by rules, JavaScript files read from both `/usr/share/polkit-1/rules.d/` and
 `/etc/polkit-1/rules.d/`. Files from both directories are run together in file name order; for the same name, the one
 in `/etc` wins.
 
@@ -102,8 +102,8 @@ polkit.addRule(function (action, subject) {
 - `subject` has properties such as `user`, `groups`, `pid`, `local`, `active`, `session`, and `isInGroup()`.
 - `polkit.log()` writes a line to polkitd's log (the journal).
 
-`subject.groups` is not the process's actual supplementary groups but **the groups the user belongs to in the user
-database**. A group added to a systemd service with `SupplementaryGroups=` is invisible to polkit. This comes back in
+`subject.groups` is not the process's actual supplementary groups but the groups the user belongs to in the user
+database. A group added to a systemd service with `SupplementaryGroups=` is invisible to polkit. This comes back in
 part 5.
 
 ## What to watch for on Debian 12
@@ -111,11 +111,11 @@ part 5.
 Debian stayed on polkit 0.105 for a long time, which used INI-style `.pkla` files instead of JavaScript rules. Moving
 to polkit 122 in Debian 12 (bookworm) changed a few things.
 
-- **Rules are `.rules`.** Old `.pkla` files are only read if the `polkitd-pkla` package is installed. Old examples
+- Rules are `.rules`. Old `.pkla` files are only read if the `polkitd-pkla` package is installed. Old examples
   from the internet, copied as is, silently do nothing.
-- **`pkexec` is a separate package.** You can install `polkitd` and leave `pkexec` out. The security record below
+- `pkexec` is a separate package. You can install `polkitd` and leave `pkexec` out. The security record below
   shows why that's welcome.
-- **The `sudo` group is polkit's admin.** Debian changes `/usr/share/polkit-1/rules.d/50-default.rules` to this
+- The `sudo` group is polkit's admin. Debian changes `/usr/share/polkit-1/rules.d/50-default.rules` to this
   (upstream it's `unix-user:0`, i.e. root):
 
   ```js
@@ -135,8 +135,8 @@ password. On a desktop a dialog pops up; in a terminal, programs like `systemctl
 With no agent the result is a denial, and `systemctl` says "Interactive authentication required".
 
 On a robot that's actually what we want. Nobody is there to type a password for the HMI service, and we don't want to
-hand technicians a shared admin password either. So the rules in this series **only ever return `YES` or
-`NOT_HANDLED`**, and there are no admins at all. Anything a rule doesn't allow falls through to the default
+hand technicians a shared admin password either. So the rules in this series only ever return `YES` or
+`NOT_HANDLED`, and there are no admins at all. Anything a rule doesn't allow falls through to the default
 `auth_admin`, and with no admin to authenticate as, it's denied.
 
 ## polkit's own security record
@@ -148,7 +148,7 @@ polkit is root code too, and it has had incidents.
 | CVE-2021-3560 | If the caller disconnected while polkitd waited for a reply, the failed identity lookup was treated as UID 0. Local users could get root-level D-Bus operations through (polkit 0.113 and later) |
 | CVE-2021-4034 (PwnKit) | `pkexec` mishandled an empty `argv`, allowing environment variable injection. Every version since 2009, root for any local user |
 
-The second is the same kind of story as sudo in part 1. `pkexec` is a **setuid sudo** that uses polkit to decide, and
+The second is the same kind of story as sudo in part 1. `pkexec` is a setuid sudo that uses polkit to decide, and
 it has the same weakness of being a root program starting inside its caller's environment. What this series uses is
 polkit's decision making, not `pkexec`, so `pkexec` leaves the image along with sudo.
 

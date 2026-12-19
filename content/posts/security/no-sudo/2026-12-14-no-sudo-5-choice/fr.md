@@ -9,12 +9,12 @@ Les deux façons de la [partie 4](/fr/posts/security/no-sudo/no-sudo-4-two-ways/
 façon A, des règles sur les actions existantes, n'ajoute aucun code root ; la façon B, un démon root, permet de définir
 l'unité de permission. Ce qu'on a retenu mélange les deux.
 
-- **La porte de décision vient de A.** polkit n'ouvre qu'une seule action, que systemd possède déjà :
+- La porte de décision vient de A. polkit n'ouvre qu'une seule action, que systemd possède déjà :
   `org.freedesktop.systemd1.manage-units`.
-- **Le code root est en un seul endroit, comme dans B.** Mais pas sous forme de démon D-Bus : un script shell que
+- Le code root est en un seul endroit, comme dans B. Mais pas sous forme de démon D-Bus : un script shell que
   systemd lance à chaque demande.
 
-Chaque tâche de maintenance devient le **démarrage** d'une unité modèle nommée `robot-admin@<tâche>.service`. La règle
+Chaque tâche de maintenance devient le démarrage d'une unité modèle nommée `robot-admin@<tâche>.service`. La règle
 polkit dit seulement « ce groupe peut démarrer les unités qui portent ce nom », et ce qui se passe réellement est
 décidé par le `case` du script que l'unité exécute.
 
@@ -31,7 +31,7 @@ flowchart LR
 
 Tous sous `/usr` : dans la recette de l'image, modifiés seulement par les mises à jour, visibles dans le SBOM.
 
-**Le groupe.** On met l'utilisateur `maint` dans un groupe `robot-admin`.
+Le groupe. On met l'utilisateur `maint` dans un groupe `robot-admin`.
 
 ```text
 # /usr/lib/sysusers.d/robot-admin.conf
@@ -39,7 +39,7 @@ g robot-admin -
 m maint robot-admin
 ```
 
-**L'unité modèle.** Le nom d'instance après `@` arrive au script sous la forme `%i`.
+L'unité modèle. Le nom d'instance après `@` arrive au script sous la forme `%i`.
 
 ```ini
 # /usr/lib/systemd/system/robot-admin@.service
@@ -54,7 +54,7 @@ PrivateTmp=yes
 ProtectHome=yes
 ```
 
-**Le script.** La seule entrée pour toutes les tâches de maintenance faites en root. Les tâches inconnues sont
+Le script. La seule entrée pour toutes les tâches de maintenance faites en root. Les tâches inconnues sont
 refusées.
 
 ```sh
@@ -92,7 +92,7 @@ mais RAUC vérifie la signature ([article sur RAUC](/fr/posts/architecture/os/ot
 quel bundle n'est installé. Le redémarrage est en `--no-block` : il met la demande en file et laisse le script se
 terminer. L'arrêt du système arrête aussi cette unité, le script n'a donc aucune raison de l'attendre.
 
-**La règle polkit.**
+La règle polkit.
 
 ```js
 // /usr/share/polkit-1/rules.d/60-robot-admin.rules
@@ -164,12 +164,12 @@ Le nouveau code root tient en un `case`. C'est le seul endroit à relire, et le 
 
 La règle est courte, mais chaque caractère a sa raison d'être.
 
-- **Le `^` et le `$` de la regex.** Sans eux, des noms comme `xrobot-admin@a.service` ou `robot-admin@a.service.d`
+- Le `^` et le `$` de la regex. Sans eux, des noms comme `xrobot-admin@a.service` ou `robot-admin@a.service.d`
   correspondent aussi.
-- **Les caractères d'instance `[a-z0-9-]`.** Le script n'a jamais à se soucier de l'échappement des noms d'unités
+- Les caractères d'instance `[a-z0-9-]`. Le script n'a jamais à se soucier de l'échappement des noms d'unités
   (`\x2d` et compagnie). C'est aussi pourquoi il utilise `%i` et non `%I` : `%I` retransforme `-` en `/`.
-- **Seulement `verb == "start"`.** Pas de `stop`, `kill`, `set-property` ni d'autres verbes.
-- **Les unités transitoires.** Une demande de création d'unité transitoire avec `systemd-run` arrive par la même action
+- Seulement `verb == "start"`. Pas de `stop`, `kill`, `set-property` ni d'autres verbes.
+- Les unités transitoires. Une demande de création d'unité transitoire avec `systemd-run` arrive par la même action
   `manage-units`. Un utilisateur ne doit pas pouvoir nommer une unité transitoire `robot-admin@x.service` pour lancer
   sa propre commande en root. systemd 252, dans Debian 12, ne joint aucun detail `unit` à cette demande : la regex teste
   `"undefined"` et ne correspond pas. À partir de systemd 257 (Debian 13), les unités transitoires portent aussi `unit`
@@ -177,7 +177,7 @@ La règle est courte, mais chaque caractère a sa raison d'être.
   unité transitoire sous un nom qui a déjà un fichier d'unité, et pour `robot-admin@x.service`, ce fichier est le
   modèle `robot-admin@.service`. Le modèle fait en quelque sorte partie de la règle ; ce chemin reste donc dans les
   tests.
-- **La permission s'arrête au démarrage.** Même après la règle, un nom de tâche inconnu est refusé par le script avec
+- La permission s'arrête au démarrage. Même après la règle, un nom de tâche inconnu est refusé par le script avec
   `exit 2`. La décision a deux couches.
 
 ```sh
@@ -190,13 +190,13 @@ systemd-run --unit=robot-admin@x.service /bin/sh  # refusé : le nom a un modèl
 
 ## Ce qu'on a abandonné
 
-- **Les arguments.** Un nom d'instance est une courte chaîne, donc les tâches qui prennent une valeur (régler le fuseau
+- Les arguments. Un nom d'instance est une courte chaîne, donc les tâches qui prennent une valeur (régler le fuseau
   horaire, par exemple) doivent devenir des variantes prédéfinies, ou lire une valeur à un emplacement fixe que le
   script valide. Si beaucoup de tâches en ont besoin, le démon de la partie 4 devient la bonne réponse.
-- **L'identité de l'appelant.** Le script ne sait pas qui l'a lancé. Le `polkit.log()` de la règle enregistre
+- L'identité de l'appelant. Le script ne sait pas qui l'a lancé. Le `polkit.log()` de la règle enregistre
   l'utilisateur et l'unité dans le journal de polkitd, et le résultat est dans le journal de l'unité ; on les relie par
   l'heure.
-- **Le shell root improvisé.** Les techniciens ne peuvent plus en obtenir. Quand une situation sur le terrain exige
+- Le shell root improvisé. Les techniciens ne peuvent plus en obtenir. Quand une situation sur le terrain exige
   root, on la lit comme une tâche manquante dans le script, on ajoute un `case`, et on le livre dans la mise à jour
   suivante.
 

@@ -13,7 +13,7 @@ comment le côté qui reçoit reconnaît l'expéditeur, et jusqu'où le bus peut
 ## Deux bus
 
 D-Bus est un système d'IPC. Au lieu de se connecter directement les uns aux autres, les processus se connectent tous
-à un relais, le **bus**, qui livre les messages à leur destination.
+à un relais, le bus, qui livre les messages à leur destination.
 
 | Bus | Appartient à | Socket |
 |---|---|---|
@@ -57,13 +57,13 @@ sur le bus. L'accorder ou non, c'est au destinataire de le décider.
 
 ## Comment le destinataire connaît l'expéditeur
 
-C'est la propriété la plus importante de D-Bus comme frontière de privilèges : **les clients ne déclarent pas qui ils
-sont.**
+C'est la propriété la plus importante de D-Bus comme frontière de privilèges : les clients ne déclarent pas qui ils
+sont.
 
 1. Quand un client se connecte à la socket Unix du bus, le noyau donne au bus l'UID, le GID et le PID du pair
    (`SO_PEERCRED`). Le client ne peut pas changer ces valeurs.
 2. Le bus donne à la connexion un nom unique (`:1.42`) et retient ses identifiants.
-3. Quand le bus livre un message, **c'est le bus qui remplit le champ de l'expéditeur.** Si le client y écrit un autre
+3. Quand le bus livre un message, c'est le bus qui remplit le champ de l'expéditeur. Si le client y écrit un autre
    nom, il est écrasé.
 4. Le service interroge le bus sur ce `sender`. `org.freedesktop.DBus.GetConnectionCredentials(":1.42")` renvoie le
    `UnixUserID`, le `ProcessID`, etc. de la connexion.
@@ -105,11 +105,11 @@ interface ou à une méthode.
 
 Mais la politique du bus ne voit pas plus loin.
 
-- **Elle ne voit pas les arguments.** Impossible d'écrire « autoriser `RestartUnit("hmi.service")` mais pas
+- Elle ne voit pas les arguments. Impossible d'écrire « autoriser `RestartUnit("hmi.service")` mais pas
   `RestartUnit("ssh.service")` ».
-- **Elle ne connaît pas la situation.** Que l'appelant soit devant la console locale, connecté en SSH ou dans une
+- Elle ne connaît pas la situation. Que l'appelant soit devant la console locale, connecté en SSH ou dans une
   session de bureau active, la politique ne peut pas s'en servir.
-- **Elle ne peut pas demander à un humain.** Une décision du type « autorisé si vous tapez un mot de passe » dépasse le
+- Elle ne peut pas demander à un humain. Une décision du type « autorisé si vous tapez un mot de passe » dépasse le
   bus.
 
 Les fichiers de politique de systemd ou de logind laissent donc en pratique tout le monde leur envoyer des messages,

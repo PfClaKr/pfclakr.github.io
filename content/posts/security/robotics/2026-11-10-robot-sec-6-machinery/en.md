@@ -36,14 +36,14 @@ to ask: if the Linux computer is completely compromised, what can it make the ro
 
 Two essential health and safety requirements in Annex III mention protection against attacks.
 
-**1.1.9, protection against corruption.** Connecting another device to the machine, directly or remotely,
+1.1.9, protection against corruption. Connecting another device to the machine, directly or remotely,
 must not lead to a hazardous situation. Hardware components that transmit signals or data relevant to safety
 must be protected against accidental or intentional corruption. Software and data critical for the machine's
 conformity must be identified and protected likewise, the installed version of safety-relevant software
 must be identifiable, and the machine must collect evidence of legitimate or illegitimate interventions in
 that software or its configuration.
 
-**1.2.1, safety and reliability of control systems.** Among the older points, control systems must now
+1.2.1, safety and reliability of control systems. Among the older points, control systems must now
 withstand reasonably foreseeable malicious attempts by third parties that lead to a hazardous situation,
 and must keep a tracing log of interventions and of the versions of safety software uploaded after the
 machine was placed on the market, available for five years after each upload.
@@ -56,14 +56,14 @@ also stricter where it applies, because safety is what the machine's CE marking 
 Starting from the worst case for the Linux side makes the requirements concrete. Assume an attacker has root
 on the navigation computer. The safety design should make sure they still can't:
 
-- **change the safety configuration**: protective fields, speed limits and the safety PLC's program must not
+- change the safety configuration: protective fields, speed limits and the safety PLC's program must not
   be writable from the navigation computer. In practice the configuration interfaces of the PLC and scanners
   are protected by their own passwords and are not reachable from the networks the Linux computer is on,
   outside a maintenance session;
-- **make an unsafe request succeed**: the navigation computer asks for a field set; the safety PLC decides
+- make an unsafe request succeed: the navigation computer asks for a field set; the safety PLC decides
   whether that request is consistent with what it measures itself (speed from the encoders, direction), and
   falls back to the most protective field or a stop when it isn't;
-- **hide what it did**: interventions are recorded on the safety side, not only in a Linux log that root
+- hide what it did: interventions are recorded on the safety side, not only in a Linux log that root
   could edit.
 
 None of this is new to safety engineers: it's the same reasoning used against a faulty navigation
@@ -75,11 +75,11 @@ attackers in mind, and that "the navigation computer would never send that" isn'
 The first sentence of 1.1.9 is about connections: plugging something into the robot, or connecting to it
 remotely, must not create a hazard. For a mobile robot the connections are known:
 
-- the **maintenance port** where a technician plugs a laptop, through which Ansible deploys
+- the maintenance port where a technician plugs a laptop, through which Ansible deploys
   ([part 4](/posts/security/robotics/robot-sec-4-cra-vulnerabilities/));
-- the **Wi-Fi** link to the customer's network;
-- **USB** ports on the computer;
-- the **configuration interfaces** of the safety devices.
+- the Wi-Fi link to the customer's network;
+- USB ports on the computer;
+- the configuration interfaces of the safety devices.
 
 For each, the safety analysis should say what can be done through it and what prevents it from creating a
 hazard: authentication, a key switch or enabling device for maintenance modes that allow motion, or the
@@ -90,15 +90,15 @@ simple fact that the safety PLC stays in charge whatever arrives on that link.
 The second half of 1.1.9 and 1.2.1(f) are about knowing what's installed and being able to prove who changed
 it. On a robot like this, that's three records:
 
-- **The safety configuration**: the safety PLC program and scanner configurations each have a version and a
+- The safety configuration: the safety PLC program and scanner configurations each have a version and a
   checksum. The checksums expected for a given release belong in the technical file, and showing the
   current ones on the HMI makes a silent change visible.
-- **The software on the Linux side that the safety case relies on.** Most of the navigation software isn't
+- The software on the Linux side that the safety case relies on. Most of the navigation software isn't
   safety software; some data might be, for example parameters that select field sets. Whatever the risk
   assessment classes as critical for compliance should be identified by version, and its installs logged:
   RAUC's install history, together with the Ansible deployment record, already says what was installed and
   when.
-- **Who did it.** A tracing log is only evidence if it names someone. Shared passwords on the safety
+- Who did it. A tracing log is only evidence if it names someone. Shared passwords on the safety
   configuration tools and the HMI make that impossible, which is the same conclusion
   [part 3](/posts/security/robotics/robot-sec-3-cra-requirements/) reached from the CRA side.
 

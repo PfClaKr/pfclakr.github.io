@@ -16,10 +16,10 @@ destination ou l'utilisation raisonnablement prévisible comprend une connexion 
 physique, directe ou indirecte, à un appareil ou à un réseau ». Le matériel qui contient du logiciel comme
 le logiciel vendu seul sont concernés. Deux détails élargissent le filet :
 
-- **Le traitement de données à distance** fait partie du produit quand celui-ci ne peut pas remplir une de
+- Le traitement de données à distance fait partie du produit quand celui-ci ne peut pas remplir une de
   ses fonctions sans lui et que le fabricant en est responsable. Un service cloud dont un robot a besoin
   pour fonctionner est couvert comme partie du robot.
-- **Un logiciel vendu séparément** est un produit à part entière. Un gestionnaire de flotte installé sur le
+- Un logiciel vendu séparément est un produit à part entière. Un gestionnaire de flotte installé sur le
   serveur du client, un outil de configuration pour les techniciens, une application mobile : chacun, s'il
   est mis à disposition sur le marché, a ses propres obligations.
 
@@ -102,10 +102,10 @@ Un robot livré sous bookworm en 2025 avec une période de support de dix ans su
 sécurité gratuit de Debian. Il n'y a que quelques façons de combler l'écart, et chacune est une décision à
 prendre avant la livraison, pas après :
 
-- prévoir des **mises à niveau majeures du système sur le terrain**, ce qu'une disposition A/B rend
+- prévoir des mises à niveau majeures du système sur le terrain, ce qu'une disposition A/B rend
   réaliste : la nouvelle version s'installe dans la partition inactive comme n'importe quelle mise à jour ;
-- acheter un **support commercial étendu** pour l'ancienne version, pour les années au-delà de la LTS ;
-- **raccourcir la période de support** à ce qui peut vraiment être tenu, et l'annoncer, puisque le CRA
+- acheter un support commercial étendu pour l'ancienne version, pour les années au-delà de la LTS ;
+- raccourcir la période de support à ce qui peut vraiment être tenu, et l'annoncer, puisque le CRA
   exige d'indiquer la fin du support au moment de l'achat.
 
 ## Sanctions

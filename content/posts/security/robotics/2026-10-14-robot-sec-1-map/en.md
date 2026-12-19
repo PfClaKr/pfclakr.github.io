@@ -46,11 +46,11 @@ flowchart TB
   std -.-> product
 ```
 
-**Product rules** apply to the thing being sold. The manufacturer has to meet them before placing the
+Product rules apply to the thing being sold. The manufacturer has to meet them before placing the
 product on the EU market, documents how in the technical file, and declares it with the CE marking. A
 robot already carries a CE marking for safety; these texts add cybersecurity to what that marking means.
 
-**Organisation rules** apply to a company and how it runs its systems. NIS2 is one: it tells hospitals,
+Organisation rules apply to a company and how it runs its systems. NIS2 is one: it tells hospitals,
 energy suppliers, transport and logistics operators and many manufacturers how to manage their own
 security, including their suppliers. A robot maker meets NIS2 mostly indirectly, when a customer in its
 scope writes security requirements into a purchase contract.
@@ -61,13 +61,13 @@ The CRA, Regulation (EU) 2024/2847, covers every "product with digital elements"
 includes a data connection to a device or a network. A robot with an Ethernet port or a Wi-Fi card is in.
 It asks the manufacturer for three things:
 
-- **Security by design**: the essential requirements of its Annex I, such as no known exploitable
+- Security by design: the essential requirements of its Annex I, such as no known exploitable
   vulnerabilities at release, a secure default configuration, a reduced attack surface, protection of
   data, and the ability to receive security updates.
-- **Vulnerability handling for the whole support period**, which is at least five years unless the
+- Vulnerability handling for the whole support period, which is at least five years unless the
   product is expected to be used for less: a way to receive reports, a software bill of materials,
   security updates delivered without delay and, where possible, separately from feature updates.
-- **Reporting**: since 11 September 2026, an actively exploited vulnerability or a severe incident has
+- Reporting: since 11 September 2026, an actively exploited vulnerability or a severe incident has
   to be reported through ENISA's single reporting platform, with an early warning within 24 hours.
 
 Most products, a mobile robot included, are in the default category and can be self-assessed by the
@@ -86,10 +86,10 @@ From 20 January 2027, Regulation (EU) 2023/1230 replaces the Machinery Directive
 mobile robots included. For the first time, the safety rules talk about cybersecurity, in two places of
 Annex III:
 
-- **1.1.9, protection against corruption**: connecting a device, locally or remotely, must not lead to a
+- 1.1.9, protection against corruption: connecting a device, locally or remotely, must not lead to a
   hazardous situation, and the hardware and software that matter for safety must be protected against
   accidental or intentional corruption, with evidence kept of legitimate or illegitimate interventions.
-- **1.2.1, safety and reliability of control systems**: among other points, control systems must resist
+- 1.2.1, safety and reliability of control systems: among other points, control systems must resist
   malicious attempts that lead to hazardous situations, and keep a log of interventions and of changes
   to safety-related software.
 

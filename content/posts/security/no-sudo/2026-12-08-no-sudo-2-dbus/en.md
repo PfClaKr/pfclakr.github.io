@@ -13,7 +13,7 @@ and how much the bus itself can block.
 ## Two buses
 
 D-Bus is an IPC system. Instead of connecting to each other directly, processes all connect to a relay process, the
-**bus**, which delivers messages to their destination.
+bus, which delivers messages to their destination.
 
 | Bus | Belongs to | Socket |
 |---|---|---|
@@ -57,12 +57,12 @@ bus. Whether it's granted is up to the receiver.
 
 ## How the receiver knows the sender
 
-This is the property that matters most for D-Bus as a privilege boundary: **clients don't claim who they are.**
+This is the property that matters most for D-Bus as a privilege boundary: clients don't claim who they are.
 
 1. When a client connects to the bus's Unix socket, the kernel tells the bus the peer's UID, GID and PID
    (`SO_PEERCRED`). The client can't change those values.
 2. The bus gives the connection a unique name (`:1.42`) and remembers its credentials.
-3. When the bus delivers a message, **the bus fills in the sender field itself.** If the client writes another name
+3. When the bus delivers a message, the bus fills in the sender field itself. If the client writes another name
    there, it gets overwritten.
 4. The service asks the bus about that `sender`. `org.freedesktop.DBus.GetConnectionCredentials(":1.42")` returns the
    connection's `UnixUserID`, `ProcessID` and so on.
@@ -103,11 +103,11 @@ may send it messages. `send_interface` and `send_member` narrow it down to an in
 
 But that's as far as bus policy can see.
 
-- **It can't see arguments.** You can't write "allow `RestartUnit("hmi.service")` but not
+- It can't see arguments. You can't write "allow `RestartUnit("hmi.service")` but not
   `RestartUnit("ssh.service")`".
-- **It doesn't know the situation.** Whether the caller is sitting at the local console, came in over SSH, or has an
+- It doesn't know the situation. Whether the caller is sitting at the local console, came in over SSH, or has an
   active desktop session isn't something policy can use.
-- **It can't ask a human.** A decision like "allowed if you type a password" is beyond the bus.
+- It can't ask a human. A decision like "allowed if you type a password" is beyond the bus.
 
 So the policy files for systemd or logind effectively let anyone send them messages, and each service decides per
 method. Instead of every service writing that decision code itself, there is one place to ask: polkit.

@@ -37,7 +37,7 @@ Ensuite, en gros :
 5. Il nettoie l'environnement, passe l'UID, le GID et les groupes supplémentaires à ceux de l'utilisateur cible
    (en général root), puis fait un `exec` de la commande.
 
-Autrement dit, **le code privilégié démarre dans un processus créé par l'appelant.** C'est la racine de la plupart des
+Autrement dit, le code privilégié démarre dans un processus créé par l'appelant. C'est la racine de la plupart des
 problèmes qui suivent.
 
 ## Une règle sudoers
@@ -65,12 +65,12 @@ Les règles du robot étaient courtes au départ : redémarrer l'HMI, `reboot`, 
 Tout ce que sudoers voit, c'est un chemin et une chaîne d'arguments. Il ne sait pas ce que ce programme peut faire en
 root.
 
-- **Les jokers dans les arguments.** Le manuel de sudoers donne l'exemple : `/bin/cat /var/log/messages*` correspond
+- Les jokers dans les arguments. Le manuel de sudoers donne l'exemple : `/bin/cat /var/log/messages*` correspond
   aussi à `cat /var/log/messages /etc/shadow`, parce que `*` accepte n'importe quoi, espaces compris.
-- **Les programmes qui permettent de sortir vers un shell.** `less`, `vi`, `find`, `tar`, `awk` et bien d'autres
+- Les programmes qui permettent de sortir vers un shell. `less`, `vi`, `find`, `tar`, `awk` et bien d'autres
   peuvent lancer d'autres commandes ou écrire n'importe quel fichier. [GTFOBins](https://gtfobins.github.io/) recense
   ces évasions programme par programme. Donner `sudo less` « juste pour lire les logs », c'est donner un shell root.
-- **Sans arguments, tous les arguments.** Une règle comme `/usr/bin/systemctl` sans arguments les autorise tous.
+- Sans arguments, tous les arguments. Une règle comme `/usr/bin/systemctl` sans arguments les autorise tous.
 
 Le tag `NOEXEC` empêche le programme autorisé d'en lancer d'autres, mais pas d'agir lui-même en root (un éditeur qui
 enregistre le fichier qu'il veut). C'est pourquoi le guide de l'ANSSI consacre plusieurs recommandations à sudo :
@@ -90,7 +90,7 @@ porte donc surtout sur sudo lui-même, pas sur des règles mal écrites.
 | CVE-2021-3156 (Baron Samedit) | Débordement de tas dans le traitement des arguments. Des utilisateurs *absents* de sudoers pouvaient obtenir root |
 | CVE-2023-22809 | `sudoedit` acceptait des noms de fichiers supplémentaires cachés dans `EDITOR` et variables voisines, et permettait d'éditer des fichiers non autorisés |
 
-La deuxième est la plus importante. Aussi étroit que soit le fichier sudoers, **le simple fait que sudo soit installé**
+La deuxième est la plus importante. Aussi étroit que soit le fichier sudoers, le simple fait que sudo soit installé
 était une surface d'attaque ouverte à tous les utilisateurs locaux du robot. Sans sudo dans l'image, toute cette classe
 de bugs ne concerne plus le robot.
 
@@ -115,8 +115,8 @@ changer que par une mise à jour.
 
 ## Une autre forme : demander
 
-Les quatre limites viennent d'une seule chose : sudo est un outil qui **transforme l'appelant en root**. Retournons
-le problème. Un processus root tourne déjà, et l'appelant non privilégié se contente de lui **demander** : « redémarre
+Les quatre limites viennent d'une seule chose : sudo est un outil qui transforme l'appelant en root. Retournons
+le problème. Un processus root tourne déjà, et l'appelant non privilégié se contente de lui demander : « redémarre
 l'HMI, s'il te plaît ». Le processus qui reçoit la demande vérifie qui la fait, décide si c'est permis, et fait le
 travail dans son propre environnement.
 

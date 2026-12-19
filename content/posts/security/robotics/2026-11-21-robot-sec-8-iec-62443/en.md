@@ -28,7 +28,7 @@ questions will come back.
 
 ## The robot as zones and conduits
 
-62443 thinks in **zones** (groups of assets with the same security requirements) connected by **conduits**
+62443 thinks in zones (groups of assets with the same security requirements) connected by conduits
 (the communication paths between them, which carry the controls). Drawing a robot that way is the most useful
 exercise in the whole series, because it forces every connection onto the page:
 

@@ -50,19 +50,19 @@ Le fichier de règles est dans `/usr`, donc seules les mises à jour le modifien
 
 Plus la règle est courte, plus il est facile d'oublier une condition.
 
-- **Ignorer les details, c'est tout autoriser.** Ne vérifier que
+- Ignorer les details, c'est tout autoriser. Ne vérifier que
   `action.id == "org.freedesktop.systemd1.manage-units"` autorise tous les verbes sur toutes les unités. La permission
   donnée pour redémarrer l'HMI pourrait faire `stop` sur un service lié à la sécurité ou `start` sur `rescue.target`.
   Il faut vérifier `unit` et `verb`.
-- **Certaines actions n'ont pas de details.** Ce que chaque service transmet varie. Le
+- Certaines actions n'ont pas de details. Ce que chaque service transmet varie. Le
   `org.freedesktop.NetworkManager.settings.modify.system` de NetworkManager donne le droit de changer toute la
   configuration réseau système ; impossible de le restreindre à « juste ce Wi-Fi ». Le `set-time` de timedated autorise
   n'importe quelle heure, ce qui n'est pas anodin sur un robot dont la validité des certificats et l'ordre des logs
   dépendent de l'horloge.
-- **Des actions différentes aux noms proches.** En plus de `reboot`, logind a `reboot-ignore-inhibit` : redémarrer en
+- Des actions différentes aux noms proches. En plus de `reboot`, logind a `reboot-ignore-inhibit` : redémarrer en
   ignorant les verrous d'inhibition pris, par exemple, pendant que le robot se déplace. Une regex qui autorise toute
   action contenant `reboot` donne aussi celle-là.
-- **Les actions sont l'API de chaque service.** Les noms et les details évoluent d'une version à l'autre. Quand une
+- Les actions sont l'API de chaque service. Les noms et les details évoluent d'une version à l'autre. Quand une
   mise à jour apporte un nouveau systemd, il faut relire les règles.
 
 ### Limite : les tâches sans action
@@ -70,8 +70,8 @@ Plus la règle est courte, plus il est facile d'oublier une condition.
 Les deux dernières lignes sont hors de portée de la façon A. La collecte de logs est un script du fabricant qui lit
 les logs et les core dumps des autres services, et aucun service ne le fait à votre place. RAUC a une interface D-Bus
 mais n'interroge pas polkit, donc tout ce qu'on peut dire, c'est « ce groupe peut envoyer des messages à RAUC » dans la
-politique du bus. La façon A ne couvre que **les tâches pour lesquelles quelqu'un a déjà écrit un service qui utilise
-polkit**.
+politique du bus. La façon A ne couvre que les tâches pour lesquelles quelqu'un a déjà écrit un service qui utilise
+polkit.
 
 ## Façon B : un démon root
 
@@ -92,9 +92,9 @@ sequenceDiagram
 
 Il faut trois fichiers.
 
-1. **La politique du bus** : seul root possède `com.example.Robot1`, seul le groupe `maint` peut lui écrire. Le même
+1. La politique du bus : seul root possède `com.example.Robot1`, seul le groupe `maint` peut lui écrire. Le même
    fichier que dans la [partie 2](/fr/posts/security/no-sudo/no-sudo-2-dbus/#la-politique-du-bus).
-2. **Les actions polkit** : une par tâche, toutes les valeurs par défaut à `no`.
+2. Les actions polkit : une par tâche, toutes les valeurs par défaut à `no`.
 
    ```xml
    <!-- /usr/share/polkit-1/actions/com.example.robot.policy -->
@@ -111,7 +111,7 @@ Il faut trois fichiers.
    </policyconfig>
    ```
 
-3. **Une règle** : `YES` pour `maint` sur les actions qui commencent par `com.example.robot.`.
+3. Une règle : `YES` pour `maint` sur les actions qui commencent par `com.example.robot.`.
 
 Le cœur de la décision du démon est une méthode de polkitd :
 
@@ -127,7 +127,7 @@ org.freedesktop.PolicyKit1.Authority.CheckAuthorization(
 
 Ce qu'il faut réussir en l'écrivant soi-même :
 
-- Construire le sujet à partir **du `sender` du message**. Ne jamais faire confiance à un PID ou un UID passé en
+- Construire le sujet à partir du `sender` du message. Ne jamais faire confiance à un PID ou un UID passé en
   argument par le client.
 - Valider les arguments dans le code, même après l'autorisation. Un chemin ne doit pas sortir de son répertoire, un nom
   doit figurer dans la liste autorisée.
@@ -136,7 +136,7 @@ Ce qu'il faut réussir en l'écrivant soi-même :
   processus root permanent.
 
 Ainsi, l'unité de permission a exactement la forme voulue. Le technicien reçoit « installer une mise à jour », pas
-« `rauc` avec n'importe quels arguments », et il n'y a qu'un démon à auditer. Le prix, c'est **du nouveau code root** :
+« `rauc` avec n'importe quels arguments », et il n'y a qu'un démon à auditer. Le prix, c'est du nouveau code root :
 gestion du bus, appels à polkit, validation des arguments, gestion des erreurs, le tout écrit, testé, empaqueté et
 corrigé quand une vulnérabilité apparaît. Rappelons que la CVE-2021-3560 de la partie 3 était un bug dans polkitd
 lui-même ; rien ne garantit que votre propre démon ne fera pas le même genre d'erreur.

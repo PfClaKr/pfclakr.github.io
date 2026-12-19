@@ -41,9 +41,9 @@ The three harmonised standards, EN 18031-1, -2 and -3, follow (d), (e) and (f). 
 Official Journal in January 2025 by Implementing Decision (EU) 2025/138, with restrictions. They all share
 the same method, which is closer to a structured argument than a checklist:
 
-1. **List the assets.** Security assets are what protects the device: credentials, keys, the firmware itself.
+1. List the assets. Security assets are what protects the device: credentials, keys, the firmware itself.
    Network assets are what the device can do to the network: its interfaces and the functions they expose.
-2. **Go through the mechanisms.** The standard defines a set of security mechanisms, each with requirements:
+2. Go through the mechanisms. The standard defines a set of security mechanisms, each with requirements:
 
 | Mechanism | What it covers | On this robot |
 |---|---|---|
@@ -57,7 +57,7 @@ the same method, which is closer to a structured argument than a checklist:
 | CCK, CRY | Confidential keys, best-practice cryptography | No home-made crypto, keys unique per device |
 | GEC | General capabilities: up-to-date software, documented interfaces, no unnecessary services | The SBOM process of [part 5](/posts/security/robotics/robot-sec-5-sbom-cve/), the listening sockets of [part 3](/posts/security/robotics/robot-sec-3-cra-requirements/) |
 
-3. **Walk the decision trees.** For each requirement, a tree of questions leads to one of three outcomes:
+3. Walk the decision trees. For each requirement, a tree of questions leads to one of three outcomes:
    *not applicable* (with the reason), *pass*, or *fail*. The record of those walks, per asset and per
    mechanism, is the core of the technical documentation.
 

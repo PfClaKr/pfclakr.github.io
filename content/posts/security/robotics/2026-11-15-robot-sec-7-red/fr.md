@@ -42,10 +42,10 @@ Les trois normes harmonisées, EN 18031-1, -2 et -3, suivent (d), (e) et (f). El
 officiel en janvier 2025 par la décision d'exécution (UE) 2025/138, avec des restrictions. Toutes trois
 partagent la même méthode, plus proche d'une argumentation structurée que d'une liste de contrôle :
 
-1. **Lister les actifs.** Les actifs de sécurité sont ce qui protège l'appareil : identifiants, clés, le
+1. Lister les actifs. Les actifs de sécurité sont ce qui protège l'appareil : identifiants, clés, le
    micrologiciel lui-même. Les actifs réseau sont ce que l'appareil peut faire au réseau : ses interfaces et
    les fonctions qu'elles exposent.
-2. **Passer les mécanismes en revue.** La norme définit un ensemble de mécanismes de sécurité, chacun avec ses
+2. Passer les mécanismes en revue. La norme définit un ensemble de mécanismes de sécurité, chacun avec ses
    exigences :
 
 | Mécanisme | Ce qu'il couvre | Sur ce robot |
@@ -60,7 +60,7 @@ partagent la même méthode, plus proche d'une argumentation structurée que d'u
 | CCK, CRY | Clés confidentielles, cryptographie de l'état de l'art | Pas de crypto maison, clés propres à chaque appareil |
 | GEC | Capacités générales : logiciel à jour, interfaces documentées, pas de service inutile | Le processus SBOM de la [partie 5](/fr/posts/security/robotics/robot-sec-5-sbom-cve/), les sockets en écoute de la [partie 3](/fr/posts/security/robotics/robot-sec-3-cra-requirements/) |
 
-3. **Parcourir les arbres de décision.** Pour chaque exigence, un arbre de questions mène à l'un de trois
+3. Parcourir les arbres de décision. Pour chaque exigence, un arbre de questions mène à l'un de trois
    résultats : *non applicable* (avec la raison), *réussi* ou *échec*. La trace de ces parcours, par actif et
    par mécanisme, est le cœur de la documentation technique.
 

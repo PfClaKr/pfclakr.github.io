@@ -57,11 +57,11 @@ it anyway, and handing it over is usually a matter of contract.
 Points (5) and (6) are about the people outside the company who find problems: researchers, customers'
 security teams, integrators. They need a place to write to and a promise about what happens next:
 
-- a **security contact** that's easy to find: a `security@` address, and a `security.txt` file under
+- a security contact that's easy to find: a `security@` address, and a `security.txt` file under
   `/.well-known/` on the company website (RFC 9116), pointing to it and to the policy;
-- a **disclosure policy** that says how reports are acknowledged, how long a fix is expected to take, and
+- a disclosure policy that says how reports are acknowledged, how long a fix is expected to take, and
   when the reporter may publish;
-- someone who actually **reads the mailbox**, which sounds obvious and is where most programmes fail.
+- someone who actually reads the mailbox, which sounds obvious and is where most programmes fail.
 
 The manufacturer's own discoveries count too, and so do vulnerabilities in other people's code: when the
 manufacturer finds one in an integrated component, open source included, it must report it to whoever
@@ -74,10 +74,10 @@ service isn't running, or the package is only there as a build dependency. The C
 everything; it asks to address vulnerabilities based on the risk they pose. The work is to decide, for each
 finding, and to write the decision down:
 
-- **not affected**, with the reason (VEX statements are the standard way to record this, and Dependency-Track
+- not affected, with the reason (VEX statements are the standard way to record this, and Dependency-Track
   can hold them per finding);
-- **affected, low urgency**: fixed in the next security bundle;
-- **affected and exploitable from the network the robot sits on**: a fix now, and the reporting question
+- affected, low urgency: fixed in the next security bundle;
+- affected and exploitable from the network the robot sits on: a fix now, and the reporting question
   below.
 
 For a robot with only a local web HMI and a technician access path, "exploitable from the site network"
@@ -111,10 +111,10 @@ who process them automatically.
 Since 11 September 2026, two kinds of event have to be reported, for every product in scope, including
 robots sold years ago:
 
-- an **actively exploited vulnerability**: there's reliable evidence that someone has exploited it without
+- an actively exploited vulnerability: there's reliable evidence that someone has exploited it without
   the owner's permission. A CVE in the SBOM report isn't one; a CVE that the vendor or a public catalogue
   says is being used in attacks, or one seen exploited on a customer's robot, is;
-- a **severe incident** affecting the product's security: one that hurts its ability to protect data or
+- a severe incident affecting the product's security: one that hurts its ability to protect data or
   functions, or that leads to malicious code being introduced or run on it.
 
 | When | Vulnerability | Severe incident |

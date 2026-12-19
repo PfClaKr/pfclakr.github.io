@@ -16,10 +16,10 @@ reasonably foreseeable use includes a direct or indirect logical or physical dat
 network". Hardware with software in it, and software sold on its own, both qualify. Two details widen the
 net:
 
-- **Remote data processing** is part of the product when the product can't perform one of its functions
+- Remote data processing is part of the product when the product can't perform one of its functions
   without it and the manufacturer is responsible for it. A cloud service a robot needs in order to work is
   covered as part of the robot.
-- **Software sold separately** is a product of its own. A fleet manager installed on the customer's server,
+- Software sold separately is a product of its own. A fleet manager installed on the customer's server,
   a configuration tool for service technicians, a mobile app: each one, if it's made available on the
   market, has its own CRA obligations.
 
@@ -98,10 +98,10 @@ A robot shipped on bookworm in 2025 with a ten-year support period outlives Debi
 support by seven years. There are only a few ways to close that gap, and each one is a decision to make
 before shipping, not after:
 
-- plan **major OS upgrades in the field**, which an A/B layout makes realistic: the new release is
+- plan major OS upgrades in the field, which an A/B layout makes realistic: the new release is
   installed into the inactive slot like any other update;
-- buy **extended commercial support** for the old release, for the years beyond LTS;
-- **shorten the support period** to what can actually be held, and say so, since the CRA requires the end
+- buy extended commercial support for the old release, for the years beyond LTS;
+- shorten the support period to what can actually be held, and say so, since the CRA requires the end
   of support to be stated at the time of purchase.
 
 ## Penalties
