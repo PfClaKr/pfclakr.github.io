@@ -7,7 +7,7 @@ tags = ["linux", "embedded", "ota", "rauc", "yocto"]
 The [A/B post](/posts/architecture/os/ota-update/ab-partitions/) described the scheme: two slots,
 a bootloader flag, boot counting, and a health check that marks the new slot good. Somebody still has
 to verify the update, write it to the right partition, and flip the bootloader state at the right
-moments. On embedded Linux, a common choice for that job is **RAUC** (Robust Auto-Update Controller),
+moments. On embedded Linux, a common choice for that job is RAUC (Robust Auto-Update Controller),
 an open-source update client started at Pengutronix.
 
 ## What RAUC does, and what it doesn't
@@ -15,9 +15,9 @@ an open-source update client started at Pengutronix.
 RAUC runs on the device, as a service with a D-Bus API (`de.pengutronix.rauc.Installer`) and a
 command-line tool. Its job is narrow:
 
-- check that an update **bundle** is signed by a trusted key and made for this device;
-- write the images it contains into the **inactive slots**;
-- talk to the **bootloader** to switch slots, and later to mark a slot good or bad.
+- check that an update bundle is signed by a trusted key and made for this device;
+- write the images it contains into the inactive slots;
+- talk to the bootloader to switch slots, and later to mark a slot good or bad.
 
 It does not decide *when* to update, download on a schedule, or manage a fleet. That is the job of
 something above it: a server such as Eclipse hawkBit with `rauc-hawkbit-updater` on the device, or
@@ -50,19 +50,19 @@ type=ext4
 bootname=B
 ```
 
-- **`compatible`** identifies the product. A bundle whose manifest has a different `compatible` is
+- `compatible` identifies the product. A bundle whose manifest has a different `compatible` is
   rejected, so a bundle for another board can never be installed by mistake.
-- **Slots** are named `slot.<class>.<index>`. Slots of the same class are interchangeable copies:
+- Slots are named `slot.<class>.<index>`. Slots of the same class are interchangeable copies:
   `rootfs.0` and `rootfs.1` are the A and B root filesystems.
-- **`bootname`** is the name the bootloader uses for that slot (`A`, `B`). It links RAUC's view to the
+- `bootname` is the name the bootloader uses for that slot (`A`, `B`). It links RAUC's view to the
   bootloader's `BOOT_ORDER`.
 - Other slots can follow a root slot with `parent=`, for example an application partition that must
   always be updated together with its rootfs.
 
 ## Bundles: what you ship
 
-A bundle (`.raucb`) is a SquashFS image that contains a **manifest** and the images, with a
-**CMS signature** (X.509 certificates) attached. The manifest describes what is inside:
+A bundle (`.raucb`) is a SquashFS image that contains a manifest and the images, with a
+CMS signature (X.509 certificates) attached. The manifest describes what is inside:
 
 ```ini
 [update]
@@ -84,10 +84,10 @@ rauc bundle --cert=release.cert.pem --key=release.key.pem bundle/ update.raucb
 rauc info --keyring=ca.cert.pem update.raucb
 ```
 
-The **`verity`** format is the one to use. The signature covers the manifest, which in turn contains
+The `verity` format is the one to use. The signature covers the manifest, which in turn contains
 the root hash of a dm-verity hash tree over the bundle. RAUC can then check every block as it reads
 it, instead of trusting a bundle that was verified once and could change afterwards on disk. It is
-also what makes **streaming** possible: `rauc install https://…` reads the bundle over HTTP and
+also what makes streaming possible: `rauc install https://…` reads the bundle over HTTP and
 installs it without first storing it on the device (this relies on NBD support in the kernel).
 
 On Yocto, the `meta-rauc` layer provides a `bundle` class, so a bundle is just another recipe:
@@ -109,15 +109,15 @@ RAUC_CERT_FILE = "${THISDIR}/files/release.cert.pem"
 rauc install /data/update.raucb
 ```
 
-1. **Verify** the bundle signature against the keyring (the chain must lead to a trusted CA).
-2. **Check** that the manifest's `compatible` matches `system.conf`.
-3. **Find the booted slot**, normally from `rauc.slot=A` on the kernel command line (set by the
+1. Verify the bundle signature against the keyring (the chain must lead to a trusted CA).
+2. Check that the manifest's `compatible` matches `system.conf`.
+3. Find the booted slot, normally from `rauc.slot=A` on the kernel command line (set by the
    bootloader), or by matching the `root=` device. The target is the other slot of each class.
-4. **Mark the target slot bad** in the bootloader *before* writing, so a half-written slot can never
+4. Mark the target slot bad in the bootloader *before* writing, so a half-written slot can never
    be booted, even if power fails in the middle.
-5. **Write** each image to its slot (for an `ext4` image on an `ext4` slot, a block copy), running any
+5. Write each image to its slot (for an `ext4` image on an `ext4` slot, a block copy), running any
    install hooks you defined.
-6. **Mark the target slot active**: put it first in the boot order with a fresh number of attempts.
+6. Mark the target slot active: put it first in the boot order with a fresh number of attempts.
 
 RAUC does not reboot by itself; your update agent decides when. `rauc status` shows the result:
 
@@ -202,15 +202,15 @@ cases, the bootloader eventually falls back to the previous slot on its own.
 
 ## Things that matter once there is a fleet
 
-- **Keys.** Keep separate development and release certificates, with the release key offline or in an
+- Keys. Keep separate development and release certificates, with the release key offline or in an
   HSM. The keyring can hold several CAs, which is how you rotate a key without stranding devices.
-- **Test the failure paths, not only the happy path.** Pull the power during an install, ship a test
+- Test the failure paths, not only the happy path. Pull the power during an install, ship a test
   bundle that deliberately fails its health check, and check that the device comes back on the old
   slot. Do it in CI on real hardware if possible.
-- **Data and rollback.** RAUC replaces slots; it does nothing about the data partition. Migrations
+- Data and rollback. RAUC replaces slots; it does nothing about the data partition. Migrations
   must survive running the old version again.
-- **Bandwidth.** With `verity` bundles and streaming, *adaptive* updates (`adaptive=block-hash-index`
+- Bandwidth. With `verity` bundles and streaming, *adaptive* updates (`adaptive=block-hash-index`
   in the manifest) let RAUC reuse blocks that are already on the device and fetch only the rest, which
   matters a lot on cellular links.
-- **Hooks are code that runs as root during updates.** Keep them small, idempotent, and covered by
+- Hooks are code that runs as root during updates. Keep them small, idempotent, and covered by
   the same tests as the rest of the update.

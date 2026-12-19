@@ -7,19 +7,19 @@ date = 2026-11-06T13:00:00
 
 Les articles sur les [partitions A/B](/fr/posts/architecture/os/ota-update/ab-partitions/),
 [GRUB A/B](/fr/posts/unix/boot/grub-ab/) et [RAUC](/fr/posts/architecture/os/ota-update/rauc/) partaient d'un
-appareil déjà installé qui reçoit des mises à jour. Cette série traite l'étape d'avant : **construire l'image**
+appareil déjà installé qui reçoit des mises à jour. Cette série traite l'étape d'avant : construire l'image
 qui ira sur l'appareil.
 
-1. **preseed** (cet article) : installer Debian netinst sans personne au clavier
-2. **Packer** : un modèle qui lance l'installation dans VirtualBox et exporte un OVA et une image rootfs pour RAUC
-3. **GitLab CI** : un pipeline qui construit l'image à chaque commit, signe un bundle RAUC et publie une release
+1. preseed (cet article) : installer Debian netinst sans personne au clavier
+2. Packer : un modèle qui lance l'installation dans VirtualBox et exporte un OVA et une image rootfs pour RAUC
+3. GitLab CI : un pipeline qui construit l'image à chaque commit, signe un bundle RAUC et publie une release
 
-Il y a deux livrables. L'**OVA** est l'image d'usine pour les nouvelles VM ou les nouveaux appareils. Le
-**bundle RAUC** est la mise à jour des appareils déjà déployés. Les deux sortent du même build.
+Il y a deux livrables. L'OVA est l'image d'usine pour les nouvelles VM ou les nouveaux appareils. Le
+bundle RAUC est la mise à jour des appareils déjà déployés. Les deux sortent du même build.
 
 ## Comment d-i pose ses questions
 
-Chaque écran de l'installateur Debian (debian-installer, d-i) est une **question debconf**. Langue, clavier,
+Chaque écran de l'installateur Debian (debian-installer, d-i) est une question debconf. Langue, clavier,
 nom d'hôte, miroir, partitionnement, mot de passe root : chacune a une clé de la forme
 `propriétaire nom type valeur`.
 
@@ -29,12 +29,12 @@ d-i partman/confirm boolean true
 tasksel tasksel/first multiselect ssh-server
 ```
 
-Un **preseed** est un fichier où ces réponses sont écrites à l'avance. Avant d'afficher une question, d-i
+Un preseed est un fichier où ces réponses sont écrites à l'avance. Avant d'afficher une question, d-i
 consulte la base debconf ; si une réponse s'y trouve déjà, la question est marquée comme vue et l'installation
 continue. La première colonne est le propriétaire : `d-i` pour les questions de l'installateur lui-même, le nom
 du paquet (`tasksel`, `popularity-contest`) pour celles des paquets installés.
 
-Chaque question a aussi une **priorité** (low, medium, high, critical). Avec le paramètre de démarrage
+Chaque question a aussi une priorité (low, medium, high, critical). Avec le paramètre de démarrage
 `priority=critical`, tout ce qui est en dessous de critical n'est pas posé et prend sa valeur par défaut. Si une
 question critical n'a pas de réponse dans le preseed, l'installation s'arrête dessus et attend. C'est la cause
 de presque toutes les installations automatiques bloquées.
@@ -63,14 +63,14 @@ initrd /install.amd/initrd.gz
 boot
 ```
 
-- `auto=true` **change l'ordre des questions.** Normalement, d-i demande la langue et le clavier d'abord, puis
+- `auto=true` change l'ordre des questions. Normalement, d-i demande la langue et le clavier d'abord, puis
   configure le réseau. Mais le fichier preseed ne peut être téléchargé qu'une fois le réseau en place.
   `auto=true` repousse les questions de langue et de clavier après le chargement du preseed, pour que ces
   réponses puissent aussi venir du fichier.
 - `preseed/url`, `priority`, `hostname` et `domain` sont des clés debconf passées directement comme paramètres
   de démarrage. `hostname` est un alias court de `netcfg/get_hostname`. Chaque `clé=valeur` de la ligne de
   commande du noyau entre dans debconf : n'importe quelle clé du fichier preseed peut donc être mise ici.
-- **Pourquoi le nom d'hôte est sur la ligne de commande** : la configuration réseau (netcfg) s'exécute *avant*
+- Pourquoi le nom d'hôte est sur la ligne de commande : la configuration réseau (netcfg) s'exécute *avant*
   le téléchargement du preseed, et c'est à ce moment qu'elle demande le nom d'hôte. L'écrire seulement dans le
   fichier arrive trop tard, la question a déjà été posée. On le met donc aux deux endroits.
 
@@ -106,7 +106,7 @@ d-i apt-setup/disable-cdrom-entries boolean true
   de la question et cède devant celle du DHCP.
 - `load_firmware false` supprime la question sur le chargement de micrologiciels manquants depuis un support
   amovible.
-- **Le miroir reste fixe, seul le proxy change.** En CI, le runner héberge un apt-cacher-ng et `apt_proxy` vaut
+- Le miroir reste fixe, seul le proxy change. En CI, le runner héberge un apt-cacher-ng et `apt_proxy` vaut
   `http://10.0.2.2:3142`, pour que chaque build ne retélécharge pas les mêmes paquets. En local, c'est une
   chaîne vide. Faire pointer le miroir lui-même vers le cache laisserait cette adresse dans le `sources.list`
   du système installé. Le proxy, lui, tient sur une ligne de `/etc/apt/apt.conf`, facile à supprimer au
@@ -127,8 +127,8 @@ d-i time/zone string Etc/UTC
 d-i clock-setup/ntp boolean true
 ```
 
-Pas d'utilisateur ordinaire, seulement root. Le mot de passe **ne sert qu'à Packer pour se connecter en SSH
-pendant le build**. L'étape finale de nettoyage le verrouille, et l'image terminée n'accepte que des clés SSH.
+Pas d'utilisateur ordinaire, seulement root. Le mot de passe ne sert qu'à Packer pour se connecter en SSH
+pendant le build. L'étape finale de nettoyage le verrouille, et l'image terminée n'accepte que des clés SSH.
 
 :::note
 `passwd/root-password-crypted` accepte un hachage à la place. Le texte en clair est utilisé ici parce que le
@@ -177,13 +177,13 @@ d-i partman/confirm_nooverwrite boolean true
 Une `expert_recipe` s'écrit `nom ::` suivi des partitions séparées par `.`. La première ligne de chaque
 partition est `minimum priorité maximum système_de_fichiers`, en Mo.
 
-- **Minimum, priorité, maximum** : partman donne à chaque partition son minimum, puis répartit l'espace restant
+- Minimum, priorité, maximum : partman donne à chaque partition son minimum, puis répartit l'espace restant
   proportionnellement à la priorité, jusqu'au maximum de chacune. Les slots A et B ont 3072 partout : ils font
   exactement 3 Go. La partition de données a un maximum de `-1` (sans limite) et prend le reste.
 - `$iflabel{ gpt } $reusemethod{ } method{ efi }` : sur un disque GPT, créer une ESP, ou réutiliser celle qui
   existe déjà. Les mots commençant par `$` sont des conditions ou des drapeaux ; `nom{ valeur }` règle quelque
   chose sur la partition.
-- **Le slot B est `method{ keep }`** : la partition est créée mais ni formatée ni montée. B est vide dans
+- Le slot B est `method{ keep }` : la partition est créée mais ni formatée ni montée. B est vide dans
   l'image d'usine et RAUC le remplit à la première mise à jour. Une partition sans système de fichiers fait
   demander à d-i « Aucun système de fichiers n'est indiqué pour la partition n° 3. Revenir au menu ? ».
   `method_only false` est la réponse « ne pas revenir ».
@@ -247,19 +247,19 @@ devient difficile à lire et à déboguer en grandissant.
 
 Les clés preseed ne s'apprennent pas par cœur. On les trouve à trois endroits.
 
-- **Le fichier d'exemple** : l'annexe du manuel d'installation Debian fournit un `example-preseed.txt` pour
+- Le fichier d'exemple : l'annexe du manuel d'installation Debian fournit un `example-preseed.txt` pour
   chaque version. Presque toutes les options y sont, avec des commentaires.
-- **Un système installé une fois à la main** : `debconf-get-selections --installer`, du paquet
+- Un système installé une fois à la main : `debconf-get-selections --installer`, du paquet
   `debconf-utils`, affiche toutes les réponses données pendant l'installation au format preseed. Les choix faits
   à l'écran se recopient directement.
-- **`/var/log/installer/cdebconf/questions.dat`** : la base des questions laissée sur le système installé.
+- `/var/log/installer/cdebconf/questions.dat` : la base des questions laissée sur le système installé.
 
 ## Quand l'installation s'arrête
 
 Une installation automatique bloquée affiche une seule question. Il faut ajouter la clé de cette question au
 preseed.
 
-- Pendant l'installation, **Alt+F4** montre le journal en direct et **Alt+F2** ouvre un shell. Dans le shell,
+- Pendant l'installation, Alt+F4 montre le journal en direct et Alt+F2 ouvre un shell. Dans le shell,
   `grep -A3 nom /var/lib/cdebconf/questions.dat` donne la clé.
 - Après l'installation, le journal complet est dans `/var/log/installer/syslog`.
 - Souvent oubliés : les quatre confirmations partman ci-dessus, l'avertissement d'absence de swap, et les
@@ -294,7 +294,7 @@ C'est un `boolean` et la question est « Revenir au menu ? » : la réponse est 
 
 :::info Ubuntu fonctionne autrement
 Ubuntu est aussi dérivée de Debian, mais son installateur est passé à subiquity (Server depuis 20.04, desktop
-depuis 23.04) et les installations automatiques utilisent **autoinstall** (un fichier YAML au format
+depuis 23.04) et les installations automatiques utilisent autoinstall (un fichier YAML au format
 cloud-init). preseed ne fonctionne pas sur les Ubuntu récentes.
 :::
 

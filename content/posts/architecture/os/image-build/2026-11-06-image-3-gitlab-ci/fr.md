@@ -10,7 +10,7 @@ et un `rootfs.ext4`. Cet article passe le tout dans GitLab CI, avec ces objectif
 
 - Chaque merge request vérifie que le modèle est valide.
 - Chaque commit sur la branche par défaut est vraiment construit, bundle compris.
-- **Pousser un tag** construit un OVA et un bundle RAUC signé avec cette version, et les publie en release.
+- Pousser un tag construit un OVA et un bundle RAUC signé avec cette version, et les publie en release.
 
 | Job | Quand | Où |
 |---|---|---|
@@ -21,9 +21,9 @@ et un `rootfs.ext4`. Cet article passe le tout dans GitLab CI, avec ces objectif
 
 ## Le runner : pourquoi un executor shell
 
-`validate`, `bundle` et `release` sont des jobs conteneurs ordinaires. **`build` fait exception.** VirtualBox
+`validate`, `bundle` et `release` sont des jobs conteneurs ordinaires. `build` fait exception. VirtualBox
 passe par un module noyau de l'hôte (`vboxdrv`), ce qui le rend difficile à lancer dans un conteneur Docker. On
-installe donc un runner avec l'**executor shell** sur une machine qui a VirtualBox et Packer, avec le tag
+installe donc un runner avec l'executor shell sur une machine qui a VirtualBox et Packer, avec le tag
 `virtualbox`.
 
 Sur la machine du runner :
@@ -61,7 +61,7 @@ workflow:
 
 - `workflow:rules` décide si un pipeline est créé. Seuls les tags, les merge requests et la branche par défaut
   en ont un ; un push sur une branche de fonctionnalité ne déclenche rien tant qu'aucune MR n'est ouverte.
-- **La version vient du tag.** Le tag `1.2.0` donne `IMAGE_VERSION=1.2.0` ; sinon c'est `0.0.0-<commit>`. Cette
+- La version vient du tag. Le tag `1.2.0` donne `IMAGE_VERSION=1.2.0` ; sinon c'est `0.0.0-<commit>`. Cette
   même valeur se retrouve dans le nom de la VM Packer, le `--version` de l'OVA, `/etc/os-image-release` et la
   `version` du manifeste RAUC.
 - `COMPATIBLE` n'existe aussi qu'ici. Le `system.conf` de l'image et le manifeste du bundle doivent porter la
@@ -112,19 +112,19 @@ build:
     expire_in: 1 week
 ```
 
-- **`resource_group`** : un seul job d'un même groupe de ressources s'exécute à la fois. Même avec un
+- `resource_group` : un seul job d'un même groupe de ressources s'exécute à la fois. Même avec un
   `concurrent` plus élevé sur le runner, les builds de VM ne se disputent pas CPU et mémoire.
-- **`PKR_VAR_*`** : des variables que Packer lit tout seul. `PKR_VAR_root_password` n'est pas écrite ici ; elle
-  va dans les **variables CI/CD** du projet, en Masked. La partie 2 l'a déclarée `sensitive = true`, elle reste
+- `PKR_VAR_*` : des variables que Packer lit tout seul. `PKR_VAR_root_password` n'est pas écrite ici ; elle
+  va dans les variables CI/CD du projet, en Masked. La partie 2 l'a déclarée `sensitive = true`, elle reste
   donc aussi hors du journal de Packer.
 - `PACKER_CACHE_DIR` : par défaut, c'est `packer_cache` dans le répertoire de travail, que `git clean` supprime.
   En le plaçant dans un répertoire fixe du runner, l'ISO n'est téléchargée qu'une fois.
 - `-color=false` évite les codes ANSI dans le journal du job, et `-timestamp-ui` horodate chaque ligne pour
   repérer les étapes lentes.
-- **zstd** : `rootfs.ext4` dépasse 1 Go. Les artefacts GitLab ont une taille maximale (réglage de l'instance) et
+- zstd : `rootfs.ext4` dépasse 1 Go. Les artefacts GitLab ont une taille maximale (réglage de l'instance) et
   sont envoyés puis téléchargés entre les jobs : plus ils sont petits, plus c'est rapide. Une image ext4 contient
   beaucoup d'espace vide et se compresse bien.
-- **`after_script`** : si le job est annulé ou si le runner tombe en cours de build, Packer ne peut pas supprimer
+- `after_script` : si le job est annulé ou si le runner tombe en cours de build, Packer ne peut pas supprimer
   la VM et elle reste enregistrée dans VirtualBox. `after_script` s'exécute que le job réussisse ou non, et la
   supprime pour que le build suivant n'échoue pas sur une VM du même nom.
 
@@ -146,12 +146,12 @@ openssl x509 -req -in signing.csr -CA ca.cert.pem -CAkey ca.key.pem -CAcreateser
 ```
 
 - `ca.cert.pem` (public) va dans le `files/` du dépôt et est intégré à l'image.
-- `signing.cert.pem` et `signing.key.pem` vont dans les variables CI/CD du projet, **de type File**, avec
-  **Protected** activé. Avec File, la variable contient dans le job le chemin d'un fichier temporaire qui porte
+- `signing.cert.pem` et `signing.key.pem` vont dans les variables CI/CD du projet, de type File, avec
+  Protected activé. Avec File, la variable contient dans le job le chemin d'un fichier temporaire qui porte
   le contenu, à passer tel quel à `--key=`. Protected ne donne la variable qu'aux pipelines des branches et tags
   protégés : cela empêche de modifier `.gitlab-ci.yml` sur une branche de MR pour afficher la clé. Il faut aussi
   protéger les tags (Protected tags).
-- **La clé de la CA ne va pas dans la CI.** Si la clé de signature fuit, la CA révoque ce certificat et en émet
+- La clé de la CA ne va pas dans la CI. Si la clé de signature fuit, la CA révoque ce certificat et en émet
   un nouveau. Si la clé de la CA fuit, il faut changer le trousseau de tous les appareils. Un fichier de trousseau
   RAUC peut contenir plusieurs certificats : pour changer de CA, on distribue d'abord la nouvelle CA dans une mise
   à jour, puis on bascule.
@@ -201,7 +201,7 @@ filename=rootfs.ext4
 - `format=verity` ajoute un arbre de hachage dm-verity au bundle. Un appareil peut alors installer en ne lisant
   en HTTP que les parties nécessaires (streaming), sans télécharger tout le bundle, et chaque bloc reste vérifié.
   C'est le pendant de `bundle-formats=-plain` dans le `system.conf` de la partie 2.
-- Le `rauc info` final **revérifie la signature du bundle** avec la CA du dépôt. Si la variable CI contient un
+- Le `rauc info` final revérifie la signature du bundle avec la CA du dépôt. Si la variable CI contient un
   certificat émis par une autre CA, l'échec arrive ici et non sur l'appareil.
 
 ## release
@@ -235,8 +235,8 @@ release:
         --data @- "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases"
 ```
 
-- **Les artefacts ne servent pas au stockage.** Ils disparaissent après `expire_in` et leur taille est limitée.
-  Les fichiers de release vont dans le **Generic Package Registry** : un PUT sur `paquet/version/fichier`,
+- Les artefacts ne servent pas au stockage. Ils disparaissent après `expire_in` et leur taille est limitée.
+  Les fichiers de release vont dans le Generic Package Registry : un PUT sur `paquet/version/fichier`,
   authentifié par le jeton du job (`CI_JOB_TOKEN`).
 - Ensuite, l'API Releases crée une release sur le tag, avec les fichiers du registre en liens. La page Releases
   du projet affiche l'OVA, le bundle et les sommes de contrôle ensemble.
@@ -303,7 +303,7 @@ Activated: rootfs.1 (B)
 - L'image de 1,0 Go occupe maintenant toute la partition de 2,8 Go, grâce à `resize=true`.
 - Le sélecteur a enregistré `B_TRY=1` avant de démarrer, et `rauc-mark-good.service` l'a remis à 0.
 
-Le **retour arrière** a aussi été vérifié. Sur le slot B, `rauc-mark-good.service` a été désactivé pour simuler un
+Le retour arrière a aussi été vérifié. Sur le slot B, `rauc-mark-good.service` a été désactivé pour simuler un
 contrôle de santé raté, puis deux redémarrages.
 
 ```text
@@ -328,10 +328,10 @@ revenu sur le slot A avec la 1.0.0, et RAUC signale B comme bad. Personne n'a eu
 
 Le flux construit au fil des trois parties :
 
-1. **preseed** installe netinst sans intervention, avec la disposition de partitions A/B.
-2. **Packer** lance cette installation dans une VM, ajoute le démarrage A/B et RAUC, retire les valeurs propres
+1. preseed installe netinst sans intervention, avec la disposition de partitions A/B.
+2. Packer lance cette installation dans une VM, ajoute le démarrage A/B et RAUC, retire les valeurs propres
    à la VM de build, et exporte ensemble un OVA et une image rootfs.
-3. **GitLab CI** lance le build à partir d'un seul tag, fait du rootfs un bundle RAUC signé et le publie à côté
+3. GitLab CI lance le build à partir d'un seul tag, fait du rootfs un bundle RAUC signé et le publie à côté
    de l'OVA.
 
 L'usine flashe l'OVA, et les appareils sur le terrain reçoivent le bundle issu du même build. Les deux livrables
