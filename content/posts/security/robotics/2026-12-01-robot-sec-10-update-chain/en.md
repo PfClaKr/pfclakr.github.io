@@ -113,7 +113,8 @@ the ones the manufacturer shipped. With a read-only root but no verified boot, t
 not against someone with root or the disk in hand. They can replace the keyring, the `rauc` binary or the
 bootloader, and every later update will be judged by their rules.
 
-A verified boot chain closes that loop, and it's the next step on robots like this one:
+A verified boot chain closes that loop, and the
+[Secure Boot series](/posts/security/secure-boot/secure-boot-1-chain/) goes through how each piece is built:
 
 - UEFI Secure Boot with the manufacturer's own keys (its own PK, KEK and db enrolled in the firmware), so
   the firmware only starts a bootloader the manufacturer signed;
@@ -163,6 +164,5 @@ back.
 
 Ten parts later, the robot from [part 1](/posts/security/robotics/robot-sec-1-map/) has a clear list. Already
 in place: a read-only A/B system, signed updates, an SBOM and continuous vulnerability tracking, a firewall,
-sandboxed services, and safety functions that don't depend on Linux. Next: unique passwords and personal
-accounts, AppArmor profiles, a PKI behind the signing key, anti-rollback, and the Secure Boot chain that makes
-the rest hold. The regulations' dates decide the order; most of the work was worth doing anyway.
+sandboxed services, the Secure Boot chain, and safety functions that don't depend on Linux. Next: unique passwords and personal
+accounts, AppArmor profiles, a PKI behind the signing key, and anti-rollback. The regulations' dates decide the order; most of the work was worth doing anyway.

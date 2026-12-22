@@ -84,7 +84,7 @@ the robot, they're a compact summary of the earlier parts of this series:
 |---|---|---|
 | 1 | Identification and authentication control | HMI passwords per robot or site, SSH keys per technician |
 | 2 | Use control | Roles in the HMI; maintenance modes that allow motion behind authentication (and a key switch where there is one) |
-| 3 | System integrity | Signed RAUC bundles; Secure Boot and verified root next ([part 10](/posts/security/robotics/robot-sec-10-update-chain/)) |
+| 3 | System integrity | Signed RAUC bundles, Secure Boot and a verified root ([part 10](/posts/security/robotics/robot-sec-10-update-chain/)) |
 | 4 | Data confidentiality | TLS where the HMI leaves the robot; stored credentials protected |
 | 5 | Restricted data flow | Navigation and safety zones separated; default-deny firewall on the navigation computer |
 | 6 | Timely response to events | Security events logged, logs collected at maintenance, the vulnerability process of [part 4](/posts/security/robotics/robot-sec-4-cra-vulnerabilities/) |

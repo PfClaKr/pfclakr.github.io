@@ -122,7 +122,8 @@ sont ceux livrés par le fabricant. Avec une racine en lecture seule mais sans d
 tient face aux accidents, pas face à quelqu'un qui a root ou le disque en main. Il peut remplacer le trousseau,
 le binaire `rauc` ou le chargeur de démarrage, et chaque mise à jour suivante sera jugée selon ses règles.
 
-Une chaîne de démarrage vérifiée ferme la boucle, et c'est l'étape suivante sur des robots comme celui-ci :
+Une chaîne de démarrage vérifiée ferme la boucle, et la
+[série Secure Boot](/fr/posts/security/secure-boot/secure-boot-1-chain/) montre comment chaque élément se construit :
 
 - UEFI Secure Boot avec les clés du fabricant (ses propres PK, KEK et db enrôlées dans le micrologiciel),
   pour que le micrologiciel ne lance qu'un chargeur signé par le fabricant ;
@@ -174,7 +175,7 @@ cela n'emporte pas le robot avec elle : un bundle qui ne démarre pas revient de
 
 Dix parties plus tard, le robot de la [partie 1](/fr/posts/security/robotics/robot-sec-1-map/) a une liste
 claire. Déjà en place : un système A/B en lecture seule, des mises à jour signées, un SBOM et un suivi continu des
-vulnérabilités, un pare-feu, des services en sandbox, et des fonctions de sécurité qui ne dépendent pas de
+vulnérabilités, un pare-feu, des services en sandbox, la chaîne Secure Boot, et des fonctions de sécurité qui ne dépendent pas de
 Linux. Ensuite : des mots de passe uniques et des comptes personnels, des profils AppArmor, une PKI derrière la
-clé de signature, l'anti-retour en arrière, et la chaîne Secure Boot qui fait tenir le reste. Les dates des
+clé de signature, et l'anti-retour en arrière. Les dates des
 règlements décident de l'ordre ; l'essentiel du travail valait la peine de toute façon.

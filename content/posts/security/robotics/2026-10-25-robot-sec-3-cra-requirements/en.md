@@ -1,6 +1,6 @@
 +++
 title = "Robot cybersecurity 3: the CRA's essential requirements, in engineering terms"
-description = "The thirteen product requirements of the CRA's Annex I read against a real robot: Debian on x86, a local web HMI with shared role passwords, service access through Ansible, signed RAUC updates and no Secure Boot yet. What each requirement turns into, and where the gaps are."
+description = "The thirteen product requirements of the CRA's Annex I read against a real robot: Debian on x86, a local web HMI with shared role passwords, service access through Ansible, signed RAUC updates and Secure Boot with its own keys. What each requirement turns into, and where the gaps are."
 tags = ["security", "robotics", "regulation", "cra", "linux"]
 date = 2026-10-25T20:00:00
 +++
@@ -16,7 +16,7 @@ point of this post is to translate them, against the robot I described in
 - Wi-Fi to the customer's network, no internet;
 - service technicians who reach the robot and deploy through Ansible;
 - updates as RAUC bundles, signed in CI;
-- no Secure Boot yet.
+- Secure Boot with our own keys and a root verified by dm-verity.
 
 ## First, the risk assessment
 
@@ -35,7 +35,7 @@ network and a technician's laptop is a device.
 | (c) | Vulnerabilities fixable by security updates, automatic where applicable, users notified | RAUC bundles; "automatic" bounded by an offline site |
 | (d) | Protection from unauthorised access, and reporting of it | HMI accounts, technician keys, failed login logging |
 | (e) | Confidentiality of data stored and in transit | TLS if the HMI leaves the robot; encrypted data partition |
-| (f) | Integrity of data, commands, programs and configuration, and reporting of corruption | Signed bundles today; Secure Boot and a verified root next |
+| (f) | Integrity of data, commands, programs and configuration, and reporting of corruption | Signed bundles, Secure Boot and a verified root |
 | (g) | Data minimisation | Only the logs and maps the robot needs |
 | (h) | Availability of essential functions, resilience against denial of service | Safety independent of Linux; services that degrade instead of falling over |
 | (i) | Minimal impact on other devices and networks | No broadcast storms, no scanning, rate-limited reconnects |
@@ -89,7 +89,7 @@ Everything bound to `0.0.0.0` or `[::]` is reachable from every network the robo
 default-deny `nftables` policy that opens only what the list above says should be open, so a new service
 added later doesn't become reachable by accident.
 
-## (f): integrity, and where Secure Boot comes in
+## (f): integrity, and where Secure Boot fits
 
 Signed RAUC bundles already protect the *delivery* of software: a bundle that isn't signed by the right key
 doesn't install. What they don't protect is what happens after: with root access, or with the disk in hand,
@@ -98,7 +98,7 @@ read-only root makes accidental changes unlikely, not deliberate ones.
 
 Closing that gap is the job of a verified boot chain: UEFI Secure Boot with the manufacturer's own keys, a
 signed bootloader and kernel, and a root filesystem whose hash is checked as it's read (dm-verity). That's
-the next step on robots like this one, and [part 10](/posts/security/robotics/robot-sec-10-update-chain/)
+already in place on this robot, and [part 10](/posts/security/robotics/robot-sec-10-update-chain/)
 follows it through. Requirement (f) also asks that corruption be *reported*: a boot that fails verification
 should leave a trace somewhere a technician will see it, not just a robot that won't start.
 
