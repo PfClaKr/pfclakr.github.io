@@ -1,2 +1,2 @@
-Bonjour, je suis YuGeon JEON, ingénieur Linux embarqué à Paris. Chez **BALYO**, je construis et je mets à jour l’OS Linux qui fait tourner des chariots élévateurs autonomes.
-J’ai lancé ce blog pour partager des expériences et des connaissances qu’on trouve difficilement ailleurs. J’espère qu’il sera utile à celles et ceux qui pensent s’installer à l’étranger, ou qui travaillent sur des systèmes Linux.
+Bonjour, je suis YuGeon JEON, ingénieur Linux embarqué à Paris.
+J’écris ici sur ce que j’apprends en travaillant sur des systèmes Linux.

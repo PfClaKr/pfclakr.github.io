@@ -86,7 +86,7 @@ elles résument les parties précédentes de cette série :
 |---|---|---|
 | 1 | Contrôle d'identification et d'authentification | Mots de passe de l'IHM par robot ou par site, clés SSH par technicien |
 | 2 | Contrôle d'utilisation | Rôles dans l'IHM ; modes de maintenance autorisant le mouvement derrière une authentification (et un sélecteur à clé quand il existe) |
-| 3 | Intégrité du système | Bundles RAUC signés ; Secure Boot et racine vérifiée ensuite ([partie 10](/fr/posts/security/robotics/robot-sec-10-update-chain/)) |
+| 3 | Intégrité du système | Bundles RAUC signés, Secure Boot et racine vérifiée ([partie 10](/fr/posts/security/robotics/robot-sec-10-update-chain/)) |
 | 4 | Confidentialité des données | TLS quand l'IHM sort du robot ; identifiants stockés protégés |
 | 5 | Restriction des flux de données | Zones navigation et sécurité séparées ; pare-feu à refus par défaut sur l'ordinateur de navigation |
 | 6 | Réponse en temps utile aux événements | Événements de sécurité journalisés, journaux collectés en maintenance, processus de la [partie 4](/fr/posts/security/robotics/robot-sec-4-cra-vulnerabilities/) |

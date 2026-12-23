@@ -78,7 +78,7 @@ C4는 정비 중에만, 자체 비밀번호 뒤에 존재합니다.
 |---|---|---|
 | 1 | 식별과 인증 통제 | 로봇이나 사이트마다 다른 HMI 비밀번호, 기사별 SSH 키 |
 | 2 | 사용 통제 | HMI의 역할, 움직임을 허용하는 정비 모드는 인증 뒤에(키 스위치가 있으면 그것도) |
-| 3 | 시스템 무결성 | 서명된 RAUC 번들, 다음은 Secure Boot와 검증된 루트([10편](/ko/posts/security/robotics/robot-sec-10-update-chain/)) |
+| 3 | 시스템 무결성 | 서명된 RAUC 번들, Secure Boot와 검증된 루트([10편](/ko/posts/security/robotics/robot-sec-10-update-chain/)) |
 | 4 | 데이터 기밀성 | HMI가 로봇 밖으로 나가면 TLS, 저장된 자격 증명 보호 |
 | 5 | 데이터 흐름 제한 | 주행 zone과 안전 zone 분리, 주행 컴퓨터의 기본 차단 방화벽 |
 | 6 | 이벤트에 대한 적시 대응 | 보안 이벤트 기록, 정비 때 로그 수집, [4편](/ko/posts/security/robotics/robot-sec-4-cra-vulnerabilities/)의 취약점 프로세스 |

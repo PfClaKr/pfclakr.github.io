@@ -1,6 +1,6 @@
 +++
 title = "Cybersécurité des robots 3 : les exigences essentielles du CRA, en termes d'ingénieur"
-description = "Les treize exigences produit de l'annexe I du CRA confrontées à un vrai robot : Debian sur x86, une IHM web locale avec un mot de passe partagé par rôle, un accès de service par Ansible, des mises à jour RAUC signées et pas encore de Secure Boot. Ce que devient chaque exigence, et où sont les manques."
+description = "Les treize exigences produit de l'annexe I du CRA confrontées à un vrai robot : Debian sur x86, une IHM web locale avec un mot de passe partagé par rôle, un accès de service par Ansible, des mises à jour RAUC signées et un Secure Boot avec ses propres clés. Ce que devient chaque exigence, et où sont les manques."
 tags = ["security", "robotics", "regulation", "cra", "linux"]
 date = 2026-10-25T20:00:00
 +++
@@ -17,7 +17,7 @@ l'ingénierie. Le but ici est de les traduire, face au robot décrit dans la
 - du Wi-Fi vers le réseau du client, sans internet ;
 - des techniciens de service qui accèdent au robot et déploient par Ansible ;
 - des mises à jour en bundles RAUC, signés dans la CI ;
-- pas encore de Secure Boot.
+- Secure Boot avec nos propres clés et une racine vérifiée par dm-verity.
 
 ## D'abord, l'analyse de risque
 
@@ -36,7 +36,7 @@ soit, puisque le réseau du client est un réseau et l'ordinateur portable d'un 
 | (c) | Vulnérabilités corrigeables par mises à jour, automatiques si applicable, utilisateurs informés | Bundles RAUC ; « automatique » limité par un site hors ligne |
 | (d) | Protection contre les accès non autorisés, et signalement | Comptes IHM, clés par technicien, journal des échecs de connexion |
 | (e) | Confidentialité des données stockées et transmises | TLS si l'IHM sort du robot ; partition de données chiffrée |
-| (f) | Intégrité des données, commandes, programmes et configuration, et signalement des corruptions | Bundles signés aujourd'hui ; Secure Boot et racine vérifiée ensuite |
+| (f) | Intégrité des données, commandes, programmes et configuration, et signalement des corruptions | Bundles signés, Secure Boot et racine vérifiée |
 | (g) | Minimisation des données | Seuls les journaux et les cartes dont le robot a besoin |
 | (h) | Disponibilité des fonctions essentielles, résistance au déni de service | Sécurité indépendante de Linux ; services qui se dégradent au lieu de tomber |
 | (i) | Impact minimal sur les autres appareils et réseaux | Pas de tempête de broadcast, pas de scan, reconnexions limitées |
@@ -102,7 +102,7 @@ improbables, pas les changements délibérés.
 
 Fermer cette brèche est le rôle d'une chaîne de démarrage vérifiée : UEFI Secure Boot avec les clés du
 fabricant, un chargeur et un noyau signés, et un système de fichiers racine dont le hachage est vérifié à la
-lecture (dm-verity). C'est l'étape suivante sur des robots comme celui-ci, et la
+lecture (dm-verity). C'est déjà en place sur ce robot, et la
 [partie 10](/fr/posts/security/robotics/robot-sec-10-update-chain/) la suit jusqu'au bout. L'exigence (f)
 demande aussi de *signaler* la corruption : un démarrage qui échoue à la vérification doit laisser une trace
 là où un technicien la verra, pas seulement un robot qui ne démarre pas.

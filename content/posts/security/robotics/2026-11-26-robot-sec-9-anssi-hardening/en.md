@@ -1,6 +1,6 @@
 +++
 title = "Robot cybersecurity 9: hardening a Linux robot with ANSSI's recommendations"
-description = "ANSSI's GNU/Linux configuration guide (BP-028 v2.0) read for an embedded robot rather than a server: what a read-only A/B root already gives, the firewall, systemd sandboxing and sysctl settings in place, why hardening belongs in /usr rather than an overlaid /etc, and the next steps: AppArmor, boot options and Secure Boot."
+description = "ANSSI's GNU/Linux configuration guide (BP-028 v2.0) read for an embedded robot rather than a server: what a read-only A/B root already gives, the firewall, systemd sandboxing and sysctl settings in place, why hardening belongs in /usr rather than an overlaid /etc, and the next steps: AppArmor and boot options."
 tags = ["security", "robotics", "linux", "anssi"]
 date = 2026-11-26T20:00:00
 +++
@@ -150,9 +150,11 @@ The guide's recommendations at the intermediate and enhanced levels point to wha
   some cost performance or break old drivers.
 - Removable media. A USB port on a robot in a public warehouse is an interface; if nothing should ever be
   plugged into it outside maintenance, USB storage can be refused by default.
-- A verified boot chain. The guide's hardware and boot section starts with UEFI Secure Boot and protecting
-  the bootloader. Without it, everything above can be undone by whoever gets root once, or the disk in hand.
-  That's the subject of the last part of this series.
+
+The guide's hardware and boot section starts with UEFI Secure Boot and protecting
+the bootloader. Without it, everything above can be undone by whoever gets root once, or the disk in hand.
+That's the subject of the last part of this series. Secure Boot and dm-verity are already in place, and the
+[Secure Boot series](/posts/security/secure-boot/secure-boot-1-chain/) shows how they are built.
 
 ANSSI's recommendations are also available as automated checks: the SCAP Security Guide project maps BP-028
 v2.0 to OpenSCAP profiles. Those profiles mostly target enterprise distributions, so on a Debian robot they're

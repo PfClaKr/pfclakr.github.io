@@ -1,6 +1,6 @@
 +++
 title = "Cybersécurité des robots 9 : durcir un robot Linux avec les recommandations de l'ANSSI"
-description = "Le guide de configuration GNU/Linux de l'ANSSI (BP-028 v2.0) lu pour un robot embarqué plutôt qu'un serveur : ce qu'apporte déjà une racine A/B en lecture seule, le pare-feu, le sandboxing systemd et les réglages sysctl en place, pourquoi le durcissement va dans /usr plutôt que dans un /etc en overlay, et les étapes suivantes : AppArmor, options de démarrage et Secure Boot."
+description = "Le guide de configuration GNU/Linux de l'ANSSI (BP-028 v2.0) lu pour un robot embarqué plutôt qu'un serveur : ce qu'apporte déjà une racine A/B en lecture seule, le pare-feu, le sandboxing systemd et les réglages sysctl en place, pourquoi le durcissement va dans /usr plutôt que dans un /etc en overlay, et les étapes suivantes : AppArmor et options de démarrage."
 tags = ["security", "robotics", "linux", "anssi"]
 date = 2026-11-26T20:00:00
 +++
@@ -156,9 +156,12 @@ Les recommandations des niveaux intermédiaire et renforcé montrent ce qui manq
   une vérification sur le vrai matériel, certains coûtant en performance ou cassant de vieux pilotes.
 - Les supports amovibles. Un port USB sur un robot dans un entrepôt ouvert est une interface ; si rien ne
   doit jamais y être branché hors maintenance, le stockage USB peut être refusé par défaut.
-- Une chaîne de démarrage vérifiée. La section matériel et démarrage du guide commence par UEFI Secure Boot
-  et la protection du chargeur de démarrage. Sans elle, tout ce qui précède peut être défait par qui obtient root
-  une fois, ou tient le disque en main. C'est le sujet de la dernière partie de cette série.
+
+La section matériel et démarrage du guide commence par UEFI Secure Boot
+et la protection du chargeur de démarrage. Sans elle, tout ce qui précède peut être défait par qui obtient root
+une fois, ou tient le disque en main. C'est le sujet de la dernière partie de cette série.
+Secure Boot et dm-verity sont déjà en place, et la
+[série Secure Boot](/fr/posts/security/secure-boot/secure-boot-1-chain/) montre comment les construire.
 
 Les recommandations de l'ANSSI existent aussi sous forme de contrôles automatisés : le projet SCAP Security Guide
 fait correspondre BP-028 v2.0 à des profils OpenSCAP. Ces profils visent surtout les distributions d'entreprise,
