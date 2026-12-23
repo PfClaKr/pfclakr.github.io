@@ -8,15 +8,15 @@ date = 2026-11-05T09:00:00
 L'[article sur les partitions A/B](/fr/posts/architecture/os/ota-update/ab-partitions/) s'appuyait sur
 U-Boot. Sur les machines x86 UEFI, c'est généralement GRUB qui occupe cette place. Le principe est le même :
 le chargeur d'amorçage dispose d'un petit espace d'état qu'il peut lire et écrire, où l'on note quel slot
-essayer en premier et si une tentative est en cours. Chez GRUB, cet espace s'appelle **grubenv**.
+essayer en premier et si une tentative est en cours. Chez GRUB, cet espace s'appelle grubenv.
 
-Cet article répond aux questions suivantes :
+Dans cet article, j'essaie de répondre à trois questions :
 
 - comment GRUB trouve `grub.cfg` sur une installation normale, et pourquoi cela ne convient pas tel quel à l'A/B ;
-- où placer le **GRUB principal**, partagé, et comment il choisit un slot ;
-- comment chaque slot garde **son propre noyau et son propre grub.cfg**, et comment adapter `update-grub`.
+- où placer le GRUB principal, partagé, et comment il choisit un slot ;
+- comment chaque slot garde son propre noyau et son propre grub.cfg, et comment adapter `update-grub`.
 
-Tout ce qui suit a réellement démarré dans QEMU (micrologiciel UEFI OVMF) avec un noyau Ubuntu 6.8. GRUB
+J'ai réellement démarré tout ce qui suit dans QEMU (micrologiciel UEFI OVMF) avec un noyau Ubuntu 6.8. GRUB
 est la version 2.12 d'Ubuntu 24.04.
 
 ## Comment GRUB trouve grub.cfg sur une installation normale
@@ -39,12 +39,12 @@ Une installation de Debian ou d'Ubuntu sur une machine UEFI donne ce chemin de d
 
 Avec des slots A/B, cela coince à trois endroits :
 
-- **Le relais ne désigne qu'un système de fichiers.** Changer de slot oblige à réécrire un fichier de l'ESP,
+- Le relais ne désigne qu'un système de fichiers. Changer de slot oblige à réécrire un fichier de l'ESP,
   une écriture sans retour automatique si le nouveau slot ne démarre pas.
-- **Les deux slots peuvent avoir le même UUID.** Les mises à jour par image écrivent la même image de
+- Les deux slots peuvent avoir le même UUID. Les mises à jour par image écrivent la même image de
   système de fichiers dans les deux slots : `search.fs_uuid` comme le `root=UUID=…` ajouté par `update-grub`
   prennent la première copie trouvée.
-- **Les paquets réécrivent l'ESP.** Le paquet `grub-efi-amd64-signed` d'Ubuntu relance `grub-install` depuis
+- Les paquets réécrivent l'ESP. Le paquet `grub-efi-amd64-signed` d'Ubuntu relance `grub-install` depuis
   son postinst lors d'une mise à niveau dès que `/boot/grub/x86_64-efi/core.efi` existe. Mettre à niveau des
   paquets dans le slot B réécrit le GRUB et le relais de l'ESP partagée en fonction du slot B.
 
@@ -67,10 +67,10 @@ rootfs_B (ext4, nom GPT rootfs_B)
 └── boot/ …                 même organisation
 ```
 
-- Le **GRUB principal** (ESP) ne fait que choisir un slot. Il ne sait rien des noyaux ni des lignes de commande.
-- Le **grub.cfg d'un slot** ne fait que démarrer le noyau de ce slot. Il est mis à jour avec le slot, et
+- Le GRUB principal (ESP) ne fait que choisir un slot. Il ne sait rien des noyaux ni des lignes de commande.
+- Le grub.cfg d'un slot ne fait que démarrer le noyau de ce slot. Il est mis à jour avec le slot, et
   mettre à niveau le noyau dans un slot fait régénérer par son `update-grub` son propre fichier, et rien d'autre.
-- Les slots sont identifiés par **nom de partition GPT** (`rootfs_A`, `rootfs_B`), pas par UUID. Le nom est
+- Les slots sont identifiés par nom de partition GPT (`rootfs_A`, `rootfs_B`), pas par UUID. Le nom est
   stocké dans la table des partitions : écrire la même image dans les deux slots ne le change pas.
 
 ## grubenv : le seul fichier que GRUB sait écrire
@@ -98,7 +98,7 @@ A_TRY=0
 ```
 
 La taille fixe de 1024 octets est voulue. GRUB n'a pas d'écriture de système de fichiers : `save_env`
-retrouve les blocs que le fichier occupe déjà sur le disque et **les écrase sur place**. Il ne peut ni
+retrouve les blocs que le fichier occupe déjà sur le disque et les écrase sur place. Il ne peut ni
 agrandir le fichier ni allouer de blocs, donc le fichier est créé à taille fixe. Pour la même raison, le
 système de fichiers doit exposer des emplacements de blocs simples : FAT et ext4 conviennent, alors que
 LVM ou RAID, btrfs, ZFS et SquashFS sont refusés (le `/etc/grub.d/00_header` d'Ubuntu vérifie précisément
@@ -161,17 +161,17 @@ configfile /boot/grub/grub.cfg
 
 Ligne par ligne :
 
-- **Valeurs par défaut d'abord, puis `load_env`.** Si grubenv est vide ou qu'il manque une variable, le
+- Valeurs par défaut d'abord, puis `load_env`. Si grubenv est vide ou qu'il manque une variable, le
   script fonctionne quand même sur des valeurs connues. Passer une liste à `load_env` ne lit que ces cinq
   variables, quel que soit le reste du contenu de grubenv.
-- **Dans l'ordre de `ORDER`**, prendre le premier slot avec `OK=1` et `TRY=0`.
-- **Enregistrer `TRY=1`, puis démarrer.** Si le noyau se bloque ou que le courant coupe, le démarrage
+- Dans l'ordre de `ORDER`, prendre le premier slot avec `OK=1` et `TRY=0`.
+- Enregistrer `TRY=1`, puis démarrer. Si le noyau se bloque ou que le courant coupe, le démarrage
   suivant trouve la tentative déjà consommée et saute le slot. Le slot n'est choisi à nouveau que si Linux
   démarre et remet `TRY=0`.
-- **Des drapeaux plutôt qu'un compteur**, parce que le langage de script de GRUB n'a pas d'arithmétique :
+- Des drapeaux plutôt qu'un compteur, parce que le langage de script de GRUB n'a pas d'arithmétique :
   `$((n-1))` est une erreur de syntaxe, et il n'y a ni `expr` ni `setexpr`. Un compte à rebours comme le
   `BOOT_A_LEFT=3` d'U-Boot ne s'écrit pas directement, donc le schéma n'autorise qu'une tentative.
-- **Fixer `root`, puis `configfile`.** La partition du slot devient `root` et son `/boot/grub/grub.cfg` est
+- Fixer `root`, puis `configfile`. La partition du slot devient `root` et son `/boot/grub/grub.cfg` est
   lu. `search --label` fonctionnerait à la place des numéros de partition, à condition que l'étiquette du
   système de fichiers diffère d'un slot à l'autre.
 
@@ -190,13 +190,13 @@ de cette architecture, je l'ai donc vérifié avec grub-emu :
 | variables modifiées dans le slot | ne reviennent pas au sélecteur |
 
 Le `$prefix` inchangé est important. Si le grub.cfg du slot appelle `load_env` ou `save_env` sans fichier,
-il lit et écrit **le grubenv de l'ESP**, pas un fichier de son propre répertoire. C'est pourquoi la sortie
+il lit et écrit le grubenv de l'ESP, pas un fichier de son propre répertoire. C'est pourquoi la sortie
 standard d'`update-grub` ne peut pas être utilisée telle quelle.
 
 ## Côté slot : personnaliser update-grub
 
 `update-grub` est un script de trois lignes qui appelle `grub-mkconfig -o /boot/grub/grub.cfg`.
-`grub-mkconfig` lit `/etc/default/grub`, exécute dans l'ordre des noms chaque script **exécutable** de
+`grub-mkconfig` lit `/etc/default/grub`, exécute dans l'ordre des noms chaque script exécutable de
 `/etc/grub.d/` et concatène leur sortie dans grub.cfg. Personnaliser revient donc à retirer le droit
 d'exécution à certains scripts et à en ajouter.
 
@@ -241,9 +241,9 @@ EOF
 ```
 
 - `grub-mkconfig` exporte `pkgdatadir` ; `version_sort`, fourni par `grub-mkconfig_lib`, trie les versions de noyau.
-- **`\$SLOT` est échappé** pour que le shell n'y touche pas. Le fichier généré contient un `$SLOT` littéral,
+- `\$SLOT` est échappé pour que le shell n'y touche pas. Le fichier généré contient un `$SLOT` littéral,
   que GRUB remplace au démarrage par la valeur exportée par le sélecteur. Les deux slots peuvent donc
-  contenir **exactement le même grub.cfg** et démarrer quand même avec le bon `root=` et le bon
+  contenir exactement le même grub.cfg et démarrer quand même avec le bon `root=` et le bon
   `rauc.slot=`. L'image n'a jamais besoin de savoir si elle est A ou B.
 - `rauc.slot=` permet à Linux, une fois démarré, de savoir depuis quel slot il tourne ; mark-good en a besoin.
 - `root=PARTLABEL=` permet à l'initramfs de trouver la racine par nom de partition GPT.
@@ -371,3 +371,24 @@ la mise à jour du fait qu'il n'a pas démarré le premier slot de `ORDER`, marq
 La ligne de commande du noyau au démarrage 3 était `root=PARTLABEL=rootfs_A ro rauc.slot=A console=ttyS0`.
 Les deux slots portent exactement le même grub.cfg ; c'est le `$SLOT` développé par GRUB qui y a mis les
 bonnes valeurs.
+
+## Comment font les autres chargeurs d'amorçage
+
+Choisir un slot avec un compteur de démarrages n'est pas propre à GRUB, et la comparaison avec d'autres chargeurs fait mieux
+ressortir le cœur de ce montage.
+
+| Chargeur | Où vit le compteur | Marquer un démarrage réussi |
+|---|---|---|
+| GRUB (cet article) | `grubenv` sur l'ESP | Linux remet `*_TRY` à zéro avec `grub-editenv` |
+| U-Boot | Variables d'environnement, ou un registre `bootcount` | `fw_setenv` remet le compteur à zéro |
+| systemd-boot | Le nom du fichier de l'entrée (`linux+3.conf`) | `systemd-bless-boot` retire le compteur du nom |
+
+L'approche de systemd-boot est un peu particulière. On ajoute au nom du fichier de l'entrée le nombre d'essais restants, par
+exemple `+3`, et le chargeur renomme le fichier à chaque démarrage, `+2-1`, `+1-2` et ainsi de suite ; une entrée arrivée à zéro
+est considérée comme mauvaise et passe en dernier. Quand le démarrage atteint `boot-complete.target`,
+`systemd-bless-boot.service` retire le compteur du nom et l'entrée est confirmée. L'état est enregistré uniquement par des
+renommages, en s'appuyant sur le fait qu'un renommage reste une opération assez sûre, même sur FAT.
+
+Le principe est le même partout : garder « combien d'essais restent » dans un petit espace que le chargeur peut écrire, ne laisser
+le chargeur que décrémenter, et ne le remettre à zéro qu'une fois Linux complètement démarré. Le côté U-Boot est traité dans
+l'[article sur U-Boot](/fr/posts/unix/boot/boot-2-u-boot/).

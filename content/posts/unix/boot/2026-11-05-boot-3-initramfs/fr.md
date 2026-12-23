@@ -1,5 +1,5 @@
 +++
-title = "Le démarrage 3 : l'initramfs — comment le noyau atteint la vraie racine"
+title = "Le démarrage 3 : l'initramfs, ou comment le noyau atteint la vraie racine"
 description = "Ce que fait l'initramfs entre le noyau et le vrai système de fichiers racine : le format cpio et la façon dont le noyau le décompresse, quand on peut s'en passer et quand on ne peut pas, un /init busybox fait main avec switch_root, la structure d'initramfs-tools sous Ubuntu et le débogage avec break=, et sa personnalisation par hooks et scripts."
 tags = ["linux", "initramfs", "boot", "embedded", "kernel"]
 date = 2026-11-05T12:00:00
@@ -9,14 +9,14 @@ Dans la [partie 1](/fr/posts/unix/boot/boot-1-firmware/) et la [partie 2](/fr/po
 le chargeur d'amorçage a chargé un initramfs en mémoire avec le noyau et indiqué au noyau où il se trouvait. Une
 fois le matériel initialisé, le noyau doit monter le système de fichiers racine et lancer `/sbin/init`. Mais si
 le pilote du disque racine est compilé en module, si la racine est sur LVM, RAID ou LUKS, ou sur le réseau
-(NFS), le noyau ne peut pas le faire seul. L'initramfs comble ce vide : **un petit système de fichiers racine en mémoire**.
+(NFS), le noyau ne peut pas le faire seul. C'est l'initramfs qui comble ce vide, un petit système de fichiers racine qui vit en mémoire.
 
-Les expériences ont tourné sur QEMU x86 avec le noyau 6.8 d'Ubuntu, avec l'image disque (ESP, `rootfs_A`,
+J'ai fait les expériences sur QEMU x86 avec le noyau 6.8 d'Ubuntu, en utilisant l'image disque (ESP, `rootfs_A`,
 `rootfs_B`) construite dans l'[article sur GRUB et l'A/B](/fr/posts/unix/boot/grub-ab/).
 
 ## Comment le noyau traite un initramfs
 
-Un fichier initramfs est une **archive cpio** (format newc), en général compressée avec gzip ou zstd. Une
+Un fichier initramfs est une archive cpio (format newc), en général compressée avec gzip ou zstd. Une
 archive non compressée commence par le nombre magique de newc, sur six octets :
 
 ```text
@@ -24,19 +24,19 @@ $ head -c 6 initrd.img-6.8.0-147-generic
 070701
 ```
 
-Tôt au démarrage, le noyau décompresse l'archive dans **rootfs**, une instance de tmpfs (ou ramfs), et lance
+Tôt au démarrage, le noyau décompresse l'archive dans rootfs, une instance de tmpfs (ou ramfs), et lance
 son `/init` comme PID 1. `rdinit=` sur la ligne de commande désigne un autre programme. Quelques détails :
 
-- On peut **concaténer** plusieurs archives. Le noyau les décompresse dans l'ordre, les fichiers suivants
+- On peut concaténer plusieurs archives. Le noyau les décompresse dans l'ordre, les fichiers suivants
   écrasant les précédents au même chemin. Archives compressées et non compressées peuvent se mélanger.
 - L'image du noyau contient elle-même un initramfs (`CONFIG_INITRAMFS_SOURCE`). Par défaut, c'est une archive
   minimale avec seulement `/dev`, `/dev/console` et `/root`, et celle du chargeur est décompressée par-dessus.
   Certains systèmes embarqués y placent tout leur initramfs et livrent un seul fichier noyau.
-- S'il n'y a **pas** de `/init` après décompression, le noyau revient à l'ancienne méthode : il monte lui-même
+- S'il n'y a pas de `/init` après décompression, le noyau revient à l'ancienne méthode : il monte lui-même
   le périphérique de `root=` et lance `/sbin/init` (ou `init=`).
 
 :::info
-Le mécanisme précédent était l'**initrd**, une image de périphérique bloc (un disque en RAM). Le nom de fichier
+Le mécanisme précédent était l'initrd, une image de périphérique bloc (un disque en RAM). Le nom de fichier
 `initrd.img` et la commande `initrd` des chargeurs sont des restes de cette époque ; presque tout utilise cpio aujourd'hui.
 :::
 
@@ -67,7 +67,7 @@ Désigner la même partition par l'étiquette de son système de fichiers (`root
 
 La différence tient à l'endroit où se trouve l'information. Les seules formes de `root=` que le noyau comprend
 seul sont les noms de périphériques comme `/dev/vda2`, ainsi que `PARTUUID=` et `PARTLABEL=` issus de la table
-des partitions. `LABEL=` et `UUID=` sont stockés **dans le système de fichiers** : il faut ouvrir chaque
+des partitions. `LABEL=` et `UUID=` sont stockés dans le système de fichiers : il faut ouvrir chaque
 périphérique et lire son superbloc. C'est le travail de `blkid` et d'udev en espace utilisateur, d'où
 l'initramfs. La valeur affichée à côté de chaque partition dans le message de panique est son PARTUUID.
 
@@ -128,7 +128,7 @@ exec switch_root /newroot /sbin/init
    qu'il ne connaît pas : des valeurs comme `rauc.slot=` se lisent donc ici également.
 3. Trouver le périphérique racine. Le `/sys/class/block/*/uevent` de chaque partition contient un `PARTNAME=`
    (le nom de partition GPT) : pas besoin d'udev.
-4. Monter la racine sur `/newroot`, y déplacer `/dev`, puis **`switch_root`**.
+4. Monter la racine sur `/newroot`, y déplacer `/dev`, puis `switch_root`.
 
 ```text
 initramfs: pid 1, cmdline: BOOT_IMAGE=/boot/vmlinuz-6.8.0-147-generic root=PARTLABEL=rootfs_A ro rauc.slot=A console=ttyS0
@@ -145,7 +145,7 @@ on monte la nouvelle racine par-dessus. C'est aussi pourquoi `switch_root` ne fo
 ## L'initramfs d'une distribution : initramfs-tools
 
 Les distributions ne fabriquent pas leurs initramfs à la main ; elles utilisent un générateur. Debian et Ubuntu
-utilisent **initramfs-tools**, Fedora et RHEL **dracut**, Arch Linux **mkinitcpio**. Sous Ubuntu, installer un
+utilisent initramfs-tools, Fedora et RHEL dracut, Arch Linux mkinitcpio. Sous Ubuntu, installer un
 paquet de noyau lance `update-initramfs`, qui crée `/boot/initrd.img-<version>`, le travail étant fait par `mkinitramfs`.
 
 Voici un initramfs pour le noyau 6.8 construit avec le `mkinitramfs` d'Ubuntu 24.04 :
@@ -220,6 +220,28 @@ de répertoire `/run`.
 `root=PARTLABEL=` est traité par `resolve_device` dans `scripts/functions`, avec `LABEL=`, `UUID=` et
 `PARTUUID=`, via les liens créés par udev comme `/dev/disk/by-partlabel/`.
 
+### Choisir la taille et les modules
+
+initramfs-tools se configure dans `/etc/initramfs-tools/initramfs.conf`, et les deux lignes qui comptent le plus sont `MODULES` et
+`COMPRESS`.
+
+| Réglage | Signification |
+|---|---|
+| `MODULES=most` | Par défaut. Inclut la plupart des modules de stockage et de systèmes de fichiers, le disque démarre encore sur une autre machine |
+| `MODULES=dep` | Seulement ce dont cette machine a besoin pour monter sa racine. Bien plus petit, mais peut ne plus démarrer si le matériel change |
+| `MODULES=list` | Seulement ce qui est listé dans `/etc/initramfs-tools/modules` |
+| `COMPRESS=zstd` | Compression : `gzip`, `lz4`, `xz`, `zstd` et d'autres |
+
+La compression est un compromis entre la taille et le temps de démarrage. `xz` est le plus petit mais lent à décompresser, `lz4`
+est plus gros mais rapide, et `zstd` est un bon compromis, ce qui explique que beaucoup de distributions récentes l'utilisent par
+défaut. Après un changement de configuration, `update-initramfs -u -k all` reconstruit l'initramfs de tous les noyaux installés,
+et `lsinitramfs` permet de vérifier le résultat. Sur les distributions qui utilisent dracut, `--hostonly` correspond à
+`MODULES=dep`.
+
+Quand on construit des images pour du matériel embarqué, le matériel est fixe, donc une configuration proche de `dep` convient
+bien. Quand la même image doit tourner sur beaucoup de machines, comme une distribution généraliste, garder `most` est le choix
+prudent.
+
 ## Déboguer : break=
 
 Quand l'initramfs ne trouve pas la racine, il tombe en général dans un shell avec l'invite `(initramfs)`. Pour
@@ -269,9 +291,9 @@ Autres arguments utiles :
 
 initramfs-tools offre deux types de points d'extension :
 
-- les **hooks** (`/etc/initramfs-tools/hooks/`) s'exécutent quand `mkinitramfs` **construit** l'image et décident de son contenu ;
-- les **scripts** (`/etc/initramfs-tools/scripts/<étape>/`) sont placés dans l'initramfs et s'exécutent à
-  l'étape correspondante **pendant le démarrage**.
+- les hooks (`/etc/initramfs-tools/hooks/`) s'exécutent quand `mkinitramfs` construit l'image et décident de son contenu ;
+- les scripts (`/etc/initramfs-tools/scripts/<étape>/`) sont placés dans l'initramfs et s'exécutent à
+  l'étape correspondante pendant le démarrage.
 
 Par exemple, un hook qui ajoute `blkid`, et un script qui affiche les informations de slot juste après le
 montage de la racine :

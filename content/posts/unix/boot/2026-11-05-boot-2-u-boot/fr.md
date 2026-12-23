@@ -1,5 +1,5 @@
 +++
-title = "Le démarrage 2 : U-Boot — environnement, bootcmd, FIT et un script A/B"
+title = "Le démarrage 2 : l'environnement d'U-Boot, bootcmd, FIT et un script A/B"
 description = "Ce que fait vraiment U-Boot, le chargeur d'amorçage du Linux embarqué, exécuté sur QEMU arm64 : l'environnement et fw_setenv côté Linux, le standard boot et extlinux.conf, un démarrage à la main avec booti, des images FIT vérifiées par hachage, et le choix d'un slot A/B dans un script de démarrage."
 tags = ["linux", "u-boot", "boot", "embedded", "arm64"]
 date = 2026-11-05T11:00:00
@@ -7,10 +7,10 @@ date = 2026-11-05T11:00:00
 
 La [partie 1](/fr/posts/unix/boot/boot-1-firmware/) s'arrêtait sur la ROM de démarrage d'un SoC ARM qui charge
 un petit chargeur de premier niveau (U-Boot SPL ou équivalent) en SRAM, ce chargeur initialisant la DRAM puis
-chargeant l'étape suivante. Cette étape suivante est le plus souvent U-Boot. Cet article décrit ce que fait
+chargeant l'étape suivante. Cette étape suivante est le plus souvent U-Boot. Dans cet article, je regarde ce que fait
 U-Boot jusqu'à avoir trouvé le noyau, l'avoir chargé et y avoir sauté.
 
-L'environnement de test : la machine `virt` de QEMU (Cortex-A57), U-Boot 2025.10 du paquet `u-boot-qemu`
+Pour les tests, j'ai utilisé la machine `virt` de QEMU (Cortex-A57), U-Boot 2025.10 du paquet `u-boot-qemu`
 d'Ubuntu 24.04, et le noyau arm64 6.8 d'Ubuntu. L'initramfs est un busybox minimal qui affiche ce qu'il a reçu
 du chargeur puis éteint la machine.
 
@@ -77,7 +77,7 @@ séparées par des octets NUL, puis du remplissage jusqu'à une taille fixe :
 
 Cette version QEMU utilise les 256 Kio (`0x40000`) du début de la deuxième banque de flash. La dernière ligne
 de `printenv`, `Environment size: 514/262140 bytes`, donne 256 Kio moins les 4 octets du CRC. Certaines
-configurations utilisent un **environnement redondant** : deux copies écrites en alternance, avec un octet de
+configurations utilisent un environnement redondant : deux copies écrites en alternance, avec un octet de
 drapeau en plus, pour qu'une copie intacte survive à une coupure de courant pendant une écriture.
 
 Sous Linux, `fw_printenv` et `fw_setenv` de `libubootenv` (ou de `tools/env` dans les sources d'U-Boot) lisent
@@ -218,7 +218,7 @@ chosen {
 ## Les images FIT
 
 Avec le noyau, l'initramfs et le DTB en fichiers séparés, des fichiers incompatibles peuvent se retrouver
-ensemble, et rien ne permet de vérifier leur intégrité. **FIT** (Flattened Image Tree) les regroupe dans un
+ensemble, et rien ne permet de vérifier leur intégrité. FIT (Flattened Image Tree) les regroupe dans un
 seul fichier au format arbre de périphériques, avec un hachage (et éventuellement une signature) pour chacun.
 La source est un fichier `.its` :
 
@@ -311,7 +311,7 @@ ERROR -2: can't get kernel image!
 
 :::warning Hachages et signatures
 Les hachages ne protègent que contre la corruption accidentelle : un attaquant n'a qu'à les recalculer. Contre
-la falsification, le FIT reçoit une **signature** : `mkimage -k répertoire_clés -K u-boot.dtb -r` le signe et
+la falsification, le FIT reçoit une signature : `mkimage -k répertoire_clés -K u-boot.dtb -r` le signe et
 intègre la clé publique dans le DTB d'U-Boot comme clé *obligatoire*, et U-Boot refuse de démarrer toute
 configuration qu'il ne peut pas vérifier avec cette clé. U-Boot lui-même, clé publique comprise, est protégé
 par la vérification de signature de la ROM de démarrage vue en partie 1. On obtient ainsi une chaîne de
@@ -407,3 +407,29 @@ exécute `altbootcmd` au lieu de `bootcmd`. Le compteur est en général placé 
 l'environnement (`CONFIG_BOOTCOUNT_ENV`), il n'est compté que si `upgrade_available=1`, pour ménager la flash.
 Une fois le bon démarrage confirmé, Linux remet `bootcount` et `upgrade_available` à 0. Des outils de mise à jour
 comme SWUpdate utilisent ce schéma. La version QEMU utilisée ici ne l'active pas (il n'y a pas de commande `bootcount`).
+
+## Compiler U-Boot soi-même
+
+Cet article utilise le paquet de la distribution, mais sur une vraie carte on compile en général U-Boot soi-même. La démarche
+ressemble à celle du noyau : choisir la configuration par défaut de la carte (defconfig), changer des options dans le menu si
+besoin, puis compiler avec un compilateur croisé.
+
+```bash
+git clone https://source.denx.de/u-boot/u-boot.git && cd u-boot
+export CROSS_COMPILE=aarch64-linux-gnu-
+make qemu_arm64_defconfig      # configurations par carte dans configs/
+make menuconfig                # changer des options si besoin (BOOTDELAY, emplacement de l'ENV...)
+make -j"$(nproc)"              # résultat : u-boot.bin
+qemu-system-aarch64 -machine virt -cpu cortex-a57 -m 1G -nographic -bios u-boot.bin
+```
+
+L'essentiel du comportement décrit ici vient de cette configuration. `CONFIG_BOOTDELAY` fixe le délai avant le démarrage
+automatique, `CONFIG_ENV_IS_IN_*` avec `CONFIG_ENV_OFFSET` et `CONFIG_ENV_SIZE` fixent l'emplacement et la taille de
+l'environnement, `CONFIG_BOOTSTD` active le standard boot et `CONFIG_FIT_SIGNATURE` active la vérification des signatures FIT.
+C'est pour cela que le `fw_env.config` côté Linux doit reprendre exactement l'offset et la taille utilisés à la compilation
+d'U-Boot ; s'ils diffèrent, U-Boot affiche `bad CRC` à chaque démarrage et repart sur ses valeurs par défaut.
+
+Pour un vrai SoC, la compilation se termine rarement par un seul `u-boot.bin`. Il faut assembler en une image la SPL
+(`spl/u-boot-spl.bin`), le BL31 de TF-A et parfois un firmware d'entraînement de la DRAM, et cette combinaison comme le format
+d'en-tête attendu par la ROM de démarrage changent d'une puce à l'autre : la documentation de la carte dans `doc/board/` des
+sources d'U-Boot est le bon point de départ.

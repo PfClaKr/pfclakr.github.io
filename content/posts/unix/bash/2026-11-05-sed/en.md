@@ -1,19 +1,19 @@
 +++
 title = "sed: the stream editor, beyond s///"
-description = "How sed actually works — pattern space, addresses, hold space — and the one-liners that make it worth learning: ranges, in-place edits, multi-line joins, and the GNU vs BSD traps."
+description = "How sed actually works (pattern space, addresses, hold space), and the one-liners I keep coming back to: ranges, in-place edits, multi-line joins, and the GNU vs BSD traps."
 tags = ["bash", "sed", "unix", "shell"]
 +++
 
-Most people know exactly one sed command: `s/old/new/g`. That covers a lot, but sed is a small
+A lot of people know exactly one sed command, `s/old/new/g`. That already covers a lot, but sed is really a small
 programming language, and the rest of it is what makes one-liners like "change `port` only inside
-the `[server]` section" or "join lines that end with a backslash" possible. This post goes through
-the model first, because once the model clicks, the cryptic scripts stop being cryptic.
+the `[server]` section" or "join lines that end with a backslash" possible. So in this post I start
+with how sed works, because once that clicks, the scripts that looked cryptic become much easier to read.
 
-All examples were run with GNU sed 4.9. Where BSD/macOS sed differs, it is called out.
+I ran every example with GNU sed 4.9, and I point out where BSD/macOS sed behaves differently.
 
-## How sed thinks: one line at a time
+## sed looks at one line at a time
 
-sed reads its input one line at a time into a buffer called the **pattern space**, runs the whole
+sed reads its input one line at a time into a buffer called the pattern space, runs the whole
 script against it, prints the pattern space, and moves on to the next line. That is the entire loop.
 
 ```bash
@@ -32,15 +32,15 @@ sed -n '5,10p' big.log              # lines 5 to 10, like head | tail
 sed 3q file                         # print 3 lines then quit: head -n 3
 ```
 
-## Substitution, properly
+## Using substitution properly
 
 The full form is `s/regex/replacement/flags`.
 
-- **Flags**: `g` replaces every match on the line, a number replaces only the Nth match, `p` prints
+- Flags: `g` replaces every match on the line, a number replaces only the Nth match, `p` prints
   the line if a substitution happened (useful with `-n`), and GNU adds `I` for case-insensitive.
-- **Any delimiter**: the character after `s` is the delimiter, so paths don't need escaping.
-- **`&`** in the replacement is the whole match; **`\1`…`\9`** are capture groups.
-- **`-E`** switches to extended regular expressions (`+`, `?`, `()`, `|` without backslashes).
+- Any delimiter: the character after `s` is the delimiter, so paths don't need escaping.
+- `&` in the replacement is the whole match; `\1`…`\9` are capture groups.
+- `-E` switches to extended regular expressions (`+`, `?`, `()`, `|` without backslashes).
   Both GNU and BSD sed accept `-E`.
 
 ```bash
@@ -59,7 +59,7 @@ echo 'max_retry_count' | sed -E 's/_([a-z])/\U\1/g'    # maxRetryCount (GNU only
 
 ## Addresses: choosing which lines
 
-A command can be prefixed by an **address** that decides which lines it runs on. Without one, it
+A command can be prefixed by an address that decides which lines it runs on. Without one, it
 runs on every line.
 
 | Address | Meaning |
@@ -73,8 +73,8 @@ runs on every line.
 | `0~2` | every second line: first~step (GNU) |
 | `addr!` | every line that does **not** match `addr` |
 
-Ranges are where sed becomes genuinely useful for config files. Change `port` only inside the
-`[server]` section of an INI file, and leave `[client]` alone:
+Ranges are what make sed really useful for config files. For example, if you want to change `port` only inside the
+`[server]` section of an INI file and leave `[client]` alone, you can do this:
 
 ```bash
 cat config.ini
@@ -91,7 +91,7 @@ sed '/^\[server\]/,/^\[/ s/^port=.*/port=8080/' config.ini
 ```
 
 The range starts at `[server]` and ends at the next line starting with `[`, so the substitution only
-sees the lines in between. A few more:
+sees the lines in between. Here are a few more I use often:
 
 ```bash
 sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' app.conf  # drop comments and blank lines
@@ -120,12 +120,12 @@ sed -n '$=' file                             # count lines, like wc -l
 ```
 
 The one-line `a text` form is a GNU extension. POSIX (and BSD) want a backslash and a newline:
-`a\` followed by the text on the next line, which is why scripts written for macOS look so odd.
+`a\` followed by the text on the next line, and that is exactly why scripts written for macOS look so odd.
 
 ## In-place editing, and its portability trap
 
 `-i` writes the result back to the file instead of standard output. The catch is that GNU and BSD
-disagree on the syntax:
+disagree on the syntax, so if a script has to run on both, the last line is the safe way:
 
 ```bash
 sed -i 's/foo/bar/' file        # GNU
@@ -140,9 +140,9 @@ links to the original are broken (and a symlink is replaced by a regular file un
 modification time.
 :::
 
-## The hold space: multi-line tricks
+## Working across lines with the hold space
 
-Besides the pattern space, sed has a second buffer, the **hold space**, that survives from one line
+Besides the pattern space, sed has a second buffer, the hold space, that survives from one line
 to the next. Five commands move data between them:
 
 | Command | Effect |
@@ -152,9 +152,9 @@ to the next. Five commands move data between them:
 | `x` | swap the two |
 
 Together with `N` (append the next input line to the pattern space), labels (`:a`) and branches
-(`b a` always, `t a` only if a substitution succeeded), this is enough for most multi-line jobs.
+(`b a` always, `t a` only if a substitution succeeded), this is enough for most multi-line jobs. A few examples:
 
-**Reverse a file** (what `tac` does):
+First, reversing a file, like `tac` does:
 
 ```bash
 printf '1\n2\n3\n' | sed -n '1!G;h;$p'
@@ -167,7 +167,7 @@ Read it per line: on every line except the first, append what we held so far (`G
 result back (`h`); on the last line, print it. The hold space grows as "current line, then everything
 before it".
 
-**Join all lines with a comma:**
+Joining all lines with a comma:
 
 ```bash
 printf 'a\nb\nc\n' | sed ':a;N;$!ba;s/\n/,/g'      # a,b,c
@@ -176,7 +176,7 @@ printf 'a\nb\nc\n' | sed ':a;N;$!ba;s/\n/,/g'      # a,b,c
 `N` keeps appending lines to the pattern space and `$!ba` loops until the last line; then a single
 substitution replaces the embedded newlines. (`paste -sd, file` does the same and is easier to read.)
 
-**Join lines that end with a backslash**, as in shell scripts or Makefiles:
+Joining lines that end with a backslash, as in shell scripts or Makefiles:
 
 ```bash
 printf 'one \\\ntwo \\\nthree\nfour\n' | sed -e ':a' -e '/\\$/N; s/\\\n//; ta'
@@ -184,7 +184,7 @@ printf 'one \\\ntwo \\\nthree\nfour\n' | sed -e ':a' -e '/\\$/N; s/\\\n//; ta'
 # four
 ```
 
-**Print the line before each match:**
+Printing the line before each match:
 
 ```bash
 printf 'a\nb\nMATCH\nc\n' | sed -n '/MATCH/{x;p;x;}; h'    # b
@@ -192,6 +192,25 @@ printf 'a\nb\nMATCH\nc\n' | sed -n '/MATCH/{x;p;x;}; h'    # b
 
 Every line is saved with `h`; when a line matches, swap to get the previous one, print it, and
 swap back.
+
+## Putting shell variables in
+
+In scripts you end up passing the replacement value as a shell variable, and this is where most mistakes happen. Single quotes do
+not expand variables, so you switch to double quotes, and now the characters inside the variable are read as sed syntax.
+
+```bash
+v='a/b&c'
+echo 'X here' | sed "s/X/$v/"        # error: the / in the value is read as a delimiter
+esc=$(printf '%s' "$v" | sed 's/[\/&]/\\&/g')
+echo 'X here' | sed "s/X/$esc/"      # a/b&c here
+```
+
+In the replacement only three characters are special: the delimiter, `&` and `\`, so putting a backslash in front of those is
+enough. A variable inside the regex is much more work, because `.`, `*`, `[`, `^`, `$` and the other metacharacters need escaping
+too. For that, a fixed-string match with `grep -F` or awk's `index()` is the better tool.
+
+Data that can contain newlines, such as file names, can be handled with GNU sed's `-z` option. It uses the NUL character instead of
+the newline as the line separator, so the output of `find -print0` can be edited and passed straight on to `xargs -0`.
 
 ## GNU vs BSD at a glance
 
