@@ -10,7 +10,7 @@ près, et une mise à jour remplace un slot entier. Puis la réalité arrive. L'
 propre nom d'hôte, d'un `machine-id`, de clés d'hôte SSH, de profils Wi-Fi ou réseau, d'un fuseau
 horaire. Tout cela vit par défaut dans `/etc`, et `/etc` est dans le slot en lecture seule.
 
-La réponse habituelle est **OverlayFS** : une couche modifiable sur la partition de données, empilée
+La réponse habituelle est OverlayFS : une couche modifiable sur la partition de données, empilée
 au-dessus du `/etc` en lecture seule. Ça fonctionne bien, avec un piège qui n'apparaît qu'après une
 mise à jour. Cet article couvre les deux.
 
@@ -18,9 +18,9 @@ mise à jour. Cet article couvre les deux.
 
 Un montage overlay fusionne des répertoires en une seule vue :
 
-- **lowerdir** : la base en lecture seule, ici le `/etc` livré avec le slot ;
-- **upperdir** : un répertoire modifiable, ici sur la partition de données ;
-- **workdir** : un répertoire de travail vide sur le *même* système de fichiers que l'upper, utilisé en
+- lowerdir : la base en lecture seule, ici le `/etc` livré avec le slot ;
+- upperdir : un répertoire modifiable, ici sur la partition de données ;
+- workdir : un répertoire de travail vide sur le *même* système de fichiers que l'upper, utilisé en
   interne pour les opérations atomiques.
 
 ```mermaid
@@ -35,11 +35,11 @@ flowchart TB
 Les lectures cherchent d'abord dans l'upper puis retombent sur le lower. Le plus intéressant, ce sont
 les écritures :
 
-- **Copy-up** : la première fois qu'un fichier du lower est modifié, il est copié dans l'upper, et
+- Copy-up : la première fois qu'un fichier du lower est modifié, il est copié dans l'upper, et
   c'est désormais cette copie que tout le monde voit. Le fichier du lower n'est jamais touché.
-- **Whiteouts** : supprimer un fichier du lower crée un *whiteout* dans l'upper (un périphérique
+- Whiteouts : supprimer un fichier du lower crée un *whiteout* dans l'upper (un périphérique
   caractère de numéro 0/0) qui le masque.
-- **Répertoires opaques** : supprimer puis recréer un répertoire marque le nouveau comme opaque
+- Répertoires opaques : supprimer puis recréer un répertoire marque le nouveau comme opaque
   (xattr `trusted.overlay.opaque`), et plus rien du lower n'apparaît à travers.
 
 ```bash
@@ -90,10 +90,10 @@ quelque chose le modifie : un technicien, un script de provisioning, le post-ins
 OverlayFS le copie dans l'upper. La version 2 durcit `sshd_config` et s'installe dans l'autre slot.
 L'appareil redémarre en version 2, l'overlay est remonté avec le `/etc` de la version 2 comme lower, et :
 
-- le `/etc/ssh/sshd_config` fusionné est **toujours l'ancienne copie** de l'upper. Le changement de la
+- le `/etc/ssh/sshd_config` fusionné est toujours l'ancienne copie de l'upper. Le changement de la
   version 2 est invisible, et rien ne le signale ;
-- un **whiteout** créé sous la version 1 masque aussi le fichier que la version 2 livre au même chemin ;
-- après un **retour arrière**, la version 1 voit ce que la version 2 a écrit dans l'upper, par exemple
+- un whiteout créé sous la version 1 masque aussi le fichier que la version 2 livre au même chemin ;
+- après un retour arrière, la version 1 voit ce que la version 2 a écrit dans l'upper, par exemple
   un fichier de configuration migré vers un nouveau format.
 
 :::note
@@ -104,12 +104,12 @@ pas à la promesse d'une mise à jour par image : que la version 2 signifie les 
 
 ## Les solutions
 
-**1. Garder l'ensemble modifiable petit et explicite.** Superposer tout `/etc` invite les copy-up
+1. Garder l'ensemble modifiable petit et explicite. Superposer tout `/etc` invite les copy-up
 accidentels. Si seuls les profils réseau, le nom d'hôte et les clés SSH doivent changer, ne rendez
 modifiables que ceux-là : superposez ou montez en bind les quelques répertoires concernés
 (`OVERLAYFS_WRITABLE_PATHS` le fait sous Yocto), et gardez le reste de `/etc` comme pur produit de l'image.
 
-**2. Un upper par slot, reconstruit à la mise à jour.** Choisissez l'upper selon le slot démarré, pour
+2. Un upper par slot, reconstruit à la mise à jour. Choisissez l'upper selon le slot démarré, pour
 que chaque slot ait le sien :
 
 ```sh
@@ -155,11 +155,37 @@ done
 Tout ce qui n'est pas dans la liste disparaît : la version 2 tourne vraiment avec le `/etc` de la
 version 2. Et un retour arrière démarre l'ancien slot avec son propre upper, intact.
 
-**3. Sortir l'état de `/etc`.** Le meilleur fichier modifiable est celui qui n'est pas dans `/etc`. Beaucoup
+3. Sortir l'état de `/etc`. Le meilleur fichier modifiable est celui qui n'est pas dans `/etc`. Beaucoup
 de services peuvent placer leur état modifiable dans `/var` ou `/data`, la configuration peut être
 séparée en une base livrée plus un répertoire de drop-in sur la partition de données, et les fichiers
 générés à l'exécution ont leur place dans `/run`. Moins l'overlay transporte de fichiers, plus la liste
 et le piège sont petits.
+
+## Inspecter la couche supérieure
+
+Avec plus d'appareils, on doit souvent répondre à la question « qu'est-ce qui a changé dans le `/etc` de ce robot depuis sa sortie
+d'usine ». La couche supérieure ne contient que les changements, c'est donc là qu'il faut regarder, et le type de fichier indique
+le sens de chaque entrée.
+
+```bash
+cd /data/overlay/etc/upper
+find . -type f                     # fichiers créés ou modifiés
+find . -type c                     # whiteouts : fichiers supprimés de lower (périphérique caractère 0,0)
+getfattr -R -d -m trusted.overlay . 2>/dev/null   # répertoires opaques (root nécessaire)
+```
+
+Pour voir à quel point un fichier de upper diffère vraiment de lower, il faut pouvoir regarder lower directement. L'overlay sur
+`/etc` le cache, mais un bind mount non récursif de la racine ailleurs montre le `/etc` d'origine du slot en dessous.
+
+```bash
+mkdir -p /mnt/slot && mount --bind / /mnt/slot      # --bind, pas --rbind
+diff -ru /mnt/slot/etc /etc | less                  # état d'usine contre état actuel
+umount /mnt/slot
+```
+
+Remonter cette liste au serveur de gestion depuis la vérification de santé ou une tâche périodique permet de repérer, avant une
+mise à jour, les appareils où les nouveaux réglages « ne s'appliqueront pas » : ce sont exactement ceux qui gardent un fichier du
+même nom dans upper.
 
 ## Overlays volatils
 
@@ -172,7 +198,7 @@ et work sous `/run`.
 
 - Le workdir doit être vide et sur le même système de fichiers que l'upper, et ce système de fichiers
   doit gérer les attributs étendus (ext4 oui, vfat non).
-- Le copy-up copie le **fichier entier** à la première écriture : ajouter une ligne à un fichier de
+- Le copy-up copie le fichier entier à la première écriture : ajouter une ligne à un fichier de
   200 Mo en copie 200 Mo. Gardez les gros fichiers souvent écrits hors des overlays.
 - Ne modifiez jamais le répertoire lower pendant que l'overlay est monté ; le résultat est indéfini.
   Dans un système A/B c'est naturellement le cas : le lower est le slot démarré, en lecture seule.

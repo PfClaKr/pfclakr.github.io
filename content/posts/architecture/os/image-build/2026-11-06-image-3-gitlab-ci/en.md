@@ -10,7 +10,7 @@ One `packer build` from [part 2](/posts/architecture/os/image-build/image-2-pack
 
 - Every merge request checks that the template is valid.
 - Every commit on the default branch is really built, bundle included.
-- **Pushing a tag** builds an OVA and a signed RAUC bundle with that version and publishes them as a release.
+- Pushing a tag builds an OVA and a signed RAUC bundle with that version and publishes them as a release.
 
 | Job | When | Where |
 |---|---|---|
@@ -21,9 +21,9 @@ One `packer build` from [part 2](/posts/architecture/os/image-build/image-2-pack
 
 ## The runner: why a shell executor
 
-`validate`, `bundle` and `release` are ordinary container jobs. **`build` is the odd one out.** VirtualBox
+`validate`, `bundle` and `release` are ordinary container jobs. `build` is the odd one out. VirtualBox
 works through a host kernel module (`vboxdrv`), which makes it hard to run inside a Docker container. So a
-runner with the **shell executor** goes on a machine that has VirtualBox and Packer installed, with the tag
+runner with the shell executor goes on a machine that has VirtualBox and Packer installed, with the tag
 `virtualbox`.
 
 On the runner machine:
@@ -61,7 +61,7 @@ workflow:
 
 - `workflow:rules` decides whether a pipeline is created at all. Only tags, merge requests and the default
   branch get one; a push to a feature branch does nothing until an MR is opened.
-- **The version comes from the tag.** Tagging `1.2.0` makes `IMAGE_VERSION` `1.2.0`; otherwise it is
+- The version comes from the tag. Tagging `1.2.0` makes `IMAGE_VERSION` `1.2.0`; otherwise it is
   `0.0.0-<commit>`. That one value ends up in the Packer VM name, the OVA's `--version`,
   `/etc/os-image-release` and the `version` in the RAUC manifest.
 - `COMPATIBLE` also lives only here. The image's `system.conf` and the bundle manifest must carry the same
@@ -112,19 +112,19 @@ build:
     expire_in: 1 week
 ```
 
-- **`resource_group`**: only one job with a given resource group runs at a time. Even with a higher runner
+- `resource_group`: only one job with a given resource group runs at a time. Even with a higher runner
   `concurrent`, VM builds do not fight over CPU and memory.
-- **`PKR_VAR_*`**: variables Packer reads on its own. `PKR_VAR_root_password` is not written here; it goes into
-  the project's **CI/CD variables** as Masked. Part 2 declared it `sensitive = true`, so it stays out of Packer's
+- `PKR_VAR_*`: variables Packer reads on its own. `PKR_VAR_root_password` is not written here; it goes into
+  the project's CI/CD variables as Masked. Part 2 declared it `sensitive = true`, so it stays out of Packer's
   log too.
 - `PACKER_CACHE_DIR`: the default is `packer_cache` inside the working directory, which `git clean` removes.
   Moving it to a fixed directory on the runner means the ISO is downloaded once.
 - `-color=false` keeps ANSI codes out of the job log, and `-timestamp-ui` prefixes every line with the time so
   slow steps are visible.
-- **zstd**: `rootfs.ext4` is over 1 GB. GitLab artifacts have a maximum size (an instance setting) and are
+- zstd: `rootfs.ext4` is over 1 GB. GitLab artifacts have a maximum size (an instance setting) and are
   uploaded and downloaded between jobs, so smaller is faster. An ext4 image has plenty of empty space and
   compresses well.
-- **`after_script`**: if the job is cancelled or the runner drops mid-build, Packer cannot delete the VM and it
+- `after_script`: if the job is cancelled or the runner drops mid-build, Packer cannot delete the VM and it
   stays registered in VirtualBox. `after_script` runs whether the job succeeded or not, and removes it so the
   next build does not fail on a VM with the same name.
 
@@ -145,12 +145,12 @@ openssl x509 -req -in signing.csr -CA ca.cert.pem -CAkey ca.key.pem -CAcreateser
 ```
 
 - `ca.cert.pem` (public) goes into the repository's `files/` and is baked into the image.
-- `signing.cert.pem` and `signing.key.pem` go into the project's CI/CD variables, **of type File**, with
-  **Protected** on. With File, the variable inside the job is the path of a temporary file holding the content,
+- `signing.cert.pem` and `signing.key.pem` go into the project's CI/CD variables, of type File, with
+  Protected on. With File, the variable inside the job is the path of a temporary file holding the content,
   which can be passed straight to `--key=`. Protected only exposes the variable to pipelines on protected
   branches and tags, which stops someone from editing `.gitlab-ci.yml` on an MR branch to print the key.
   Protect the tags as well (Protected tags).
-- **The CA key does not go into CI.** If the signing key leaks, the CA revokes that certificate and issues a new
+- The CA key does not go into CI. If the signing key leaks, the CA revokes that certificate and issues a new
   one. If the CA key leaks, every device's keyring has to change. A RAUC keyring file can hold several
   certificates, so a CA rotation ships the new CA in an update first and switches afterwards.
 
@@ -198,7 +198,7 @@ filename=rootfs.ext4
 - `format=verity` adds a dm-verity hash tree to the bundle. A device can then install while reading only the
   parts it needs over HTTP (streaming) instead of downloading the whole bundle, and every block is still
   verified. It pairs with `bundle-formats=-plain` in part 2's `system.conf`.
-- The final `rauc info` **checks the new bundle's signature again** against the repository's CA. If the CI
+- The final `rauc info` checks the new bundle's signature again against the repository's CA. If the CI
   variable holds a certificate issued by some other CA, this fails here instead of on the device.
 
 ## release
@@ -232,8 +232,8 @@ release:
         --data @- "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases"
 ```
 
-- **Artifacts are not storage.** They disappear after `expire_in` and have a small size limit. Release files go
-  to the **Generic Package Registry**: a PUT to `package/version/filename`, authenticated with the job token
+- Artifacts are not storage. They disappear after `expire_in` and have a small size limit. Release files go
+  to the Generic Package Registry: a PUT to `package/version/filename`, authenticated with the job token
   (`CI_JOB_TOKEN`).
 - Then the Releases API creates a release on the tag with the registry files attached as links. The project's
   Releases page shows the OVA, the bundle and the checksums together.
@@ -299,7 +299,7 @@ Activated: rootfs.1 (B)
 - The 1.0 GB image now fills the 2.8 GB partition, thanks to `resize=true`.
 - The selector saved `B_TRY=1` before booting, and `rauc-mark-good.service` set it back to 0.
 
-**Rollback** was checked too. On slot B, `rauc-mark-good.service` was disabled to simulate a failed health check,
+Rollback was checked too. On slot B, `rauc-mark-good.service` was disabled to simulate a failed health check,
 followed by two reboots.
 
 ```text
@@ -320,14 +320,31 @@ Activated: rootfs.0 (A)
 A slot that never runs mark-good keeps `B_TRY=1`, and the selector skips it on the next boot. The device is back on
 slot A with 1.0.0, and RAUC reports B as bad. Nobody had to do anything for that to happen.
 
+## Running the pipeline for a long time
+
+A pipeline that works for its first few runs eventually starts failing for other reasons, mostly because of what image building
+is: it takes tens of minutes, produces large files, and with a shell executor the runner machine's state carries over between
+jobs.
+
+- Job timeout: GitLab's default job timeout is one hour, so a build whose install and export come close to that will sometimes end
+  in a timeout. Set `timeout: 2h` on the job, and make sure the runner's maximum is at least that.
+- Retrying transient failures: failures unrelated to the code, such as runner problems, only need one automatic retry with
+  `retry: { max: 1, when: [runner_system_failure, stuck_or_timeout_failure] }`. Retrying every failure would hide real errors too,
+  so keep the conditions narrow.
+- Leftover VMs and disks: a build that fails halfway can leave a VM or disk file in VirtualBox, and with a shell executor that turns
+  into a name clash on the next build. Checking `VBoxManage list vms` for this build's VM in `after_script` and removing it keeps
+  things clean.
+- Runner disk space: OVAs and rootfs images add several GB per build, so beyond the artifacts' `expire_in`, a periodic job that
+  cleans the runner's working directories and `packer_cache` is worth having.
+
 ## Summary
 
 The flow built over the three parts:
 
-1. **preseed** installs netinst unattended, with the A/B partition layout.
-2. **Packer** runs that install in a VM, adds A/B booting and RAUC, removes values that only fit the build VM,
+1. preseed installs netinst unattended, with the A/B partition layout.
+2. Packer runs that install in a VM, adds A/B booting and RAUC, removes values that only fit the build VM,
    and exports an OVA and a rootfs image together.
-3. **GitLab CI** runs the build from a single tag, turns the rootfs into a signed RAUC bundle and releases it
+3. GitLab CI runs the build from a single tag, turns the rootfs into a signed RAUC bundle and releases it
    next to the OVA.
 
 The factory flashes the OVA, and devices in the field receive the bundle from the same build. Both outputs come

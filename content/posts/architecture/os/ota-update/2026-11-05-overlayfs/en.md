@@ -10,7 +10,7 @@ reality shows up. The device needs its own hostname, a `machine-id`, SSH host ke
 network profiles, a timezone. All of those live in `/etc` by default, and `/etc` is in the read-only
 slot.
 
-The usual answer is **OverlayFS**: a writable layer on the data partition, stacked on top of the
+The usual answer is OverlayFS: a writable layer on the data partition, stacked on top of the
 read-only `/etc`. It works well, and it has one trap that only shows up after an update. This post
 covers both.
 
@@ -18,9 +18,9 @@ covers both.
 
 An overlay mount merges directories into a single view:
 
-- **lowerdir**: the read-only base, here the `/etc` that came with the slot;
-- **upperdir**: a writable directory, here on the data partition;
-- **workdir**: an empty scratch directory on the *same* filesystem as the upper, used internally for
+- lowerdir: the read-only base, here the `/etc` that came with the slot;
+- upperdir: a writable directory, here on the data partition;
+- workdir: an empty scratch directory on the *same* filesystem as the upper, used internally for
   atomic operations.
 
 ```mermaid
@@ -34,11 +34,11 @@ flowchart TB
 
 Reads look in the upper first and fall through to the lower. The interesting part is writes:
 
-- **Copy-up**: the first time a lower file is modified, it is copied into the upper, and from then on
+- Copy-up: the first time a lower file is modified, it is copied into the upper, and from then on
   the upper copy is the one everybody sees. The lower file is never touched.
-- **Whiteouts**: deleting a lower file creates a *whiteout* in the upper (a character device with
+- Whiteouts: deleting a lower file creates a *whiteout* in the upper (a character device with
   device number 0/0) that hides it.
-- **Opaque directories**: removing a directory and recreating it marks the new one opaque
+- Opaque directories: removing a directory and recreating it marks the new one opaque
   (`trusted.overlay.opaque` xattr), so nothing from the lower shows through.
 
 ```bash
@@ -88,10 +88,10 @@ something edits it: a technician, a provisioning script, a package post-install.
 Version 2 hardens `sshd_config` and gets installed into the other slot. The device reboots on version
 2, the overlay is mounted again with version 2's `/etc` as lower, and:
 
-- the merged `/etc/ssh/sshd_config` is **still the old copy** from the upper. Version 2's change is
+- the merged `/etc/ssh/sshd_config` is still the old copy from the upper. Version 2's change is
   invisible, and nothing reports it;
-- a **whiteout** created under version 1 also hides the file version 2 ships at the same path;
-- after a **rollback**, version 1 sees whatever version 2 wrote into the upper, such as a config file
+- a whiteout created under version 1 also hides the file version 2 ships at the same path;
+- after a rollback, version 1 sees whatever version 2 wrote into the upper, such as a config file
   migrated to a new format.
 
 :::note
@@ -102,12 +102,12 @@ promises: that version 2 means version 2's files.
 
 ## Ways out
 
-**1. Keep the writable set small and explicit.** Overlaying the whole `/etc` invites accidental
+1. Keep the writable set small and explicit. Overlaying the whole `/etc` invites accidental
 copy-ups. If only network profiles, the hostname and SSH host keys need to change, make only those
 writable: overlay or bind-mount the few directories that need it (`OVERLAYFS_WRITABLE_PATHS` does this
 in Yocto), and keep the rest of `/etc` a pure image artifact.
 
-**2. One upper per slot, rebuilt on update.** Choose the upper from the booted slot, so each slot has
+2. One upper per slot, rebuilt on update. Choose the upper from the booted slot, so each slot has
 its own:
 
 ```sh
@@ -153,10 +153,34 @@ done
 Everything not on the list is dropped, so version 2 really runs with version 2's `/etc`. And a rollback
 boots the old slot with its own, untouched upper.
 
-**3. Move state out of `/etc`.** The best writable file is the one that isn't in `/etc` at all. Many
+3. Move state out of `/etc`. The best writable file is the one that isn't in `/etc` at all. Many
 services can be pointed at `/var` or `/data` for their mutable state, configuration can be split into a
 shipped base plus a drop-in directory on the data partition, and runtime-generated files belong in
 `/run`. The fewer files the overlay has to carry, the smaller the allow-list and the trap.
+
+## Inspecting the upper layer
+
+With more devices you often need to answer "what has changed in this robot's `/etc` since it left the factory". The upper layer
+holds only the changes, so that is where to look, and the file type tells you what each entry means.
+
+```bash
+cd /data/overlay/etc/upper
+find . -type f                     # files created or modified
+find . -type c                     # whiteouts: files deleted from lower (char device 0,0)
+getfattr -R -d -m trusted.overlay . 2>/dev/null   # opaque directories (needs root)
+```
+
+To see how much an upper file actually differs from lower, you need to look at lower directly. The overlay on `/etc` hides it, but
+a non-recursive bind mount of the root somewhere else shows the slot's original `/etc` underneath.
+
+```bash
+mkdir -p /mnt/slot && mount --bind / /mnt/slot      # --bind, not --rbind
+diff -ru /mnt/slot/etc /etc | less                  # factory state versus now
+umount /mnt/slot
+```
+
+Reporting that list to the management server from the health check or a periodic job lets you find, before an update, the devices
+where new settings will "not apply": they are exactly the ones with a file of the same name left in upper.
 
 ## Volatile overlays
 
@@ -168,7 +192,7 @@ whose changes you never want to keep. Same mount, with the upper and work direct
 
 - The workdir must be empty and on the same filesystem as the upper, and that filesystem needs
   extended attributes (ext4 is fine, vfat is not).
-- Copy-up copies the **whole file** on the first write, so appending one line to a 200 MB file copies
+- Copy-up copies the whole file on the first write, so appending one line to a 200 MB file copies
   200 MB. Keep large, frequently written files out of overlays.
 - Never modify the lower directory while the overlay is mounted; the result is undefined. In an A/B
   system that is naturally true: the lower is the booted, read-only slot.

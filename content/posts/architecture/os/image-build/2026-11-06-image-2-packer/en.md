@@ -9,9 +9,9 @@ The preseed from [part 1](/posts/architecture/os/image-build/image-1-preseed/) o
 itself without a person". This post wraps that install in Packer, turns the finished VM into a product image, and
 exports two outputs.
 
-- **OVA**: the factory image for new VMs or devices. It holds the ESP, slot A (filled), slot B (empty) and the
+- OVA: the factory image for new VMs or devices. It holds the ESP, slot A (filled), slot B (empty) and the
   data partition.
-- **rootfs.ext4**: just the root filesystem of the same build. Part 3 signs it into a RAUC bundle for devices
+- rootfs.ext4: just the root filesystem of the same build. Part 3 signs it into a RAUC bundle for devices
   already in the field.
 
 ## Repository layout
@@ -46,11 +46,11 @@ os-image/
 
 1. Download the ISO, check its checksum and keep it in the cache (`PACKER_CACHE_DIR`).
 2. Create the VM and attach the disk and the ISO.
-3. Start an **HTTP server** to serve the preseed.
-4. Power on the VM and **type `boot_command` as keystrokes.**
-5. Once the install has finished and rebooted, **wait until SSH answers**.
+3. Start an HTTP server to serve the preseed.
+4. Power on the VM and type `boot_command` as keystrokes.
+5. Once the install has finished and rebooted, wait until SSH answers.
 6. Run the provisioners (file uploads, shell scripts) in order.
-7. Power the VM off with `shutdown_command`, **export it as an OVA**, and delete the VM.
+7. Power the VM off with `shutdown_command`, export it as an OVA, and delete the VM.
 
 ## Plugins and variables
 
@@ -108,7 +108,7 @@ variable "iso_checksum" {
 - Packer never prints the value of a `sensitive = true` variable in its logs. The value is passed through the
   environment variable `PKR_VAR_root_password` rather than `-var`. Packer reads `PKR_VAR_<name>` on its own, which
   fits CI variables well.
-- **Why two ISO URLs**: when a point release (13.8) comes out, Debian moves the previous ISO from `release/` to
+- Why two ISO URLs: when a point release (13.8) comes out, Debian moves the previous ISO from `release/` to
   `archive/`. `iso_urls` is tried in order, so a template pinned to 13.7.0 keeps working after the next release.
   The `current/` URL is not used: its content changes and the checksum stops matching.
 - The checksum can point at a remote `file:…/SHA256SUMS`, but writing the value down means the repository alone
@@ -140,12 +140,12 @@ source "virtualbox-iso" "debian" {
   # (continued)
 ```
 
-- **`firmware = "efi"`**: the A/B selector lives at `\EFI\BOOT\BOOTX64.EFI` on the ESP, so the VM must boot UEFI.
-- **10 GB disk**: following part 1's recipe, a 256 MB ESP, two 3 GB slots, and the rest for data. The data
+- `firmware = "efi"`: the A/B selector lives at `\EFI\BOOT\BOOTX64.EFI` on the ESP, so the VM must boot UEFI.
+- 10 GB disk: following part 1's recipe, a 256 MB ESP, two 3 GB slots, and the rest for data. The data
   partition also serves as scratch space for the rootfs image during the build (see below).
-- **`hard_drive_discard`, `hard_drive_nonrotational`**: present the disk as an SSD and pass TRIM through to
+- `hard_drive_discard`, `hard_drive_nonrotational`: present the disk as an SSD and pass TRIM through to
   VirtualBox. A final `fstrim` then drops deleted blocks from the disk image too, which makes the OVA smaller.
-- **`guest_additions_mode = "disable"`**: VirtualBox Guest Additions do not belong in a product image. The default
+- `guest_additions_mode = "disable"`: VirtualBox Guest Additions do not belong in a product image. The default
   uploads their ISO, so it is turned off.
 
 ### Serving the preseed: http_content
@@ -160,7 +160,7 @@ source "virtualbox-iso" "debian" {
   }
 ```
 
-`http_directory` serves a directory as is; `http_content` takes **paths and contents directly**.
+`http_directory` serves a directory as is; `http_content` takes paths and contents directly.
 `templatefile()` fills placeholders like `${root_password}` in the preseed and the result is served from memory,
 so no preseed file with the password in it ever lands on disk.
 
@@ -178,13 +178,13 @@ so no preseed file with the password in it ever lands on disk.
   ]
 ```
 
-- After `boot_wait`, the strings are sent **as keystrokes**. Special keys like `<enter>` and `<esc>` mix with
+- After `boot_wait`, the strings are sent as keystrokes. Special keys like `<enter>` and `<esc>` mix with
   `<wait>` (1 second) and `<wait5>` (5 seconds). The array is simply concatenated; the line breaks are only for
   reading.
 - `c` drops from the netinst ISO's GRUB menu to the command line, and the three lines from part 1 are typed as is.
 - Packer fills in `{{ .HTTPIP }}` and `{{ .HTTPPort }}`. Under VirtualBox NAT the guest sees the host as
   `10.0.2.2`, and the port is picked per build between 8000 and 9000.
-- **If a `<wait>` is too short**, the next line arrives before GRUB has taken all the keys. On a slow runner, give
+- If a `<wait>` is too short, the next line arrives before GRUB has taken all the keys. On a slow runner, give
   the first `boot_wait` some slack. One run with `headless = false` shows right away whether the keystrokes landed.
 
 ### NAT in VirtualBox 7
@@ -196,7 +196,7 @@ so no preseed file with the password in it ever lands on disk.
 ```
 
 `vboxmanage` is a list of `VBoxManage` commands run after the VM is created and before it is powered on. Since
-VirtualBox 7.0, a NAT guest reaching the host's loopback through `10.0.2.2` is **off by default**. Without this, the
+VirtualBox 7.0, a NAT guest reaching the host's loopback through `10.0.2.2` is off by default. Without this, the
 installer cannot fetch the preseed and stops on the "failed to retrieve the preconfiguration file" screen. An
 apt-cacher-ng on the runner needs it for the same reason.
 
@@ -220,7 +220,7 @@ apt-cacher-ng on the runner needs it for the same reason.
 }
 ```
 
-- `ssh_timeout` covers **the entire install**. Packer starts waiting for SSH as soon as the VM is on, and sshd only
+- `ssh_timeout` covers the entire install. Packer starts waiting for SSH as soon as the VM is on, and sshd only
   comes up after the install has finished and rebooted. A slow mirror can mean 20–30 minutes, so be generous.
 - With `format = "ova"`, the final `VBoxManage export` packs the OVF descriptor, the VMDK and a manifest into one
   file. `export_opts` are appended to that command as is. `--manifest` adds per-file SHA256 sums inside the OVA,
@@ -266,13 +266,13 @@ build {
 }
 ```
 
-- When `source` ends in `/`, **the directory's contents** go into `destination`. Without the slash, the `files`
+- When `source` ends in `/`, the directory's contents go into `destination`. Without the slash, the `files`
   directory itself ends up inside it.
 - `/tmp` is a tmpfs since Debian 13, so uploaded files do not stay in the image.
 - The shell provisioner uploads each script and runs it with `environment_vars` in front. If one exits non-zero,
   the build stops and, by default, deletes the VM. To inspect a failed VM, run `packer build -on-error=abort`
   locally.
-- **`direction = "download"`** goes the other way and copies a file from the VM to the build machine. That is how
+- `direction = "download"` goes the other way and copies a file from the VM to the build machine. That is how
   the rootfs image for RAUC comes out.
 
 ## 10-packages.sh
@@ -314,12 +314,12 @@ PARTLABEL=data  /data      ext4  defaults           0 2
 EOT
 ```
 
-**Why fstab is rewritten** is the most important point of this series. The installer writes filesystem UUIDs into
-fstab. A UUID is generated on every `mkfs`, so it **differs from build to build.** Put a 1.1 rootfs onto a device
+Why fstab is rewritten is the most important point of this series. The installer writes filesystem UUIDs into
+fstab. A UUID is generated on every `mkfs`, so it differs from build to build. Put a 1.1 rootfs onto a device
 made from the 1.0 OVA with RAUC, and the 1.1 fstab names the ESP UUID of the 1.1 build VM: `/boot/efi` does not
 mount, RAUC cannot touch grubenv, and mark-good fails.
 
-- The ESP and data are mounted by **GPT partition name**. The partition table is written once at the factory and
+- The ESP and data are mounted by GPT partition name. The partition table is written once at the factory and
   never touched by updates, so it looks the same from any build's rootfs.
 - Root is just `/dev/root`. The real root comes from `root=PARTLABEL=rootfs_$SLOT` on the kernel command line;
   this fstab line only supplies mount options (`errors=remount-ro`) and the rw remount. Yocto's default fstab does
@@ -342,12 +342,12 @@ rm -rf /boot/efi/EFI/debian /boot/efi/EFI/BOOT
 - `grub-efi-amd64`, `-signed` and `shim-signed` run `grub-install` on install and upgrade. Inside a slot, a rootfs
   received as an update could overwrite the ESP, so they go. `grub-efi-amd64-bin`, which only holds the modules,
   stays: `grub-mkimage` builds the ESP's GRUB from it.
-- The directories are removed **after** the purge. While purging, the maintainer scripts of `shim-signed` and
+- The directories are removed after the purge. While purging, the maintainer scripts of `shim-signed` and
   `grub-efi-amd64` run `grub-install` again ("Installing for x86_64-efi platform" in the log) and write to the ESP
   once more.
 - Without the `apt-mark manual` first, `autoremove` would also remove `grub-common`, which was only installed as a
   dependency.
-- **`--allow-remove-essential` is needed.** Debian marks `grub-efi-amd64-signed` as `Protected: yes`, so apt treats
+- `--allow-remove-essential` is needed. Debian marks `grub-efi-amd64-signed` as `Protected: yes`, so apt treats
   it as essential and `-y` alone will not remove it. It guards against removing the boot loader by accident;
   replacing that boot loader is exactly the point here, so permission is given explicitly.
 
@@ -376,8 +376,8 @@ grub-editenv /boot/efi/EFI/BOOT/grubenv create
 grub-editenv /boot/efi/EFI/BOOT/grubenv set ORDER="A B" A_OK=1 A_TRY=0 B_OK=0 B_TRY=0
 ```
 
-This matches the GRUB A/B post. The one difference in an image build is that **`/etc/default/grub` is written from
-scratch**. That file belonged to the `grub-efi-amd64` package, so the purge above removed it. The first version
+This matches the GRUB A/B post. The one difference in an image build is that `/etc/default/grub` is written from
+scratch. That file belonged to the `grub-efi-amd64` package, so the purge above removed it. The first version
 edited one line with `sed` and the build stopped on "can't read /etc/default/grub". `10_ab` only reads
 `GRUB_CMDLINE_LINUX`, so the file is just that line.
 
@@ -424,7 +424,7 @@ resize=true
   booted from, and it writes updates to the other one.
 - `data-directory` lives on the data partition. Slot status and install history kept on the root would vanish on
   every slot switch.
-- **`resize=true`**: the bundle's ext4 image is shrunk to its minimum size (below). After writing it to a slot,
+- `resize=true`: the bundle's ext4 image is shrunk to its minimum size (below). After writing it to a slot,
   RAUC grows it with `resize2fs` to the partition size (3 GB). Without it, the new slot boots with an almost full
   root.
 - RAUC's source has a `rauc-mark-good.service`, but Debian's packages do not ship it, so it is provided here.
@@ -454,7 +454,7 @@ resize=true
 
 ## 90-cleanup.sh: removing what belongs to the build VM
 
-A freshly installed VM contains several **values that are only right for that VM**. Hundreds of devices made from
+A freshly installed VM contains several values that are only right for that VM. Hundreds of devices made from
 the OVA, and every rootfs shipped later through RAUC, inherit them.
 
 | Left behind | Problem | Fix |
@@ -492,17 +492,17 @@ find /var/log -type f -exec truncate -s 0 {} +
 rm -rf /var/log/installer /root/.bash_history
 ```
 
-- `machine-id` is left as an **empty file** rather than deleted. When systemd finds an empty `/etc/machine-id`, it
+- `machine-id` is left as an empty file rather than deleted. When systemd finds an empty `/etc/machine-id`, it
   treats the boot as a first boot and writes a new ID into it.
 - The unit that generates SSH host keys only runs when they are missing
   (`ConditionPathExists=!/etc/ssh/ssh_host_ed25519_key`).
-- **The build carries on even though the script locks the root password and removes the sshd setting.** Packer
+- The build carries on even though the script locks the root password and removes the sshd setting. Packer
   runs the remaining steps over the SSH connection it already has, and the sshd change only applies to new
   connections.
 
 :::warning They are regenerated on updates too
 The rootfs image also carries an empty `machine-id` and an `/etc/ssh` without host keys. So when RAUC updates the
-other slot, **the machine-id and SSH host keys are regenerated** on that slot's first boot. In part 3's test, slot
+other slot, the machine-id and SSH host keys are regenerated on that slot's first boot. In part 3's test, slot
 A's machine-id was `f5c02aef…` and slot B's after the update was `fc311b22…`. If a device identity is tied to the
 machine-id, or SSH clients pin the host key, both change on every update. Keeping them means storing them on
 `/data`, which updates do not touch, and bringing them in at boot. The image in this series does not go that far.
@@ -521,8 +521,8 @@ e2fsck -fy /data/rootfs.ext4 >/dev/null
 resize2fs -M /data/rootfs.ext4
 ```
 
-- Mounting the root a second time with a **bind mount** leaves out everything stacked on top of it (`/proc`,
-  `/sys`, `/dev`, `/run`, `/tmp`, `/boot/efi`, `/data`) and shows only **the root filesystem itself**. The mount
+- Mounting the root a second time with a bind mount leaves out everything stacked on top of it (`/proc`,
+  `/sys`, `/dev`, `/run`, `/tmp`, `/boot/efi`, `/data`) and shows only the root filesystem itself. The mount
   point directories stay, empty, so they are there to mount on in the new slot.
 - `mkfs.ext4 -d` creates the filesystem and fills it with a directory's contents. Owners, permissions and extended
   attributes (file capabilities included) are copied as root inside the VM, so they come out right. Building it on
@@ -533,6 +533,27 @@ resize2fs -M /data/rootfs.ext4
 
 The `file` provisioner then downloads it, and the last inline step deletes it and runs `fstrim` to hand the empty
 blocks back, so no trace of a 1 GB image file is left in the OVA.
+
+## When a build fails
+
+A Packer build is a long chain of installer, VirtualBox, SSH and shell scripts, so the first job is to find where it stopped. The
+usual tools:
+
+| Option | When to use it |
+|---|---|
+| `PACKER_LOG=1 packer build …` | You need a detailed log of what Packer does at each step; `PACKER_LOG_PATH` saves it to a file |
+| `packer build -on-error=abort` | You want to keep the failed VM and log into it |
+| `packer build -debug` | You want Packer to pause at every step and wait for Enter; it also leaves the SSH key in the current directory |
+| `headless = false` | You want to watch the installer screen and see whether `boot_command` is typed correctly |
+
+The most common failure is "timeout waiting for SSH", and it is rarely a Packer problem: it usually means the installation is
+stuck somewhere. A mistyped preseed question leaving the installer waiting on screen, an install that finished without an SSH
+server, or a user password that does not match the Packer configuration account for most cases, so looking at the screen once with
+`headless = false` is the fastest check.
+
+The ISO is downloaded once and kept with its checksum in the `packer_cache` directory, so later builds do not fetch it again. When
+every build runs in a fresh working directory, as in CI, pointing `PACKER_CACHE_DIR` at a fixed path avoids downloading several
+hundred MB per build.
 
 ## Results
 
@@ -556,13 +577,13 @@ start from the disk installed in part 1; the `build` block is the one from this 
 ```
 
 - Provisioning takes about 6 minutes. After `resize2fs -M`, `rootfs.ext4` is 1.0 GB (264975 blocks).
-- The download and `fstrim` ran over the same SSH connection **after** the cleanup script had locked the root
+- The download and `fstrim` ran over the same SSH connection after the cleanup script had locked the root
   password.
 - It did not pass on the first try. `Protected: yes` on `grub-efi-amd64-signed`, the `/etc/default/grub` removed by
   the purge, and the `rauc-mark-good.service` missing from Debian each stopped the build once; the scripts above
   are the fixed versions.
 
-The resulting disk was booted with an **empty NVRAM**, the same situation as importing the OVA into a new VM. The
+The resulting disk was booted with an empty NVRAM, the same situation as importing the OVA into a new VM. The
 firmware finds `\EFI\BOOT\BOOTX64.EFI` and the selector picks slot A.
 
 ```text

@@ -7,18 +7,18 @@ date = 2026-11-06T13:00:00
 
 The [A/B partitions](/posts/architecture/os/ota-update/ab-partitions/), [GRUB A/B](/posts/unix/boot/grub-ab/)
 and [RAUC](/posts/architecture/os/ota-update/rauc/) posts covered a device that is already installed and
-receives updates. This series covers the step before that: **building the image** that goes on the device.
+receives updates. This series covers the step before that: building the image that goes on the device.
 
-1. **preseed** (this post): installing Debian netinst without a person at the keyboard
-2. **Packer**: a template that runs the install in VirtualBox and exports an OVA plus a rootfs image for RAUC
-3. **GitLab CI**: a pipeline that builds the image on every commit, signs a RAUC bundle and publishes a release
+1. preseed (this post): installing Debian netinst without a person at the keyboard
+2. Packer: a template that runs the install in VirtualBox and exports an OVA plus a rootfs image for RAUC
+3. GitLab CI: a pipeline that builds the image on every commit, signs a RAUC bundle and publishes a release
 
-There are two outputs. The **OVA** is the factory image for new VMs or devices. The **RAUC bundle** is the
+There are two outputs. The OVA is the factory image for new VMs or devices. The RAUC bundle is the
 update for devices already in the field. Both come out of the same build.
 
 ## How d-i asks questions
 
-Every screen of the Debian installer (debian-installer, d-i) is a **debconf question**. Language, keyboard,
+Every screen of the Debian installer (debian-installer, d-i) is a debconf question. Language, keyboard,
 hostname, mirror, partitioning, the root password: each one has a key of the form `owner name type value`.
 
 ```text
@@ -27,12 +27,12 @@ d-i partman/confirm boolean true
 tasksel tasksel/first multiselect ssh-server
 ```
 
-**Preseed** is a file with those answers written in advance. Before d-i shows a question it looks in the
+Preseed is a file with those answers written in advance. Before d-i shows a question it looks in the
 debconf database, and if an answer is already there it marks the question as seen and moves on. The first
 column is the owner: `d-i` for the installer's own questions, the package name (`tasksel`,
 `popularity-contest`) for questions asked by packages being installed.
 
-Every question also has a **priority** (low, medium, high, critical). With the boot parameter
+Every question also has a priority (low, medium, high, critical). With the boot parameter
 `priority=critical`, anything below critical is not asked and takes its default. If a critical question has
 no answer in the preseed, the install stops on it and waits. That is the cause of almost every stuck
 unattended install.
@@ -60,14 +60,14 @@ initrd /install.amd/initrd.gz
 boot
 ```
 
-- `auto=true` **changes the order of the questions.** Normally d-i asks for language and keyboard first and
+- `auto=true` changes the order of the questions. Normally d-i asks for language and keyboard first and
   configures the network afterwards. But the preseed file can only be fetched once the network is up.
   `auto=true` postpones the language and keyboard questions until after the preseed has been loaded, so those
   answers can come from the file too.
 - `preseed/url`, `priority`, `hostname` and `domain` are debconf keys given directly as boot parameters.
   `hostname` is a short alias for `netcfg/get_hostname`. Every `key=value` on the kernel command line goes into
   debconf, so any key from the preseed file can be put here.
-- **Why the hostname goes on the command line**: network configuration (netcfg) runs *before* the preseed file
+- Why the hostname goes on the command line: network configuration (netcfg) runs *before* the preseed file
   is fetched, and that is when it asks for the hostname. Writing it only in the file is too late, the question
   has already been asked. So it goes in both places.
 
@@ -102,7 +102,7 @@ d-i apt-setup/disable-cdrom-entries boolean true
 - `netcfg/hostname` forces this name even when DHCP hands out a hostname. `get_hostname` is only the
   question's default and loses to the DHCP value.
 - `load_firmware false` suppresses the question about loading missing firmware from removable media.
-- **The mirror stays fixed; only the proxy changes.** In CI the runner has an apt-cacher-ng and `apt_proxy` is
+- The mirror stays fixed; only the proxy changes. In CI the runner has an apt-cacher-ng and `apt_proxy` is
   set to `http://10.0.2.2:3142`, so each build does not download the same packages again. Locally it is an
   empty string. Pointing the mirror itself at the cache would leave that address in the installed system's
   `sources.list`. The proxy is a single line in `/etc/apt/apt.conf`, easy to remove in the cleanup step.
@@ -122,7 +122,7 @@ d-i time/zone string Etc/UTC
 d-i clock-setup/ntp boolean true
 ```
 
-No regular user, just root. The password is **only used by Packer to log in over SSH during the build**.
+No regular user, just root. The password is only used by Packer to log in over SSH during the build.
 The final cleanup step locks it, and the finished image only accepts SSH keys.
 
 :::note
@@ -171,12 +171,12 @@ d-i partman/confirm_nooverwrite boolean true
 An `expert_recipe` is `name ::` followed by partitions separated by `.`. The first line of each partition is
 `minimum priority maximum filesystem`, in MB.
 
-- **Minimum, priority, maximum**: partman gives every partition its minimum, then shares the remaining space in
+- Minimum, priority, maximum: partman gives every partition its minimum, then shares the remaining space in
   proportion to priority, up to each maximum. Slots A and B have 3072 for all three, so they are exactly 3 GB.
   The data partition has a maximum of `-1` (no limit) and takes the rest.
 - `$iflabel{ gpt } $reusemethod{ } method{ efi }`: on a GPT disk, create an ESP, or reuse one that already
   exists. Words starting with `$` are conditions or flags; `name{ value }` sets something on that partition.
-- **Slot B is `method{ keep }`**: the partition is created but neither formatted nor mounted. B is empty in the
+- Slot B is `method{ keep }`: the partition is created but neither formatted nor mounted. B is empty in the
   factory image and RAUC fills it on the first update. A partition without a filesystem makes d-i ask "No file
   system is specified for partition #3. Go back to the menu?". `method_only false` is the "don't go back"
   answer.
@@ -236,18 +236,18 @@ to read and debug as it grows.
 
 Preseed keys are not something to memorize. There are three places to look.
 
-- **The example file**: the appendix of the Debian installation guide has an `example-preseed.txt` for each
+- The example file: the appendix of the Debian installation guide has an `example-preseed.txt` for each
   release. Almost every option is there with comments.
-- **A system installed by hand once**: `debconf-get-selections --installer` from the `debconf-utils` package
+- A system installed by hand once: `debconf-get-selections --installer` from the `debconf-utils` package
   prints every answer given during the install in preseed format. Choices made on screen can be copied over
   directly.
-- **`/var/log/installer/cdebconf/questions.dat`**: the question database left on the installed system.
+- `/var/log/installer/cdebconf/questions.dat`: the question database left on the installed system.
 
 ## When the install stops
 
 A stuck unattended install shows a single question on screen. Add that question's key to the preseed.
 
-- During the install, **Alt+F4** shows the live log and **Alt+F2** opens a shell. From the shell,
+- During the install, Alt+F4 shows the live log and Alt+F2 opens a shell. From the shell,
   `grep -A3 name /var/lib/cdebconf/questions.dat` shows the key.
 - After the install, the full log is in `/var/log/installer/syslog`.
 - Commonly missed: the four partman confirmations above, the no-swap warning, and questions asked before the
@@ -282,9 +282,30 @@ It is a `boolean` and the question is "Go back to the menu?", so the answer is `
 
 :::info Ubuntu is different
 Ubuntu is Debian-based too, but its installer switched to subiquity (Server from 20.04, desktop from 23.04),
-and unattended installs use **autoinstall** (a YAML file in cloud-init format). Preseed does not work on
+and unattended installs use autoinstall (a YAML file in cloud-init format). Preseed does not work on
 current Ubuntu.
 :::
+
+## How other distributions automate installs
+
+Preseeding is the Debian installer's (d-i) mechanism. Each distribution has its own installer, so the automation format differs
+too, but the structure is nearly the same everywhere: hand the installer the answers to its questions in a file, and tell it where
+that file is on the boot command line.
+
+| Distribution | Installer | Answer file | How it is passed |
+|---|---|---|---|
+| Debian | debian-installer | `preseed.cfg` (debconf format) | `auto url=…` or inside the initrd |
+| Ubuntu Server 20.04 and later | Subiquity | `autoinstall:` in `user-data` (YAML) | `autoinstall ds=nocloud…` |
+| RHEL, Fedora, Rocky | Anaconda | Kickstart (`ks.cfg`) | `inst.ks=…` |
+| openSUSE, SLES | YaST | AutoYaST profile (XML) | `autoyast=…` |
+
+What sets preseeding apart is that its format exposes the installer's internal debconf questions directly. Knowing a question's
+name lets you change almost anything the installer does, but getting one name wrong is silently ignored and the install stops at
+that question. YAML-based autoinstall and Kickstart have a defined syntax and tend to report a wrong key earlier, at the price of
+less freedom to reach into the installer's internals.
+
+Packer works the same way with all of them: serve the file with `http_content` and put its address on the boot command line with
+`boot_command`. The next post walks through that for Debian.
 
 ## Running it in QEMU
 

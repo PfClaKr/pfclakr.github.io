@@ -9,9 +9,9 @@ Le preseed de la [partie 1](/fr/posts/architecture/os/image-build/image-1-presee
 s'installe tout seul ». Cet article enveloppe cette installation dans Packer, transforme la VM obtenue en image
 produit, et exporte deux livrables.
 
-- **OVA** : l'image d'usine pour les nouvelles VM ou les nouveaux appareils. Elle contient l'ESP, le slot A
+- OVA : l'image d'usine pour les nouvelles VM ou les nouveaux appareils. Elle contient l'ESP, le slot A
   (rempli), le slot B (vide) et la partition de données.
-- **rootfs.ext4** : uniquement le système de fichiers racine du même build. La partie 3 le signe dans un bundle
+- rootfs.ext4 : uniquement le système de fichiers racine du même build. La partie 3 le signe dans un bundle
   RAUC pour les appareils déjà déployés.
 
 ## Organisation du dépôt
@@ -46,11 +46,11 @@ os-image/
 
 1. Télécharger l'ISO, vérifier sa somme de contrôle et la garder en cache (`PACKER_CACHE_DIR`).
 2. Créer la VM et y attacher le disque et l'ISO.
-3. Lancer un **serveur HTTP** qui sert le preseed.
-4. Démarrer la VM et **taper `boot_command` au clavier.**
-5. Une fois l'installation terminée et la VM redémarrée, **attendre que SSH réponde**.
+3. Lancer un serveur HTTP qui sert le preseed.
+4. Démarrer la VM et taper `boot_command` au clavier.
+5. Une fois l'installation terminée et la VM redémarrée, attendre que SSH réponde.
 6. Exécuter les provisionneurs (envoi de fichiers, scripts shell) dans l'ordre.
-7. Éteindre la VM avec `shutdown_command`, **l'exporter en OVA** et la supprimer.
+7. Éteindre la VM avec `shutdown_command`, l'exporter en OVA et la supprimer.
 
 ## Plugins et variables
 
@@ -108,7 +108,7 @@ variable "iso_checksum" {
 - Packer n'affiche jamais dans ses journaux la valeur d'une variable `sensitive = true`. On la passe par la
   variable d'environnement `PKR_VAR_root_password` plutôt que par `-var`. Packer lit `PKR_VAR_<nom>` tout seul, ce
   qui va bien avec les variables CI.
-- **Pourquoi deux URL d'ISO** : à chaque version intermédiaire (13.8), Debian déplace l'ISO précédente de
+- Pourquoi deux URL d'ISO : à chaque version intermédiaire (13.8), Debian déplace l'ISO précédente de
   `release/` vers `archive/`. `iso_urls` est essayée dans l'ordre : un modèle épinglé sur 13.7.0 continue de
   fonctionner après la version suivante. L'URL `current/` n'est pas utilisée : son contenu change et la somme de
   contrôle ne correspond plus.
@@ -141,15 +141,15 @@ source "virtualbox-iso" "debian" {
   # (suite)
 ```
 
-- **`firmware = "efi"`** : le sélecteur A/B se trouve à `\EFI\BOOT\BOOTX64.EFI` sur l'ESP, la VM doit donc démarrer
+- `firmware = "efi"` : le sélecteur A/B se trouve à `\EFI\BOOT\BOOTX64.EFI` sur l'ESP, la VM doit donc démarrer
   en UEFI.
-- **Disque de 10 Go** : selon la recette de la partie 1, une ESP de 256 Mo, deux slots de 3 Go et le reste pour
+- Disque de 10 Go : selon la recette de la partie 1, une ESP de 256 Mo, deux slots de 3 Go et le reste pour
   les données. La partition de données sert aussi d'espace temporaire pour l'image rootfs pendant le build (voir
   plus bas).
-- **`hard_drive_discard`, `hard_drive_nonrotational`** : présenter le disque comme un SSD et transmettre TRIM
+- `hard_drive_discard`, `hard_drive_nonrotational` : présenter le disque comme un SSD et transmettre TRIM
   jusqu'à VirtualBox. Un `fstrim` final retire alors aussi les blocs effacés de l'image disque, et l'OVA est plus
   petit.
-- **`guest_additions_mode = "disable"`** : les Additions invité VirtualBox n'ont rien à faire dans une image
+- `guest_additions_mode = "disable"` : les Additions invité VirtualBox n'ont rien à faire dans une image
   produit. Par défaut, Packer envoie leur ISO : on désactive.
 
 ### Servir le preseed : http_content
@@ -164,7 +164,7 @@ source "virtualbox-iso" "debian" {
   }
 ```
 
-`http_directory` sert un répertoire tel quel ; `http_content` prend **directement des chemins et des contenus**.
+`http_directory` sert un répertoire tel quel ; `http_content` prend directement des chemins et des contenus.
 `templatefile()` remplit les emplacements comme `${root_password}` du preseed et le résultat est servi depuis la
 mémoire : aucun fichier preseed contenant le mot de passe n'arrive sur le disque.
 
@@ -182,14 +182,14 @@ mémoire : aucun fichier preseed contenant le mot de passe n'arrive sur le disqu
   ]
 ```
 
-- Après `boot_wait`, les chaînes sont envoyées **comme des frappes clavier**. Des touches spéciales comme
+- Après `boot_wait`, les chaînes sont envoyées comme des frappes clavier. Des touches spéciales comme
   `<enter>` et `<esc>` se mêlent à `<wait>` (1 seconde) et `<wait5>` (5 secondes). Le tableau est simplement
   concaténé ; les retours à la ligne ne servent qu'à la lecture.
 - `c` fait passer du menu GRUB de l'ISO netinst à la ligne de commande, puis les trois lignes de la partie 1 sont
   tapées telles quelles.
 - Packer remplit `{{ .HTTPIP }}` et `{{ .HTTPPort }}`. Avec le NAT de VirtualBox, l'invité voit l'hôte en
   `10.0.2.2`, et le port est choisi à chaque build entre 8000 et 9000.
-- **Si un `<wait>` est trop court**, la ligne suivante arrive avant que GRUB ait reçu toutes les touches. Sur un
+- Si un `<wait>` est trop court, la ligne suivante arrive avant que GRUB ait reçu toutes les touches. Sur un
   runner lent, prévoyez de la marge pour le premier `boot_wait`. Un essai avec `headless = false` montre tout de
   suite si les frappes sont bien passées.
 
@@ -202,7 +202,7 @@ mémoire : aucun fichier preseed contenant le mot de passe n'arrive sur le disqu
 ```
 
 `vboxmanage` est une liste de commandes `VBoxManage` exécutées après la création de la VM et avant son démarrage.
-Depuis VirtualBox 7.0, l'accès d'un invité NAT au loopback de l'hôte via `10.0.2.2` est **désactivé par défaut**.
+Depuis VirtualBox 7.0, l'accès d'un invité NAT au loopback de l'hôte via `10.0.2.2` est désactivé par défaut.
 Sans ce réglage, l'installateur ne peut pas récupérer le preseed et s'arrête sur l'écran « impossible de récupérer
 le fichier de préconfiguration ». Un apt-cacher-ng sur le runner en a besoin pour la même raison.
 
@@ -226,7 +226,7 @@ le fichier de préconfiguration ». Un apt-cacher-ng sur le runner en a besoin p
 }
 ```
 
-- `ssh_timeout` couvre **toute l'installation**. Packer attend SSH dès le démarrage de la VM, et sshd n'apparaît
+- `ssh_timeout` couvre toute l'installation. Packer attend SSH dès le démarrage de la VM, et sshd n'apparaît
   qu'une fois l'installation terminée et la VM redémarrée. Avec un miroir lent, cela peut prendre 20 à
   30 minutes : soyez large.
 - Avec `format = "ova"`, le `VBoxManage export` final regroupe le descripteur OVF, le VMDK et un manifeste dans un
@@ -273,13 +273,13 @@ build {
 }
 ```
 
-- Quand `source` se termine par `/`, c'est **le contenu du répertoire** qui va dans `destination`. Sans la barre
+- Quand `source` se termine par `/`, c'est le contenu du répertoire qui va dans `destination`. Sans la barre
   oblique, le répertoire `files` lui-même se retrouve dedans.
 - `/tmp` est un tmpfs depuis Debian 13 : les fichiers envoyés ne restent pas dans l'image.
 - Le provisionneur shell envoie chaque script et l'exécute précédé de `environment_vars`. Si l'un d'eux sort avec
   un code non nul, le build s'arrête et, par défaut, supprime la VM. Pour examiner une VM en échec, lancez
   `packer build -on-error=abort` en local.
-- **`direction = "download"`** fait l'inverse et copie un fichier de la VM vers la machine de build. C'est ainsi
+- `direction = "download"` fait l'inverse et copie un fichier de la VM vers la machine de build. C'est ainsi
   que sort l'image rootfs pour RAUC.
 
 ## 10-packages.sh
@@ -321,12 +321,12 @@ PARTLABEL=data  /data      ext4  defaults           0 2
 EOT
 ```
 
-**Pourquoi réécrire fstab** est le point le plus important de cette série. L'installateur écrit les UUID des
-systèmes de fichiers dans fstab. Un UUID est généré à chaque `mkfs` : il **change d'un build à l'autre.** Écrivez
+Pourquoi réécrire fstab est le point le plus important de cette série. L'installateur écrit les UUID des
+systèmes de fichiers dans fstab. Un UUID est généré à chaque `mkfs` : il change d'un build à l'autre. Écrivez
 avec RAUC un rootfs 1.1 sur un appareil issu de l'OVA 1.0, et le fstab de la 1.1 désigne l'UUID de l'ESP de la VM de
 build 1.1 : `/boot/efi` ne se monte pas, RAUC ne peut pas modifier grubenv, et mark-good échoue.
 
-- L'ESP et les données sont montées par **nom de partition GPT**. La table de partitions est écrite une fois en
+- L'ESP et les données sont montées par nom de partition GPT. La table de partitions est écrite une fois en
   usine et les mises à jour n'y touchent pas : elle est identique vue depuis le rootfs de n'importe quel build.
 - La racine s'écrit simplement `/dev/root`. La vraie racine vient de `root=PARTLABEL=rootfs_$SLOT` sur la ligne de
   commande du noyau ; cette ligne de fstab ne fournit que les options de montage (`errors=remount-ro`) et le
@@ -349,12 +349,12 @@ rm -rf /boot/efi/EFI/debian /boot/efi/EFI/BOOT
 - `grub-efi-amd64`, `-signed` et `shim-signed` lancent `grub-install` à l'installation et à la mise à jour. Dans
   un slot, un rootfs reçu en mise à jour pourrait écraser l'ESP : on les retire. `grub-efi-amd64-bin`, qui ne
   contient que les modules, reste : `grub-mkimage` s'en sert pour construire le GRUB de l'ESP.
-- Les répertoires sont supprimés **après** la purge. Pendant la purge, les scripts de maintenance de
+- Les répertoires sont supprimés après la purge. Pendant la purge, les scripts de maintenance de
   `shim-signed` et `grub-efi-amd64` relancent `grub-install` (« Installing for x86_64-efi platform » dans le
   journal) et écrivent encore sur l'ESP.
 - Sans le `apt-mark manual` préalable, `autoremove` retirerait aussi `grub-common`, installé seulement comme
   dépendance.
-- **`--allow-remove-essential` est nécessaire.** Debian marque `grub-efi-amd64-signed` comme `Protected: yes` :
+- `--allow-remove-essential` est nécessaire. Debian marque `grub-efi-amd64-signed` comme `Protected: yes` :
   apt le traite comme essentiel et `-y` seul ne le retire pas. C'est une protection contre la suppression
   accidentelle du chargeur d'amorçage ; ici, remplacer ce chargeur est justement le but, d'où l'autorisation
   explicite.
@@ -384,8 +384,8 @@ grub-editenv /boot/efi/EFI/BOOT/grubenv create
 grub-editenv /boot/efi/EFI/BOOT/grubenv set ORDER="A B" A_OK=1 A_TRY=0 B_OK=0 B_TRY=0
 ```
 
-C'est le contenu de l'article GRUB A/B. La seule différence dans un build d'image est que **`/etc/default/grub` est
-réécrit entièrement**. Ce fichier appartenait au paquet `grub-efi-amd64` : la purge ci-dessus l'a supprimé. La
+C'est le contenu de l'article GRUB A/B. La seule différence dans un build d'image est que `/etc/default/grub` est
+réécrit entièrement. Ce fichier appartenait au paquet `grub-efi-amd64` : la purge ci-dessus l'a supprimé. La
 première version modifiait une ligne avec `sed`, et le build s'est arrêté sur « can't read /etc/default/grub ».
 `10_ab` ne lit que `GRUB_CMDLINE_LINUX` : le fichier se réduit à cette ligne.
 
@@ -432,7 +432,7 @@ resize=true
   il a démarré, et il écrit les mises à jour sur l'autre.
 - `data-directory` est sur la partition de données. L'état des slots et l'historique des installations, gardés sur
   la racine, disparaîtraient à chaque changement de slot.
-- **`resize=true`** : l'image ext4 du bundle est réduite à sa taille minimale (voir plus bas). Après l'avoir écrite
+- `resize=true` : l'image ext4 du bundle est réduite à sa taille minimale (voir plus bas). Après l'avoir écrite
   dans un slot, RAUC l'agrandit avec `resize2fs` jusqu'à la taille de la partition (3 Go). Sans cela, le nouveau slot
   démarre avec une racine presque pleine.
 - Les sources de RAUC contiennent un `rauc-mark-good.service`, mais les paquets Debian ne le fournissent pas : on le
@@ -463,7 +463,7 @@ resize=true
 
 ## 90-cleanup.sh : retirer ce qui appartient à la VM de build
 
-Une VM fraîchement installée contient plusieurs **valeurs qui ne sont justes que pour elle**. Les centaines
+Une VM fraîchement installée contient plusieurs valeurs qui ne sont justes que pour elle. Les centaines
 d'appareils issus de l'OVA, et chaque rootfs livré plus tard par RAUC, en héritent.
 
 | Ce qui reste | Problème | Correction |
@@ -501,17 +501,17 @@ find /var/log -type f -exec truncate -s 0 {} +
 rm -rf /var/log/installer /root/.bash_history
 ```
 
-- `machine-id` est laissé sous forme de **fichier vide** plutôt que supprimé. Quand systemd trouve un
+- `machine-id` est laissé sous forme de fichier vide plutôt que supprimé. Quand systemd trouve un
   `/etc/machine-id` vide, il considère qu'il s'agit d'un premier démarrage et y écrit un nouvel ID.
 - L'unité qui génère les clés d'hôte SSH ne s'exécute que si elles manquent
   (`ConditionPathExists=!/etc/ssh/ssh_host_ed25519_key`).
-- **Le build continue alors que le script verrouille le mot de passe root et retire le réglage sshd.** Packer
+- Le build continue alors que le script verrouille le mot de passe root et retire le réglage sshd. Packer
   exécute les étapes restantes sur la connexion SSH déjà ouverte, et le changement de sshd ne vaut que pour les
   nouvelles connexions.
 
 :::warning Elles sont aussi régénérées lors des mises à jour
 L'image rootfs contient elle aussi un `machine-id` vide et un `/etc/ssh` sans clés d'hôte. Quand RAUC met à jour
-l'autre slot, **le machine-id et les clés d'hôte SSH sont donc régénérés** au premier démarrage de ce slot. Dans le
+l'autre slot, le machine-id et les clés d'hôte SSH sont donc régénérés au premier démarrage de ce slot. Dans le
 test de la partie 3, le machine-id du slot A était `f5c02aef…` et celui du slot B après la mise à jour
 `fc311b22…`. Si l'identité d'un appareil repose sur le machine-id, ou si les clients SSH épinglent la clé d'hôte,
 les deux changent à chaque mise à jour. Pour les conserver, il faut les stocker sur `/data`, que les mises à jour ne
@@ -531,9 +531,9 @@ e2fsck -fy /data/rootfs.ext4 >/dev/null
 resize2fs -M /data/rootfs.ext4
 ```
 
-- Remonter la racine une seconde fois avec un **montage bind** laisse de côté tout ce qui est empilé dessus
-  (`/proc`, `/sys`, `/dev`, `/run`, `/tmp`, `/boot/efi`, `/data`) et ne montre que **le système de fichiers racine
-  lui-même**. Les répertoires de points de montage restent, vides, prêts à servir dans le nouveau slot.
+- Remonter la racine une seconde fois avec un montage bind laisse de côté tout ce qui est empilé dessus
+  (`/proc`, `/sys`, `/dev`, `/run`, `/tmp`, `/boot/efi`, `/data`) et ne montre que le système de fichiers racine
+  lui-même. Les répertoires de points de montage restent, vides, prêts à servir dans le nouveau slot.
 - `mkfs.ext4 -d` crée le système de fichiers et le remplit avec le contenu d'un répertoire. Propriétaires,
   permissions et attributs étendus (capacités de fichiers comprises) sont copiés en root dans la VM : ils sont
   exacts. Construire l'image sur la machine de build à partir d'une archive tar exige root là-bas, et les capacités
@@ -544,6 +544,27 @@ resize2fs -M /data/rootfs.ext4
 
 Le provisionneur `file` la télécharge ensuite, et la dernière étape en ligne la supprime puis lance `fstrim` pour
 rendre les blocs vides : aucune trace d'un fichier image de 1 Go ne reste dans l'OVA.
+
+## Quand une construction échoue
+
+Une construction Packer est une longue chaîne d'installateur, de VirtualBox, de SSH et de scripts shell, donc le premier travail est
+de trouver où elle s'est arrêtée. Les outils habituels :
+
+| Option | Quand l'utiliser |
+|---|---|
+| `PACKER_LOG=1 packer build …` | Pour un journal détaillé de chaque étape ; `PACKER_LOG_PATH` l'enregistre dans un fichier |
+| `packer build -on-error=abort` | Pour garder la VM en échec et s'y connecter |
+| `packer build -debug` | Pour que Packer s'arrête à chaque étape et attende Entrée ; il laisse aussi la clé SSH dans le répertoire courant |
+| `headless = false` | Pour regarder l'écran de l'installateur et vérifier que `boot_command` est bien saisi |
+
+L'échec le plus courant est « timeout waiting for SSH », et c'est rarement un problème de Packer : cela veut presque toujours dire
+que l'installation est bloquée quelque part. Une question preseed mal nommée qui laisse l'installateur attendre à l'écran, une
+installation terminée sans serveur SSH, ou un mot de passe différent de celui de la configuration Packer expliquent la plupart des
+cas, donc regarder l'écran une fois avec `headless = false` est la vérification la plus rapide.
+
+L'ISO est téléchargée une fois et conservée avec sa somme de contrôle dans le répertoire `packer_cache`, et les constructions
+suivantes ne la retéléchargent pas. Quand chaque construction part d'un répertoire de travail neuf, comme en CI, fixer
+`PACKER_CACHE_DIR` sur un chemin stable évite de télécharger plusieurs centaines de Mo à chaque fois.
 
 ## Résultats
 
@@ -567,13 +588,13 @@ installé dans la partie 1 ; le bloc `build` est celui de cet article. Les parti
 ```
 
 - Le provisionnement prend environ 6 minutes. Après `resize2fs -M`, `rootfs.ext4` fait 1,0 Go (264975 blocs).
-- Le téléchargement et le `fstrim` ont eu lieu sur la même connexion SSH **après** le verrouillage du mot de passe
+- Le téléchargement et le `fstrim` ont eu lieu sur la même connexion SSH après le verrouillage du mot de passe
   root par le script de nettoyage.
 - Cela n'a pas marché du premier coup. Le `Protected: yes` de `grub-efi-amd64-signed`, le `/etc/default/grub`
   supprimé par la purge et le `rauc-mark-good.service` absent de Debian ont chacun arrêté le build une fois ; les
   scripts ci-dessus sont les versions corrigées.
 
-Le disque obtenu a été démarré avec une **NVRAM vide**, comme lorsqu'on importe l'OVA dans une nouvelle VM. Le
+Le disque obtenu a été démarré avec une NVRAM vide, comme lorsqu'on importe l'OVA dans une nouvelle VM. Le
 micrologiciel trouve `\EFI\BOOT\BOOTX64.EFI` et le sélecteur choisit le slot A.
 
 ```text
