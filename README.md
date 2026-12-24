@@ -5,6 +5,7 @@ Rust로 직접 만든 다국어(🇬🇧 English · 🇫🇷 Français · 🇰�
 - **빌드 타임 렌더링**: `pulldown-cmark`로 마크다운 → HTML, 결과물은 순수 정적 HTML (SEO 친화)
 - **코드 하이라이팅**: `syntect` + `two-face` (TOML, TS, Dockerfile 등 포함), 라이트/다크 테마 자동
 - **Mermaid** 다이어그램: ```` ```mermaid ```` 블록이 있는 페이지에서만 mermaid.js 로드
+- **실행되는 파이썬**: ```` ```python run ```` 블록은 글 안에서 바로 실행 ([Pyodide](https://pyodide.org), 실행 버튼을 누를 때만 로드)
 - **GFM**: 표, 각주, 체크리스트, 취소선, 헤딩 앵커 + 목차(TOC)
 - **알림 상자**: Docusaurus식 `:::warning 제목` … `:::`과 GitHub식 `> [!WARNING]`을 같은 모양으로 렌더링, 기본 제목은 글의 언어로
 - **댓글**: [giscus](https://giscus.app) (GitHub Discussions) — 번역본끼리 같은 스레드 공유
@@ -110,6 +111,22 @@ comments = true            # 선택: 댓글 표시
 
 `:::`는 줄 맨 앞에 있을 때만 인식되고, 코드 블록 안의 `:::`는 그대로 둡니다. `:::warning[제목]` 형식도 됩니다.
 GitHub의 `> [!CAUTION]`은 `danger`로 나옵니다.
+
+실행되는 파이썬:
+
+````markdown
+```python run file=christmas.py size=98x67 poster=tree.webp glow
+```
+````
+
+| 옵션 | 뜻 |
+|---|---|
+| `file=` | 글 폴더에 있는 파일의 코드를 사용 (생략 시 블록 안의 코드) |
+| `size=` | 터미널 크기, 열x행 (기본 80x24) |
+| `poster=` | 실행 전에 보여 줄 이미지 |
+| `glow` | 배경색을 옆 칸과 부드럽게 이어서 표시 |
+
+표준 라이브러리만 쓸 수 있고 `input()`은 지원하지 않습니다.
 
 URL 규칙 (기본 언어 = `en`, 루트에 배치):
 

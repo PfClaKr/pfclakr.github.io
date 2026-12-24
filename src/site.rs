@@ -203,6 +203,7 @@ struct PageMeta {
     og_image_height: Option<u32>,
     json_ld: String,
     has_mermaid: bool,
+    has_python: bool,
     noindex: bool,
 }
 
@@ -666,6 +667,7 @@ impl Site {
             og_image_height: Some(630),
             json_ld: String::new(),
             has_mermaid: false,
+            has_python: false,
             noindex: false,
         }
     }
@@ -913,6 +915,7 @@ impl Site {
         let mut meta = self.page_meta(lang, Some(&doc.meta.title), doc.description(), &url);
         meta.og_type = "article";
         meta.has_mermaid = doc.rendered.has_mermaid;
+        meta.has_python = doc.rendered.has_python;
         // Own image, else the post's first picture, else the default card.
         if let Some(img) = &doc.meta.image {
             meta.og_image = self.abs(img);
@@ -1035,6 +1038,7 @@ impl Site {
         let mut ctx = self.base_context(lang, &group.key, &alternates);
         let mut meta = self.page_meta(lang, Some(&doc.meta.title), doc.description(), &url);
         meta.has_mermaid = doc.rendered.has_mermaid;
+        meta.has_python = doc.rendered.has_python;
         meta.json_ld = ld(json!({
             "@context": "https://schema.org",
             "@type": if group.key == "about" { "ProfilePage" } else { "WebPage" },
