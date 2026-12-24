@@ -5,14 +5,14 @@ tags = ["python", "webassembly", "ascii-art"]
 image = "/posts/etc/christmas-tree/og.jpg"
 +++
 
-For Christmas I drew a tree out of ASCII characters using only the Python standard library, and since one felt like too few, I
-kept changing the shape until there were five. It is a terminal script, but in this post you can press the Run button below
+For Christmas, I drew a tree out of ASCII characters using only the Python standard library, and since one felt like too few,
+I kept changing the shape until there were five. It is a terminal script, but in this post you can press the Run button below
 and watch it right away, and pick another tree with the tabs above it.
 
 ```python run file=christmas.py args=classic,layers,spiral,branches,forest size=98x67 poster=tree-*.webp glow
 ```
 
-To see it in your terminal, download [christmas.py](/posts/etc/christmas-tree/christmas.py) and run it. There is nothing to
+To see it in your terminal, download [`christmas.py`](/posts/etc/christmas-tree/christmas.py) and run it. There is nothing to
 install, and any terminal with 24-bit colour will do. Add a name to choose the shape. The bigger the window, the bigger the tree, and `Ctrl+C` brings your
 screen back. The comments in the code are in Korean.
 

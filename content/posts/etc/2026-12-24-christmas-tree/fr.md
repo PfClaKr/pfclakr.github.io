@@ -12,7 +12,7 @@ cliquer sur le bouton Exécuter ci-dessous pour le voir, et les onglets au-dessu
 ```python run file=christmas.py args=classic,layers,spiral,branches,forest size=98x67 poster=tree-*.webp glow
 ```
 
-Pour le voir dans votre terminal, téléchargez [christmas.py](/posts/etc/christmas-tree/christmas.py) et lancez-le. Il n'y a
+Pour le voir dans votre terminal, téléchargez [`christmas.py`](/posts/etc/christmas-tree/christmas.py) et lancez-le. Il n'y a
 rien à installer, et tout terminal qui affiche les couleurs en 24 bits convient. Ajoutez un nom pour choisir la forme. Plus la fenêtre est grande, plus le sapin
 l'est aussi, et `Ctrl+C` vous rend votre écran. Les commentaires du code sont en coréen.
 
@@ -42,7 +42,7 @@ même principe : leur position se calcule directement à partir du temps `t`, sa
 
 Changer de forme s'est révélé plus simple que prévu. La fonction qui remplit les feuilles reçoit une autre fonction qui donne
 la largeur du sapin à une hauteur donnée : `classic`, `layers` et `forest` ne diffèrent donc que par cette largeur et par leurs
-couleurs. `branches` dessine chaque branche case par case vers l'extérieur au lieu de remplir des feuilles, et seul `spiral`
+couleurs. `branches` dessine chaque branche vers l'extérieur, une case à la fois, au lieu de remplir des feuilles, et seul `spiral`
 est recalculé à chaque image. Il fait tourner peu à peu 2 000 points enroulés autour d'un cône et dessine d'abord ceux de
 l'arrière : les rubans de devant cachent ceux de derrière et le sapin semble tourner.
 

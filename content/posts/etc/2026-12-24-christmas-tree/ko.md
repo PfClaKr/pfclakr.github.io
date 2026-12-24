@@ -12,8 +12,9 @@ image = "/posts/etc/christmas-tree/og.jpg"
 ```python run file=christmas.py args=classic,layers,spiral,branches,forest size=98x67 poster=tree-*.webp glow
 ```
 
-터미널에서 보고 싶으시면 [christmas.py](/posts/etc/christmas-tree/christmas.py)를 내려받아서 돌리시면 됩니다. 따로 설치할 것은
-없고, 24비트 색을 지원하는 터미널이면 됩니다. 뒤에 이름을 붙이면 그 모양으로 그려 줍니다. 창이 클수록 트리도 커지고, `Ctrl+C`를 누르면 원래 화면으로 돌아옵니다.
+터미널에서 보고 싶으시면 [`christmas.py`](/posts/etc/christmas-tree/christmas.py)를 내려받아서 돌리시면 됩니다. 따로 설치할 것은
+없고, 24비트 색을 지원하는 터미널이면 됩니다. 뒤에 이름을 붙이면 그 모양으로 그려 줍니다. 창이 클수록 트리도 커지고, `Ctrl+C`를
+누르면 원래 화면으로 돌아옵니다.
 
 ```bash
 python3 christmas.py          # classic
