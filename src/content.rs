@@ -213,6 +213,15 @@ fn load_doc(
     let time = to_time(&meta.date);
     let updated = to_date(&meta.updated, path)?;
     let slug = meta.slug.clone().unwrap_or_else(|| base_slug(key));
+    let rendered = markdown::render_with_assets(
+        &body,
+        asset_base,
+        asset_base.and_then(|_| path.parent()),
+        lang,
+    );
+    if let Some(file) = rendered.missing_files.first() {
+        bail!("{}: cannot read `file={file}`", path.display());
+    }
     Ok(Doc {
         key: key.to_string(),
         dir: dir.to_string(),
@@ -221,12 +230,7 @@ fn load_doc(
         date,
         time,
         updated,
-        rendered: markdown::render_with_assets(
-            &body,
-            asset_base,
-            asset_base.and_then(|_| path.parent()),
-            lang,
-        ),
+        rendered,
         meta,
         source: path.to_path_buf(),
     })

@@ -88,6 +88,7 @@ core
 coreutils
 cpio
 cpptools
+cpython
 crates
 critical
 cron
@@ -329,6 +330,7 @@ pthreads
 ptrace
 pty
 pylsp
+pyodide
 pyright
 quel
 quickfix

@@ -3,6 +3,7 @@
 //! On top of CommonMark/GFM (tables, footnotes, task lists, alerts…) this adds:
 //! - build-time syntax highlighting (syntect, CSS classes → no JS needed)
 //! - ```mermaid code blocks rendered as `<pre class="mermaid">` for mermaid.js
+//! - ```python run code blocks that readers can run in the page (py-run.js)
 //! - heading anchors + a table of contents
 //! - lazy-loaded images, with relative paths rewritten to the post's asset folder
 //! - admonitions: Docusaurus-style `:::warning Title` … `:::` blocks and GitHub
@@ -40,6 +41,9 @@ pub struct Rendered {
     pub html: String,
     pub toc: Vec<TocEntry>,
     pub has_mermaid: bool,
+    pub has_python: bool,
+    /// Files named by `file=` that could not be read; the build stops on them.
+    pub missing_files: Vec<String>,
     pub word_count: usize,
     /// Plain text of the first paragraph, used as a fallback meta description.
     pub summary: String,
@@ -89,12 +93,11 @@ pub fn render_with_assets(
     while let Some(event) = parser.next() {
         match event {
             Event::Start(Tag::CodeBlock(kind)) => {
-                let lang = match &kind {
-                    CodeBlockKind::Fenced(info) => {
-                        info.split_whitespace().next().unwrap_or("").to_string()
-                    }
+                let info = match &kind {
+                    CodeBlockKind::Fenced(info) => info.to_string(),
                     CodeBlockKind::Indented => String::new(),
                 };
+                let lang = info.split_whitespace().next().unwrap_or("").to_string();
                 let mut code = String::new();
                 for ev in parser.by_ref() {
                     match ev {
@@ -107,6 +110,18 @@ pub fn render_with_assets(
                     out.has_mermaid = true;
                     events.push(Event::Html(
                         format!("<pre class=\"mermaid\">{}</pre>\n", escape_html(&code)).into(),
+                    ));
+                } else if let Some(run) = RunBlock::parse(&info) {
+                    if let Some(file) = run.file {
+                        match asset_dir.map(|d| std::fs::read_to_string(d.join(file))) {
+                            Some(Ok(text)) => code = text,
+                            _ => out.missing_files.push(file.to_string()),
+                        }
+                    }
+                    out.has_python = true;
+                    events.push(Event::Html(
+                        run.html(&highlight(&code, &lang), asset_base, asset_dir)
+                            .into(),
                     ));
                 } else {
                     events.push(Event::Html(highlight(&code, &lang).into()));
@@ -415,6 +430,82 @@ fn highlight(code: &str, lang: &str) -> String {
     )
 }
 
+/// A ```` ```python run ```` block. Options: `file=` (code kept next to the
+/// post), `args=a,b` (a tab per argument), `size=COLSxROWS`, `poster=` (picture
+/// shown before it runs, `*` = the argument) and `glow` (soft backgrounds).
+struct RunBlock<'a> {
+    file: Option<&'a str>,
+    args: Option<&'a str>,
+    poster: Option<&'a str>,
+    cols: u32,
+    rows: u32,
+    glow: bool,
+}
+
+impl<'a> RunBlock<'a> {
+    fn parse(info: &'a str) -> Option<Self> {
+        let mut words = info.split_whitespace();
+        if words.next() != Some("python") || words.next() != Some("run") {
+            return None;
+        }
+        let mut run = RunBlock { file: None, args: None, poster: None, cols: 80, rows: 24, glow: false };
+        for w in words {
+            match w.split_once('=') {
+                Some(("file", v)) => run.file = Some(v),
+                Some(("args", v)) => run.args = Some(v),
+                Some(("poster", v)) => run.poster = Some(v),
+                Some(("size", v)) => {
+                    let size = v.split_once('x');
+                    if let Some((Ok(c), Ok(r))) = size.map(|(c, r)| (c.parse(), r.parse())) {
+                        (run.cols, run.rows) = (c, r);
+                    }
+                }
+                None if w == "glow" => run.glow = true,
+                _ => {}
+            }
+        }
+        Some(run)
+    }
+
+    /// Poster and code; py-run.js adds the terminal, so both show without JS.
+    fn html(&self, code: &str, base: Option<&str>, dir: Option<&std::path::Path>) -> String {
+        let name = self.file.unwrap_or("main.py");
+        let args = self.args.unwrap_or_default();
+        let first = args.split(',').next().unwrap_or_default();
+        let mut poster_attr = String::new();
+        let poster = self.poster.map(|pattern| {
+            let p = &pattern.replace('*', first);
+            if !args.is_empty() {
+                let pattern = resolve_asset(&CowStr::from(pattern), base);
+                poster_attr = format!(" data-poster=\"{}\"", escape_html(&pattern));
+            }
+            let size = dir
+                .and_then(|d| image_size(&d.join(p)))
+                .map(|(w, h)| format!(" width=\"{w}\" height=\"{h}\""))
+                .unwrap_or_default();
+            let src = resolve_asset(&CowStr::from(p.as_str()), base);
+            format!(
+                "<img class=\"py-poster\" src=\"{}\" alt=\"{}\"{size} decoding=\"async\">\n",
+                escape_html(&src),
+                escape_html(name)
+            )
+        });
+        format!(
+            "<div class=\"pyrun\" data-name=\"{}\"{}{poster_attr} data-cols=\"{}\" data-rows=\"{}\"{}>\n{}{code}</div>\n",
+            escape_html(name),
+            if args.is_empty() {
+                String::new()
+            } else {
+                format!(" data-args=\"{}\"", escape_html(args))
+            },
+            self.cols,
+            self.rows,
+            if self.glow { " data-glow" } else { "" },
+            poster.unwrap_or_default(),
+        )
+    }
+}
+
 /// CSS for highlighted code: a light theme by default and a dark one scoped
 /// under `[data-theme="dark"]` (set by the theme toggle).
 pub fn syntax_css() -> anyhow::Result<String> {
@@ -617,6 +708,32 @@ mod tests {
             .html
             .contains("<pre class=\"mermaid\">graph TD; A--&gt;B\n</pre>"));
         assert!(r.html.contains("hl-code"));
+    }
+
+    #[test]
+    fn runnable_python() {
+        let r = render(
+            "```python run size=98x67 poster=t.webp glow\nprint(1)\n```",
+            Some("/posts/x/"),
+        );
+        assert!(r.has_python);
+        assert!(r.html.contains(
+            "<div class=\"pyrun\" data-name=\"main.py\" data-cols=\"98\" data-rows=\"67\" data-glow>"
+        ));
+        assert!(r.html.contains("src=\"/posts/x/t.webp\""));
+        assert!(r.html.contains("hl-code"));
+
+        let tabs = render(
+            "```python run args=a,b poster=t-*.webp\nprint(1)\n```",
+            Some("/posts/x/"),
+        );
+        assert!(tabs.html.contains("data-args=\"a,b\" data-poster=\"/posts/x/t-*.webp\""));
+        assert!(tabs.html.contains("src=\"/posts/x/t-a.webp\""));
+
+        let plain = render("```python\nprint(1)\n```", None);
+        assert!(!plain.has_python && !plain.html.contains("pyrun"));
+        let gone = render("```python run file=no.py\n```", None);
+        assert_eq!(gone.missing_files, ["no.py"]);
     }
 
     #[test]

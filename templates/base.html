@@ -87,6 +87,9 @@
   {%- if page.has_mermaid %}
   <script type="module" src="/js/mermaid-init.js"></script>
   {%- endif %}
+  {%- if page.has_python %}
+  <script type="module" src="/js/py-run.js" id="py-run" data-run="{{ t.py_run }}" data-stop="{{ t.py_stop }}" data-loading="{{ t.py_loading }}" data-hint="{{ t.py_hint }}" data-failed="{{ t.py_failed }}"></script>
+  {%- endif %}
 </head>
 <body{% block body_attrs %}{% endblock body_attrs %} data-copy="{{ t.copy }}" data-copied="{{ t.copied }}">
   <a class="skip-link" href="#main">{{ t.skip_to_content }}</a>
