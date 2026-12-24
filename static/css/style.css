@@ -500,6 +500,10 @@ html:not(.js) .fold { display: none; }
 .py-btn { flex: none; font: 600 12.5px var(--font); padding: 5px 14px; border: 0; border-radius: 6px; cursor: pointer; background: #d2a463; color: #14100a; }
 .py-btn:hover { background: #e2b87c; }
 .running .py-btn { background: #2a3038; color: #eef0f2; }
+.py-tabs { display: flex; overflow-x: auto; padding: 0 8px; background: #12151a; border-bottom: 1px solid #262b33; scrollbar-width: none; }
+.py-tab { flex: none; padding: 9px 11px; border: 0; border-bottom: 2px solid transparent; background: none; color: #8f9a94; font: 500 12.5px var(--mono); cursor: pointer; }
+.py-tab:hover { color: #eef0f2; }
+.py-tab[aria-pressed="true"] { color: #eef0f2; border-bottom-color: #d2a463; }
 .py-screen {
   position: relative; margin: 0 auto; aspect-ratio: calc(var(--cols) * .6) / calc(var(--rows) * 1.08);
   width: min(100%, calc(84vh * var(--cols) * .6 / (var(--rows) * 1.08)));

@@ -115,15 +115,16 @@ GitHub의 `> [!CAUTION]`은 `danger`로 나옵니다.
 실행되는 파이썬:
 
 ````markdown
-```python run file=christmas.py size=98x67 poster=tree.webp glow
+```python run file=christmas.py args=classic,forest size=98x67 poster=tree-*.webp glow
 ```
 ````
 
 | 옵션 | 뜻 |
 |---|---|
 | `file=` | 글 폴더에 있는 파일의 코드를 사용 (생략 시 블록 안의 코드) |
+| `args=` | 쉼표로 나눈 인자마다 탭을 만들고, 고른 인자를 넘겨서 실행 |
 | `size=` | 터미널 크기, 열x행 (기본 80x24) |
-| `poster=` | 실행 전에 보여 줄 이미지 |
+| `poster=` | 실행 전에 보여 줄 이미지 (`*`는 고른 인자로 바뀜) |
 | `glow` | 배경색을 옆 칸과 부드럽게 이어서 표시 |
 
 표준 라이브러리만 쓸 수 있고 `input()`은 지원하지 않습니다.

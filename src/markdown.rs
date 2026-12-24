@@ -431,10 +431,11 @@ fn highlight(code: &str, lang: &str) -> String {
 }
 
 /// A ```` ```python run ```` block. Options: `file=` (code kept next to the
-/// post), `size=COLSxROWS`, `poster=` (picture shown before it runs) and `glow`
-/// (blends the background colours of neighbouring cells).
+/// post), `args=a,b` (a tab per argument), `size=COLSxROWS`, `poster=` (picture
+/// shown before it runs, `*` = the argument) and `glow` (soft backgrounds).
 struct RunBlock<'a> {
     file: Option<&'a str>,
+    args: Option<&'a str>,
     poster: Option<&'a str>,
     cols: u32,
     rows: u32,
@@ -447,10 +448,11 @@ impl<'a> RunBlock<'a> {
         if words.next() != Some("python") || words.next() != Some("run") {
             return None;
         }
-        let mut run = RunBlock { file: None, poster: None, cols: 80, rows: 24, glow: false };
+        let mut run = RunBlock { file: None, args: None, poster: None, cols: 80, rows: 24, glow: false };
         for w in words {
             match w.split_once('=') {
                 Some(("file", v)) => run.file = Some(v),
+                Some(("args", v)) => run.args = Some(v),
                 Some(("poster", v)) => run.poster = Some(v),
                 Some(("size", v)) => {
                     let size = v.split_once('x');
@@ -468,12 +470,20 @@ impl<'a> RunBlock<'a> {
     /// Poster and code; py-run.js adds the terminal, so both show without JS.
     fn html(&self, code: &str, base: Option<&str>, dir: Option<&std::path::Path>) -> String {
         let name = self.file.unwrap_or("main.py");
-        let poster = self.poster.map(|p| {
+        let args = self.args.unwrap_or_default();
+        let first = args.split(',').next().unwrap_or_default();
+        let mut poster_attr = String::new();
+        let poster = self.poster.map(|pattern| {
+            let p = &pattern.replace('*', first);
+            if !args.is_empty() {
+                let pattern = resolve_asset(&CowStr::from(pattern), base);
+                poster_attr = format!(" data-poster=\"{}\"", escape_html(&pattern));
+            }
             let size = dir
                 .and_then(|d| image_size(&d.join(p)))
                 .map(|(w, h)| format!(" width=\"{w}\" height=\"{h}\""))
                 .unwrap_or_default();
-            let src = resolve_asset(&CowStr::from(p), base);
+            let src = resolve_asset(&CowStr::from(p.as_str()), base);
             format!(
                 "<img class=\"py-poster\" src=\"{}\" alt=\"{}\"{size} decoding=\"async\">\n",
                 escape_html(&src),
@@ -481,8 +491,13 @@ impl<'a> RunBlock<'a> {
             )
         });
         format!(
-            "<div class=\"pyrun\" data-name=\"{}\" data-cols=\"{}\" data-rows=\"{}\"{}>\n{}{code}</div>\n",
+            "<div class=\"pyrun\" data-name=\"{}\"{}{poster_attr} data-cols=\"{}\" data-rows=\"{}\"{}>\n{}{code}</div>\n",
             escape_html(name),
+            if args.is_empty() {
+                String::new()
+            } else {
+                format!(" data-args=\"{}\"", escape_html(args))
+            },
             self.cols,
             self.rows,
             if self.glow { " data-glow" } else { "" },
@@ -707,6 +722,13 @@ mod tests {
         ));
         assert!(r.html.contains("src=\"/posts/x/t.webp\""));
         assert!(r.html.contains("hl-code"));
+
+        let tabs = render(
+            "```python run args=a,b poster=t-*.webp\nprint(1)\n```",
+            Some("/posts/x/"),
+        );
+        assert!(tabs.html.contains("data-args=\"a,b\" data-poster=\"/posts/x/t-*.webp\""));
+        assert!(tabs.html.contains("src=\"/posts/x/t-a.webp\""));
 
         let plain = render("```python\nprint(1)\n```", None);
         assert!(!plain.has_python && !plain.html.contains("pyrun"));

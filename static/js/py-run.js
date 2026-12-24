@@ -241,8 +241,9 @@ function element(tag, className, content) {
   return e;
 }
 
-document.querySelectorAll(".pyrun").forEach((block) => {
-  const cols = +block.dataset.cols, rows = +block.dataset.rows, name = block.dataset.name;
+function setup(block) {
+  const { name, args, poster: posters } = block.dataset;
+  const cols = +block.dataset.cols, rows = +block.dataset.rows;
   const source = block.querySelector("pre.code code").textContent;
   const poster = block.querySelector(".py-poster");
 
@@ -264,13 +265,15 @@ document.querySelectorAll(".pyrun").forEach((block) => {
   term.append(bar, screen);
   block.prepend(term);
 
-  let worker = null, painter = null, onScreen = true, canPause = true;
+  // `worker` stays alive between runs, so only the first one waits for Python.
+  let worker = null, running = false, id = 0, watchdog = 0;
+  let onScreen = true, canPause = false, loaded = false, arg = args ? args.split(",")[0] : null;
 
   // Out of sight: sleep, or stop where the browser cannot suspend the script.
   function pause() {
     const paused = document.hidden || !onScreen;
-    if (paused && !canPause) stop();
-    else worker?.postMessage({ paused });
+    if (paused && running && loaded && !canPause) stop();
+    else worker?.postMessage({ type: "pause", paused });
   }
   new IntersectionObserver(([e]) => {
     onScreen = e.isIntersecting;
@@ -278,44 +281,106 @@ document.querySelectorAll(".pyrun").forEach((block) => {
   }).observe(screen);
   document.addEventListener("visibilitychange", pause);
 
-  function stop(message) {
+  function kill() {
+    clearTimeout(watchdog);
+    // A killed worker can still report an error seconds later: stop listening.
+    if (worker) worker.onmessage = worker.onerror = null;
     worker?.terminate();
     worker = null;
+    loaded = false;
+  }
+
+  function idle(message) {
+    running = false;
     button.textContent = text.run;
     term.classList.remove("running", "loading");
     status.textContent = message || "";
   }
 
-  function run() {
-    screen.querySelectorAll("canvas").forEach((c) => c.remove());
-    const s = new Screen(cols, rows);
-    painter = new Painter(screen, s, "glow" in block.dataset);
-    term.classList.add("running", "loading");
-    button.textContent = text.stop;
-    status.textContent = text.loading;
-    canPause = true;
-    worker = new Worker(new URL("py-worker.js", import.meta.url), { type: "module" });
-    worker.onerror = () => stop(text.failed);
+  // Ctrl+C where the script can receive it; a script that ignores it is killed.
+  function stop() {
+    id++;
+    idle();
+    if (!loaded || !canPause) return kill();
+    worker.postMessage({ type: "stop" });
+    clearTimeout(watchdog);
+    watchdog = setTimeout(kill, 1000);
+  }
+
+  function launch(current, terminal, painter) {
+    if (!worker) worker = new Worker(new URL("py-worker.js", import.meta.url), { type: "module" });
+    worker.onerror = () => {
+      kill();
+      idle(text.failed);
+    };
     worker.onmessage = ({ data }) => {
+      if (data.type === "end" || data.id === current) clearTimeout(watchdog);
+      if (data.id !== current || current !== id) return;
       if (data.type === "out") {
-        s.write(data.text);
+        terminal.write(data.text);
         painter.request();
       } else if (data.type === "ready") {
+        loaded = true;
+        canPause = data.canPause;
         term.classList.remove("loading");
         term.classList.add("started");
         status.textContent = "";
-        canPause = data.canPause;
         pause();
-      } else stop(data.type === "failed" ? text.failed : "");
+      } else {
+        if (data.type === "failed") kill();
+        idle(data.type === "failed" ? text.failed : "");
+      }
     };
-    worker.postMessage({ source, name, cols, rows });
+    worker.postMessage({ type: "run", id: current, source, name, args: arg ? [arg] : [], cols, rows });
     pause();
   }
 
-  const toggle = () => (worker ? stop() : run());
-  button.addEventListener("click", toggle);
+  function run() {
+    if (running) stop();
+    const current = ++id;
+    screen.querySelectorAll("canvas").forEach((c) => c.remove());
+    const terminal = new Screen(cols, rows);
+    const painter = new Painter(screen, terminal, "glow" in block.dataset);
+    running = true;
+    term.classList.remove("started");
+    term.classList.add("running", "loading");
+    button.textContent = text.stop;
+    status.textContent = loaded ? "" : text.loading;
+    launch(current, terminal, painter);
+    // The previous script never let go: start over with a fresh worker.
+    if (loaded) {
+      clearTimeout(watchdog);
+      watchdog = setTimeout(() => {
+        kill();
+        status.textContent = text.loading;
+        launch(current, terminal, painter);
+      }, 1000);
+    }
+  }
+
+  button.addEventListener("click", () => (running ? stop() : run()));
   start.addEventListener("click", () => {
     button.focus({ preventScroll: true });
     run();
   });
-});
+
+  if (!args) return;
+  const tabs = element("div", "py-tabs");
+  for (const a of args.split(",")) {
+    const tab = element("button", "py-tab", a);
+    tab.type = "button";
+    tab.setAttribute("aria-pressed", a === arg);
+    tab.addEventListener("click", () => {
+      arg = a;
+      for (const t of tabs.children) t.setAttribute("aria-pressed", t === tab);
+      if (poster && posters) poster.src = posters.replace("*", a);
+      if (worker) return run();
+      screen.querySelectorAll("canvas").forEach((c) => c.remove());
+      term.classList.remove("started");
+    });
+    tabs.append(tab);
+  }
+  bar.after(tabs);
+}
+
+document.querySelectorAll(".pyrun").forEach(setup);
